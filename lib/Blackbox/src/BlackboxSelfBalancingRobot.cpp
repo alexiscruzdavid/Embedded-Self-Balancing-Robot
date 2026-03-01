@@ -1,12 +1,13 @@
 #include "BlackboxSelfBalancingRobot.h"
+#include "MotorPairController.h"
 
-#include <BlackboxCallbacksBase.h>
+#include "BlackboxCallbacks.h"
 
 
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #ifndef BLACKBOX_PRINT_HEADER_LINE
 #define BLACKBOX_PRINT_HEADER_LINE(name, format, ...) case __COUNTER__: \
-                                                headerPrintfHeaderLine(name, format, __VA_ARGS__); \
+                                                header_printf_header_line(name, format, __VA_ARGS__); \
                                                 break;
 #define BLACKBOX_PRINT_HEADER_LINE_CUSTOM(...) case __COUNTER__: \
                                                     {__VA_ARGS__}; \
@@ -19,15 +20,15 @@
 Transmit a portion of the system information headers. Call the first time with xmitState.headerIndex == 0.
 Returns true iff transmission is complete, otherwise call again later to continue transmission.
 */
-Blackbox::write_e BlackboxSelfBalancingRobot::writeSystemInformation()
+Blackbox::write_e BlackboxSelfBalancingRobot::write_system_information(const blackbox_context_t& ctx)
 {
     // Make sure we have enough room in the buffer for our longest line (as of this writing, the "Firmware date" line)
-    if (!headerReserveBufferSpace()) {
+    if (!header_reserve_buffer_space()) {
         return WRITE_NOT_COMPLETE;
     }
 
 // NOLINTBEGIN(cppcoreguidelines-pro-type-vararg,hicpp-vararg)
-    switch (_xmitState.headerIndex) {
+    switch (_xmit_state.header_index) {
     BLACKBOX_PRINT_HEADER_LINE("Firmware type", "%s",                   "Cleanflight");
     BLACKBOX_PRINT_HEADER_LINE("Firmware revision", "%s %s (%s) %s",    "BetaFlight", "3.3.1", "611bc70f8", "REVOLT");
     BLACKBOX_PRINT_HEADER_LINE("Firmware date", "%s %s",                "Mar 21 2018", "03:14:05");
@@ -37,9 +38,9 @@ Blackbox::write_e BlackboxSelfBalancingRobot::writeSystemInformation()
 #endif
     BLACKBOX_PRINT_HEADER_LINE("Log start datetime", "%s",              "0000-01-01T00:00:00.000");
     BLACKBOX_PRINT_HEADER_LINE("Craft name", "%s",                      "TestCraft");
-    BLACKBOX_PRINT_HEADER_LINE("I interval", "%d",                      _IInterval);
-    BLACKBOX_PRINT_HEADER_LINE("P interval", "%d",                      _PInterval);
-    BLACKBOX_PRINT_HEADER_LINE("P ratio", "%d",                         (uint16_t)(_IInterval / _PInterval));
+    BLACKBOX_PRINT_HEADER_LINE("I interval", "%d",                      _iinterval);
+    BLACKBOX_PRINT_HEADER_LINE("P interval", "%d",                      _pinterval);
+    BLACKBOX_PRINT_HEADER_LINE("P ratio", "%d",                         (uint16_t)(_iinterval / _pinterval));
     BLACKBOX_PRINT_HEADER_LINE("minthrottle", "%d",                     1070);
     BLACKBOX_PRINT_HEADER_LINE("maxthrottle", "%d",                     2000);
     BLACKBOX_PRINT_HEADER_LINE("gyro_scale", "%s",                      "0x3f800000");
@@ -56,7 +57,7 @@ Blackbox::write_e BlackboxSelfBalancingRobot::writeSystemInformation()
     BLACKBOX_PRINT_HEADER_LINE("vbatref", "%u",                         112);
 
     BLACKBOX_PRINT_HEADER_LINE("currentSensor", "%d,%d",                0, 235);
-    BLACKBOX_PRINT_HEADER_LINE("looptime", "%d",                        _motorPairController.getTaskIntervalMicroseconds());
+    BLACKBOX_PRINT_HEADER_LINE("looptime", "%d",                        ctx.motor_pair_controller.get_task_interval_microseconds());
     BLACKBOX_PRINT_HEADER_LINE("gyro_sync_denom", "%d",                 1);
     BLACKBOX_PRINT_HEADER_LINE("pid_process_denom", "%d",               1);
 
@@ -64,18 +65,18 @@ Blackbox::write_e BlackboxSelfBalancingRobot::writeSystemInformation()
     BLACKBOX_PRINT_HEADER_LINE("thr_expo", "%d",                        0);
     //BLACKBOX_PRINT_HEADER_LINE("mixer_type", "%s",             lookupTableMixerType[mixerConfig()->mixer_type]);
 
-    BLACKBOX_PRINT_HEADER_LINE("yawPID", "%d,%d,%d",                    _motorPairController.getPID_MSP(MotorPairController::YAW_RATE_DPS).kp,
-                                                                        _motorPairController.getPID_MSP(MotorPairController::YAW_RATE_DPS).ki,
-                                                                        _motorPairController.getPID_MSP(MotorPairController::YAW_RATE_DPS).kd);
-    BLACKBOX_PRINT_HEADER_LINE("rollAnglePID", "%d,%d,%d",              _motorPairController.getPID_MSP(MotorPairController::ROLL_ANGLE_DEGREES).kp,
-                                                                        _motorPairController.getPID_MSP(MotorPairController::ROLL_ANGLE_DEGREES).ki,
-                                                                        _motorPairController.getPID_MSP(MotorPairController::ROLL_ANGLE_DEGREES).kd);
-    BLACKBOX_PRINT_HEADER_LINE("pitchAnglePID", "%d,%d,%d",             _motorPairController.getPID_MSP(MotorPairController::PITCH_ANGLE_DEGREES).kp,
-                                                                        _motorPairController.getPID_MSP(MotorPairController::PITCH_ANGLE_DEGREES).ki,
-                                                                        _motorPairController.getPID_MSP(MotorPairController::PITCH_ANGLE_DEGREES).kd);
-    BLACKBOX_PRINT_HEADER_LINE("ff_weight", "%d,%d,%d",                 _motorPairController.getPID_MSP(MotorPairController::ROLL_ANGLE_DEGREES).kk,
-                                                                        _motorPairController.getPID_MSP(MotorPairController::PITCH_ANGLE_DEGREES).kk,
-                                                                        _motorPairController.getPID_MSP(MotorPairController::YAW_RATE_DPS).kk);
+    BLACKBOX_PRINT_HEADER_LINE("yawPID", "%d,%d,%d",                    ctx.motor_pair_controller.get_pid_msp(MotorPairController::YAW_RATE_DPS).kp,
+                                                                        ctx.motor_pair_controller.get_pid_msp(MotorPairController::YAW_RATE_DPS).ki,
+                                                                        ctx.motor_pair_controller.get_pid_msp(MotorPairController::YAW_RATE_DPS).kd);
+    BLACKBOX_PRINT_HEADER_LINE("rollAnglePID", "%d,%d,%d",              ctx.motor_pair_controller.get_pid_msp(MotorPairController::ROLL_ANGLE_DEGREES).kp,
+                                                                        ctx.motor_pair_controller.get_pid_msp(MotorPairController::ROLL_ANGLE_DEGREES).ki,
+                                                                        ctx.motor_pair_controller.get_pid_msp(MotorPairController::ROLL_ANGLE_DEGREES).kd);
+    BLACKBOX_PRINT_HEADER_LINE("pitchAnglePID", "%d,%d,%d",             ctx.motor_pair_controller.get_pid_msp(MotorPairController::PITCH_ANGLE_DEGREES).kp,
+                                                                        ctx.motor_pair_controller.get_pid_msp(MotorPairController::PITCH_ANGLE_DEGREES).ki,
+                                                                        ctx.motor_pair_controller.get_pid_msp(MotorPairController::PITCH_ANGLE_DEGREES).kd);
+    BLACKBOX_PRINT_HEADER_LINE("ff_weight", "%d,%d,%d",                 ctx.motor_pair_controller.get_pid_msp(MotorPairController::ROLL_ANGLE_DEGREES).kk,
+                                                                        ctx.motor_pair_controller.get_pid_msp(MotorPairController::PITCH_ANGLE_DEGREES).kk,
+                                                                        ctx.motor_pair_controller.get_pid_msp(MotorPairController::YAW_RATE_DPS).kk);
 
 
     BLACKBOX_PRINT_HEADER_LINE("gyro_notch_hz", "%d,%d",                0,0);
@@ -95,6 +96,6 @@ Blackbox::write_e BlackboxSelfBalancingRobot::writeSystemInformation()
     }
 // NOLINTEND(cppcoreguidelines-pro-type-vararg,hicpp-vararg)
 
-    ++_xmitState.headerIndex;
+    ++_xmit_state.header_index;
     return WRITE_NOT_COMPLETE;
 }

@@ -9,7 +9,7 @@
 
 MotorsAtomicMotionBase::MotorsAtomicMotionBase(float deadbandPower, uint8_t SDA_pin, uint8_t SCL_pin) :
     MotorPairBase(0, CANNOT_REPORT_SPEED, deadbandPower),
-    _I2C(I2C_ADDRESS, BUS_I2C::i2c_pins_t{.sda=SDA_pin, .scl=SCL_pin, .irq=BUS_I2C::IRQ_NOT_SET})
+    _I2C(I2C_ADDRESS, BusI2c::i2c_pins_t{.sda=SDA_pin, .scl=SCL_pin, .irq=BusI2c::IRQ_NOT_SET})
 {
 }
 
@@ -23,8 +23,8 @@ void MotorsAtomicMotionBase::setPower(float leftPower, float rightPower)
 
     i2cSemaphoreTake();
 
-    _I2C.writeRegister(MOTOR_LEFT, leftOutput);
-    _I2C.writeRegister(MOTOR_RIGHT, rightOutput);
+    _I2C.write_register(MOTOR_LEFT, leftOutput);
+    _I2C.write_register(MOTOR_RIGHT, rightOutput);
 
     i2cSemaphoreGive();
 }

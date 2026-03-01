@@ -65,25 +65,25 @@ classDiagram
         update() Quaternion *
         getOrientation() Quaternion const
     }
-    link SensorFusionFilterBase "https://github.com/martinbudden/Library-SensorFusion/blob/main/src/SensorFusion.h"
+    link SensorFusionFilterBase "https://github.com/martinbudden/Library-SensorFusion/blob/main/src/sensor_fusion.h"
 
-    class IMU_Base {
+    class ImuBase {
         virtual readAccGyroRPS() accGyroRPS_t
     }
-    link IMU_Base "https://github.com/martinbudden/Library-IMU/blob/main/src/IMU_Base.h"
+    link ImuBase "https://github.com/martinbudden/Library-IMU/blob/main/src/ImuBase.h"
 
-    class IMU_FiltersBase {
+    class ImuFiltersBase {
         <<abstract>>
         setFilters() *
         filter() *
     }
-    link IMU_FiltersBase "https://github.com/martinbudden/Library-StabilizedVehicle/blob/main/src/IMU_FiltersBase.h"
-    IMU_FiltersBase <|-- IMU_Filters
+    link ImuFiltersBase "https://github.com/martinbudden/Library-StabilizedVehicle/blob/main/src/ImuFiltersBase.h"
+    ImuFiltersBase <|-- ImuFilters
 
     class VehicleControllerBase {
         <<abstract>>
         loop() *
-        updateOutputsUsingPIDs() *
+        update_outputs_using_pids() *
     }
     link VehicleControllerBase "https://github.com/martinbudden/Library-StabilizedVehicle/blob/main/src/VehicleControllerBase.h"
 
@@ -116,10 +116,10 @@ classDiagram
     class AHRS {
         bool readIMUandUpdateOrientation()
     }
-    link AHRS "https://github.com/martinbudden/Library-StabilizedVehicle/blob/main/src/AHRS.h"
-    AHRS *-- IMU_Base
+    link AHRS "https://github.com/martinbudden/Library-StabilizedVehicle/blob/main/src/ahrs.h"
+    AHRS *-- ImuBase
     AHRS *-- SensorFusionFilterBase
-    AHRS *-- IMU_FiltersBase
+    AHRS *-- ImuFiltersBase
     AHRS o-- VehicleControllerBase
     VehicleControllerBase o-- AHRS
 
@@ -137,7 +137,7 @@ classDiagram
         updateControls() *
         checkFailsafe() *
     }
-    link CockpitBase "https://github.com/martinbudden/Library-Receiver/blob/main/src/CockpitBase.h"
+    link CockpitBase "https://github.com/martinbudden/Library-Receiver/blob/main/src/cockpit_base.h"
 
     Cockpit o-- MotorPairController
     CockpitBase o--ReceiverBase
@@ -149,7 +149,7 @@ classDiagram
     }
     link Cockpit "https://github.com/martinbudden/SelfBalancingRobot/blob/main/lib/SelfBalancingRobot/src/Cockpit.h"
 
-    IMU_Base <|-- IMU_MPU6886
+    ImuBase <|-- IMU_MPU6886
     class IMU_MPU6886["IMU_MPU6886(eg)"]
     link IMU_MPU6886 "https://github.com/martinbudden/Library-IMU/blob/main/src/IMU_MPU6886.h"
 
@@ -158,10 +158,10 @@ classDiagram
         update() Quaternion override
     }
 
-    ReceiverBase <|-- ReceiverAtomJoyStick
-    class ReceiverAtomJoyStick["ReceiverAtomJoyStick(eg)"]
-    link ReceiverAtomJoyStick "https://github.com/martinbudden/Library-Receiver/blob/main/src/ReceiverAtomJoyStick.h"
-    ReceiverAtomJoyStick *-- ESPNOW_Transceiver
+    ReceiverBase <|-- ReceiverAtomJoystick
+    class ReceiverAtomJoystick["ReceiverAtomJoystick(eg)"]
+    link ReceiverAtomJoystick "https://github.com/martinbudden/Library-Receiver/blob/main/src/ReceiverAtomJoystick.h"
+    ReceiverAtomJoystick *-- ESPNOW_Transceiver
     class ESPNOW_Transceiver
     link ESPNOW_Transceiver "https://github.com/martinbudden/Library-Receiver/blob/main/src/ESPNOW_Transceiver.h"
 ```
@@ -186,7 +186,7 @@ classDiagram
     class TaskBase {
         uint32_t _taskIntervalMicroseconds
     }
-    link TaskBase "https://github.com/martinbudden/Library-TaskBase/blob/main/src/TaskBase.h"
+    link TaskBase "https://github.com/martinbudden/Library-TaskBase/blob/main/src/task_base.h"
 
     TaskBase <|-- MainTask
     class MainTask {
@@ -220,9 +220,9 @@ classDiagram
     link ReceiverTask "https://github.com/martinbudden/Library-Receiver/blob/main/src/ReceiverTask.h"
     class ReceiverWatcher {
         <<abstract>>
-        newReceiverPacketAvailable() *
+        new_receiver_packet_available() *
     }
-    ReceiverTask o-- ReceiverWatcher : calls newReceiverPacketAvailable
+    ReceiverTask o-- ReceiverWatcher : calls new_receiver_packet_available
     ReceiverTask o-- ReceiverBase : calls WAIT_FOR_DATA_RECEIVED update getStickValues
     ReceiverWatcher <|-- ScreenBase
     ReceiverTask o-- CockpitBase : calls updateControls checkFailsafe
@@ -230,7 +230,7 @@ classDiagram
     class VehicleControllerBase {
         <<abstract>>
         loop() *
-        updateOutputsUsingPIDs() *
+        update_outputs_using_pids() *
     }
     TaskBase <|-- VehicleControllerTask
     class VehicleControllerTask {
@@ -252,7 +252,7 @@ classDiagram
     class AHRS {
         bool readIMUandUpdateOrientation()
     }
-    AHRS o-- VehicleControllerBase : calls updateOutputsUsingPIDs
+    AHRS o-- VehicleControllerBase : calls update_outputs_using_pids
     VehicleControllerBase o-- AHRS
 
     class Backchannel {

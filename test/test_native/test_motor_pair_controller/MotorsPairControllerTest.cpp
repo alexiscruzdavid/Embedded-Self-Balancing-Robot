@@ -1,4 +1,4 @@
-#include <AHRS.h>
+#include <ahrs.h>
 #include <MotorPairBase.h>
 #include <MotorPairController.h>
 
@@ -30,10 +30,10 @@ const MotorPairController::vehicle_t gVehicle = {
     .motorSwitchOffAngleDegrees = 70.0F,
     .encoderStepsPerRevolution  = 420.0F
 };
-//constexpr PIDF::PIDF_t pitchPID_Default                       { 0.0240F,  0.0F,    0.00020F, 0.0F };
-//constexpr PIDF::PIDF_t yawRatePID_Default                     { 0.0F,     0.0F,    0.0F,     1.00F };
-//constexpr PIDF::PIDF_t speedPID_DefaultSerial                 { 0.020F,   0.0F,    0.0F,     0.0F };
-//constexpr PIDF::PIDF_t speedPID_DefaultParallel               { 0.010F,   0.0F,    0.0F,     0.0F };
+//constexpr pid_constants_t pitchPID_Default                       { 0.0240F,  0.0F,    0.00020F, 0.0F };
+//constexpr pid_constants_t yawRatePID_Default                     { 0.0F,     0.0F,    0.0F,     1.00F };
+//constexpr pid_constants_t speedPID_DefaultSerial                 { 0.020F,   0.0F,    0.0F,     0.0F };
+//constexpr pid_constants_t speedPID_DefaultParallel               { 0.010F,   0.0F,    0.0F,     0.0F };
 
 constexpr MotorPairController::pidf_array_t gDefaultPIDs {{
     { 0.0F,     0.0F,   0.0F,       0.1F, 0.0F },     // ROLL_ANGLE_DEGREES=0,
@@ -64,14 +64,13 @@ MotorPairBase& MotorPairController::allocateMotors()
 /*!
 Constructor. Sets member data.
 */
-MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t outputToMotorsDenominator, MotorPairBase& motorPair, AHRS_MessageQueue& ahrsMessageQueue, void* i2cMutex) :
+MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t outputToMotorsDenominator, MotorPairBase& motorPair, void* i2cMutex) :
     VehicleControllerBase(SELF_BALANCING_ROBOT, PID_COUNT, taskIntervalMicroseconds),
     _motorMixer(motorPair),
-    _ahrsMessageQueue(ahrsMessageQueue),
     _outputToMotorsDenominator(outputToMotorsDenominator),
-    _motorMaxSpeedDPS(gVehicle.maxMotorRPM * 360 / 60),
-    _motorMaxSpeedDPS_reciprocal(1.0F / _motorMaxSpeedDPS),
-    _motorPairStepsPerRevolution(static_cast<float>(motorPair.getStepsPerRevolution())),
+    _motor_max_speed_dps(gVehicle.maxMotorRPM * 360 / 60),
+    _motor_max_speed_dps_reciprocal(1.0F / _motor_max_speed_dps),
+    _motorPairStepsPerRevolution(motorPair.getStepsPerRevolution()),
     _pitchBalanceAngleDegrees(gVehicle.pitchBalanceAngleDegrees)
 {
     (void)i2cMutex;
@@ -79,19 +78,19 @@ MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint
     _motorMixer.setMotorSwitchOffAngleDegrees(gVehicle.motorSwitchOffAngleDegrees);
 
     for (size_t ii = PID_BEGIN; ii < PID_COUNT; ++ii) {
-        _PIDS[ii].setPID(gDefaultPIDs[ii]);
+        _PIDS[ii].set_pid(gDefaultPIDs[ii]);
     }
 
-    _PIDS[PITCH_ANGLE_DEGREES].setIntegralMax(1.0F);
-    _PIDS[PITCH_ANGLE_DEGREES].setOutputSaturationValue(1.0F);
+    _PIDS[PITCH_ANGLE_DEGREES].set_integral_max(1.0F);
+    _PIDS[PITCH_ANGLE_DEGREES].set_output_saturation_value(1.0F);
 
-    _PIDS[SPEED_SERIAL_DPS].setIntegralMax(1.0F);
-    _PIDS[SPEED_PARALLEL_DPS].setIntegralMax(1.0F);
+    _PIDS[SPEED_SERIAL_DPS].set_integral_max(1.0F);
+    _PIDS[SPEED_PARALLEL_DPS].set_integral_max(1.0F);
 
 
-    // copy of motorMaxSpeedDPS for telemetry, so telemetry viewer can scale motor speed
+    // copy of motor_max_speed_dps for telemetry, so telemetry viewer can scale motor speed
 
-    const float yawRateDPS_AtMaxPower = _motorMaxSpeedDPS * gVehicle.wheelDiameterMM / gVehicle.wheelTrackMM; // =7200 *45/75 = 4320 DPS, this is insanely fast
+    const float yawRateDPS_AtMaxPower = _motor_max_speed_dps * gVehicle.wheelDiameterMM / gVehicle.wheelTrackMM; // =7200 *45/75 = 4320 DPS, this is insanely fast
     static constexpr float maxDesiredYawRateDPS {720.0F};
     _yawStickMultiplier = maxDesiredYawRateDPS / yawRateDPS_AtMaxPower;
 }

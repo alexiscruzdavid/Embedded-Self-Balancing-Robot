@@ -1,15 +1,15 @@
 #include "ScreenM5.h"
 
-#include <AHRS.h>
-#include <AHRS_MessageQueue.h>
+#include <ahrs.h>
+#include <ahrs_message_queue.h>
 #if defined(M5_STACK)
 #include <M5Stack.h>
 #elif defined(M5_UNIFIED)
 #include <M5Unified.h>
 #endif
 #include <MotorPairController.h>
-#include <ReceiverAtomJoyStick.h>
-#include <SV_TelemetryData.h>
+#include <receiver_atom_joystick.h>
+#include <sv_telemetry_data.h>
 
 
 enum {
@@ -32,15 +32,13 @@ enum {
 
 static constexpr float RADIANS_TO_DEGREES {180.0 / M_PI};
 
-ScreenM5::ScreenM5(const AHRS& ahrs, const MotorPairController& motorPairController, ReceiverBase& receiver) :
-    ScreenBase(ahrs, motorPairController, receiver),
+ScreenM5::ScreenM5() :
     _screenSize(screenSize()),
     _screenRotationOffset(
         (_screenSize == SIZE_80x160 || _screenSize == SIZE_135x240) ? 1 :
         _screenSize == SIZE_128x128 ? -1 :
          0)
 {
-    receiver.setReceiverWatcher(this);
     M5.Lcd.setRotation(_screenMode + _screenRotationOffset);
     M5.Lcd.setTextSize(_screenSize == ScreenM5::SIZE_128x128 || _screenSize == ScreenM5::SIZE_80x160 || _screenSize == ScreenM5::SIZE_135x240 ? 1 : 2);
     M5.Lcd.fillScreen(TFT_BLACK);
@@ -54,38 +52,38 @@ ScreenM5::screen_size_e ScreenM5::screenSize()
     switch (M5.Lcd.height()) {
     case SCREEN_HEIGHT_M5_ATOM_S3:
         screenSize = SIZE_128x128;
-        _screenSizeX = 128;
-        _screenSizeY = 128;
+        _screen_size_x = 128;
+        _screen_size_y = 128;
         break;
     case SCREEN_WIDTH_M5_STICK_C: // M5_STICK_C rotated by default
         screenSize = SIZE_80x160;
-        _screenSizeX = 80;
-        _screenSizeY = 160;
+        _screen_size_x = 80;
+        _screen_size_y = 160;
         break;
     case SCREEN_WIDTH_M5_STICK_C_PLUS: // M5_STICK_C_PLUS rotated by default
         screenSize = SIZE_135x240;
-        _screenSizeX = 135;
-        _screenSizeY = 240;
+        _screen_size_x = 135;
+        _screen_size_y = 240;
         break;
     case SCREEN_HEIGHT_M5_CORE:
         screenSize = SIZE_320x240;
-        _screenSizeX = 320;
-        _screenSizeY = 240;
+        _screen_size_x = 320;
+        _screen_size_y = 240;
         break;
     case SCREEN_HEIGHT_M5_CORE_INK:
         screenSize = SIZE_200x200;
-        _screenSizeX = 200;
-        _screenSizeY = 200;
+        _screen_size_x = 200;
+        _screen_size_y = 200;
         break;
     case SCREEN_HEIGHT_M5_PAPER:
         screenSize = SIZE_540x960;
-        _screenSizeX = 5400;
-        _screenSizeY = 9600;
+        _screen_size_x = 5400;
+        _screen_size_y = 9600;
         break;
     default:
         screenSize = SIZE_320x240;
-        _screenSizeX = 320;
-        _screenSizeY = 240;
+        _screen_size_x = 320;
+        _screen_size_y = 240;
         break;
     }
     return screenSize;
@@ -105,14 +103,14 @@ void ScreenM5::setScreenMode(ScreenM5::mode_e screenMode)
         }
     } else {
         M5.Lcd.setRotation(_screenMode + _screenRotationOffset);
-        updateScreenAndTemplate();
+        update_screen_and_template();
     }
 }
 
 /*!
 Cycles through the different screen modes.
 */
-void ScreenM5::nextScreenMode()
+void ScreenM5::next_screen_mode()
 {
     const mode_e screenMode =
         _screenMode == ScreenM5::MODE_NORMAL ? ScreenM5::MODE_INVERTED :
@@ -126,7 +124,7 @@ void ScreenM5::nextScreenMode()
 /*!
 Utility function to display a MAC address.
 */
-void ScreenM5::displayEUI(const char* prompt, const ReceiverBase::EUI_48_t& eui)
+void ScreenM5::display_eui(const char* prompt, const ReceiverBase::EUI_48_t& eui)
 {
     M5.Lcd.printf("%s%02X:%02X:%02X:%02X:%02X:%02X", prompt, eui.octets[0], eui.octets[1], eui.octets[2], eui.octets[3], eui.octets[4], eui.octets[5]); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
@@ -134,15 +132,15 @@ void ScreenM5::displayEUI(const char* prompt, const ReceiverBase::EUI_48_t& eui)
 /*!
 Utility function to display a MAC address in a compact format, for devices with small screens.
 */
-void ScreenM5::displayEUI_Compact(const char* prompt, const ReceiverBase::EUI_48_t& eui)
+void ScreenM5::display_eui_compact(const char* prompt, const ReceiverBase::EUI_48_t& eui)
 {
     M5.Lcd.printf("%s%02x%02x%02x:%02x%02x%02x", prompt, eui.octets[0], eui.octets[1], eui.octets[2], eui.octets[3], eui.octets[4], eui.octets[5]); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
-void ScreenM5::updateTemplate_128x128() const
+void ScreenM5::update_template_128x128(const ReceiverBase& receiver) const
 {
     M5.Lcd.setCursor(0, 10);
-    displayEUI("M:", _receiver.getMyEUI());
+    display_eui("M:", receiver.get_my_eui());
 
     int32_t yPos = 50;
     M5.Lcd.setCursor(0, yPos);
@@ -171,16 +169,16 @@ void ScreenM5::updateTemplate_128x128() const
     M5.Lcd.printf("I:");
 }
 
-void ScreenM5::updateReceivedData_128x128() const
+void ScreenM5::updateReceivedData_128x128(const ReceiverBase& receiver) const
 {
-    if (!_remoteEUI_updated) {
+    if (!_remote_eui_updated) {
         M5.Lcd.setCursor(0, 20);
-        displayEUI("J:", _receiver.getPrimaryPeerEUI());
+        display_eui("J:", receiver.get_primary_peer_eui());
     }
 
     // M5StickC
     int32_t yPos = 95;
-    const ReceiverBase::controls_t controls = _receiver.getControls();
+    const receiver_controls_t controls = receiver.get_controls();
 
     M5.Lcd.setCursor(12, yPos);
     M5.Lcd.printf("%7.3f", controls.throttle);
@@ -194,7 +192,7 @@ void ScreenM5::updateReceivedData_128x128() const
     M5.Lcd.printf("%7.3f", controls.pitch);
 }
 
-void ScreenM5::update_128x128(const TD_AHRS::data_t& ahrsData) const
+void ScreenM5::update_128x128(const TD_AHRS::data_t& ahrsData, const MotorPairController& motor_pair_controller) const
 {
     int32_t yPos = 35;
 
@@ -206,23 +204,24 @@ void ScreenM5::update_128x128(const TD_AHRS::data_t& ahrsData) const
 
     yPos += 25;
     M5.Lcd.setCursor(0, yPos);
-    M5.Lcd.printf("x:%4.0f y:%4.0f z:%4.0f", ahrsData.gyroRPS.x*RADIANS_TO_DEGREES, ahrsData.gyroRPS.y*RADIANS_TO_DEGREES, ahrsData.gyroRPS.z*RADIANS_TO_DEGREES);
+    M5.Lcd.printf("x:%4.0f y:%4.0f z:%4.0f", ahrsData.gyro_rps.x*RADIANS_TO_DEGREES, ahrsData.gyro_rps.y*RADIANS_TO_DEGREES, ahrsData.gyro_rps.z*RADIANS_TO_DEGREES);
 
     yPos += 20;
     M5.Lcd.setCursor(0, yPos);
     M5.Lcd.printf("x:%4.1f y:%4.1f z:%4.1f", ahrsData.acc.x, ahrsData.acc.y, ahrsData.acc.z);
 
     M5.Lcd.setCursor(12, 118);
-    M5.Lcd.print(_motorPairController.motorsIsOn() ? "ON " : "OFF");
+    const bool motorsIsOn = motor_pair_controller.getMotorMixer().motorsIsOn();
+    M5.Lcd.print(motorsIsOn ? "ON " : "OFF");
 
     M5.Lcd.setCursor(72, 118);
-    M5.Lcd.printf("%2d  ", static_cast<int>(_receiver.getTickCountDelta()));
+    //!!M5.Lcd.printf("%2d  ", static_cast<int>(receiver.get_tick_count_delta()));
 }
 
-void ScreenM5::updateTemplate_80x160() const
+void ScreenM5::update_template_80x160(const ReceiverBase& receiver) const
 {
     M5.Lcd.setCursor(0, 10);
-    displayEUI_Compact("", _receiver.getMyEUI());
+    display_eui_compact("", receiver.get_my_eui());
 
     int32_t yPos = 90;
     M5.Lcd.setCursor(0, yPos);
@@ -247,16 +246,16 @@ void ScreenM5::updateTemplate_80x160() const
     M5.Lcd.printf("I:");
 }
 
-void ScreenM5::updateReceivedData_80x160() const
+void ScreenM5::updateReceivedData_80x160(const ReceiverBase& receiver) const
 {
-    if (!_remoteEUI_updated) {
+    if (!_remote_eui_updated) {
         M5.Lcd.setCursor(0, 20);
-        displayEUI_Compact("", _receiver.getPrimaryPeerEUI());
+        display_eui_compact("", receiver.get_primary_peer_eui());
     }
     // M5StickC
     int32_t yPos = 90;
     M5.Lcd.setCursor(12, yPos);
-    const ReceiverBase::controls_t controls = _receiver.getControls();
+    const receiver_controls_t controls = receiver.get_controls();
     M5.Lcd.printf("%7.3f", controls.throttle);
 
     yPos += 10;
@@ -273,13 +272,13 @@ void ScreenM5::updateReceivedData_80x160() const
 
     yPos += 10;
     M5.Lcd.setCursor(0, yPos);
-    const uint32_t flipButton =_receiver.getSwitch(ReceiverAtomJoyStick::MOTOR_ON_OFF_SWITCH);
-    const uint32_t mode = _receiver.getSwitch(ReceiverAtomJoyStick::MODE_SWITCH);
-    const uint32_t altMode = _receiver.getSwitch(ReceiverAtomJoyStick::ALT_MODE_SWITCH);
-    M5.Lcd.printf("M%1d%s A%1d F%1d ", static_cast<int>(mode), mode == ReceiverAtomJoyStick::MODE_STABLE ? "ST" : "SP", static_cast<int>(altMode), static_cast<int>(flipButton));
+    const uint32_t flipButton = receiver.get_switch(ReceiverAtomJoystick::MOTOR_ON_OFF_SWITCH);
+    const uint32_t mode = receiver.get_switch(ReceiverAtomJoystick::MODE_SWITCH);
+    const uint32_t altMode = receiver.get_switch(ReceiverAtomJoystick::ALT_MODE_SWITCH);
+    M5.Lcd.printf("M%1d%s A%1d F%1d ", static_cast<int>(mode), mode == ReceiverAtomJoystick::MODE_STABLE ? "ST" : "SP", static_cast<int>(altMode), static_cast<int>(flipButton));
 }
 
-void ScreenM5::update_80x160(const TD_AHRS::data_t& ahrsData) const
+void ScreenM5::update_80x160(const TD_AHRS::data_t& ahrsData, const MotorPairController& motor_pair_controller) const
 {
     int32_t yPos = 30;
     const bool displayAcc = true;
@@ -309,27 +308,28 @@ void ScreenM5::update_80x160(const TD_AHRS::data_t& ahrsData) const
         M5.Lcd.printf("az:%5.2f", ahrsData.acc.z);
     } else {
         M5.Lcd.setCursor(0, yPos);
-        M5.Lcd.printf("gx:%5.0f", ahrsData.gyroRPS.x*RADIANS_TO_DEGREES);
+        M5.Lcd.printf("gx:%5.0f", ahrsData.gyro_rps.x*RADIANS_TO_DEGREES);
 
         yPos += 10;
         M5.Lcd.setCursor(0, yPos);
-        M5.Lcd.printf("gy:%5.0f", ahrsData.gyroRPS.y*RADIANS_TO_DEGREES);
+        M5.Lcd.printf("gy:%5.0f", ahrsData.gyro_rps.y*RADIANS_TO_DEGREES);
 
         M5.Lcd.setCursor(0, yPos);
-        M5.Lcd.printf("gz:%5.0f", ahrsData.gyroRPS.z*RADIANS_TO_DEGREES);
+        M5.Lcd.printf("gz:%5.0f", ahrsData.gyro_rps.z*RADIANS_TO_DEGREES);
     }
 
     M5.Lcd.setCursor(12, 150);
-    M5.Lcd.print(_motorPairController.motorsIsOn() ? "ON " : "OFF");
+    const bool motorsIsOn = motor_pair_controller.getMotorMixer().motorsIsOn();
+    M5.Lcd.print(motorsIsOn ? "ON " : "OFF");
 
     M5.Lcd.setCursor(52, 150);
-    M5.Lcd.printf("%2d  ", static_cast<int>(_receiver.getTickCountDelta()));
+    //!!M5.Lcd.printf("%2d  ", static_cast<int>(receiver.get_tick_count_delta()));
 }
 
-void ScreenM5::updateTemplate_135x240() const
+void ScreenM5::update_template_135x240(const ReceiverBase& receiver) const
 {
     M5.Lcd.setCursor(0, 0);
-    displayEUI("M:", _receiver.getMyEUI());
+    display_eui("M:", receiver.get_my_eui());
 
     int32_t yPos = 105;
     M5.Lcd.setCursor(0, yPos);
@@ -363,12 +363,12 @@ void ScreenM5::updateTemplate_135x240() const
     M5.Lcd.printf("M:");
 }
 
-void ScreenM5::updateReceivedData_135x240() const
+void ScreenM5::updateReceivedData_135x240(const ReceiverBase& receiver) const
 {
-    updateReceivedData_80x160();
+    updateReceivedData_80x160(receiver);
 }
 
-void ScreenM5::update_135x240(const TD_AHRS::data_t& ahrsData) const
+void ScreenM5::update_135x240(const TD_AHRS::data_t& ahrsData, const MotorPairController& motor_pair_controller) const
 {
     int32_t yPos = 45;
 
@@ -392,13 +392,14 @@ void ScreenM5::update_135x240(const TD_AHRS::data_t& ahrsData) const
     M5.Lcd.printf("%5.2f", ahrsData.acc.z);
 
     M5.Lcd.setCursor(18, 220);
-    M5.Lcd.printf(_motorPairController.motorsIsOn() ? "ON " : "OFF");
+    const bool motorsIsOn = motor_pair_controller.getMotorMixer().motorsIsOn();
+    M5.Lcd.printf(motorsIsOn ? "ON " : "OFF");
 }
 
-void ScreenM5::updateTemplate_320x240() const
+void ScreenM5::update_template_320x240(const ReceiverBase& receiver) const
 {
     M5.Lcd.setCursor(0, 0);
-    displayEUI("MAC:", _receiver.getMyEUI());
+    display_eui("MAC:", receiver.get_my_eui());
 
     int32_t yPos = 115;
     M5.Lcd.setCursor(0, yPos);
@@ -442,17 +443,17 @@ void ScreenM5::updateTemplate_320x240() const
     M5.Lcd.printf("Motors:");
 }
 
-void ScreenM5::updateReceivedData_320x240() const
+void ScreenM5::updateReceivedData_320x240(const ReceiverBase& receiver) const
 {
-    if (!_remoteEUI_updated) {
+    if (!_remote_eui_updated) {
         M5.Lcd.setCursor(0, 20);
-        displayEUI("REM:", _receiver.getPrimaryPeerEUI());
+        display_eui("REM:", receiver.get_primary_peer_eui());
     }
 
     int32_t yPos = 115;
 
     M5.Lcd.setCursor(20, yPos);
-    const ReceiverBase::controls_t controls = _receiver.getControls();
+    const receiver_controls_t controls = receiver.get_controls();
     M5.Lcd.printf("%8.4f", controls.throttle);
     M5.Lcd.setCursor(180, yPos);
     M5.Lcd.printf("%8.4f", controls.roll);
@@ -465,16 +466,16 @@ void ScreenM5::updateReceivedData_320x240() const
 
     yPos += 20;
     M5.Lcd.setCursor(0, yPos);
-    const uint32_t flipButton =_receiver.getSwitch(ReceiverAtomJoyStick::MOTOR_ON_OFF_SWITCH);
-    const uint32_t mode = _receiver.getSwitch(ReceiverAtomJoyStick::MODE_SWITCH);
-    const uint32_t altMode = _receiver.getSwitch(ReceiverAtomJoyStick::ALT_MODE_SWITCH);
-    M5.Lcd.printf("M%1d %s A%1d F%1d ", static_cast<int>(mode), mode == ReceiverAtomJoyStick::MODE_STABLE ? "ST" : "SP", static_cast<int>(altMode), static_cast<int>(flipButton));
+    const uint32_t flipButton =receiver.get_switch(ReceiverAtomJoystick::MOTOR_ON_OFF_SWITCH);
+    const uint32_t mode = receiver.get_switch(ReceiverAtomJoystick::MODE_SWITCH);
+    const uint32_t altMode = receiver.get_switch(ReceiverAtomJoystick::ALT_MODE_SWITCH);
+    M5.Lcd.printf("M%1d %s A%1d F%1d ", static_cast<int>(mode), mode == ReceiverAtomJoystick::MODE_STABLE ? "ST" : "SP", static_cast<int>(altMode), static_cast<int>(flipButton));
 
     M5.Lcd.setCursor(255, yPos);
-    M5.Lcd.printf("%3d", static_cast<int>(static_cast<int>(_receiver.getTickCountDelta())));
+    M5.Lcd.printf("%3d", static_cast<int>(static_cast<int>(receiver.get_tick_count_delta())));
 }
 
-void ScreenM5::update_320x240(const TD_AHRS::data_t& ahrsData) const
+void ScreenM5::update_320x240(const TD_AHRS::data_t& ahrsData, const MotorPairController& motor_pair_controller) const
 {
     int32_t yPos = 45;
     M5.Lcd.setCursor(0, yPos);
@@ -482,128 +483,129 @@ void ScreenM5::update_320x240(const TD_AHRS::data_t& ahrsData) const
 
     yPos += 20;
     M5.Lcd.setCursor(0, yPos);
-    M5.Lcd.printf("gx:%5.0f gy:%5.0f gz:%5.0f", ahrsData.gyroRPS.x*RADIANS_TO_DEGREES, ahrsData.gyroRPS.y*RADIANS_TO_DEGREES, ahrsData.gyroRPS.z*RADIANS_TO_DEGREES);
+    M5.Lcd.printf("gx:%5.0f gy:%5.0f gz:%5.0f", ahrsData.gyro_rps.x*RADIANS_TO_DEGREES, ahrsData.gyro_rps.y*RADIANS_TO_DEGREES, ahrsData.gyro_rps.z*RADIANS_TO_DEGREES);
 
     yPos += 20;
     M5.Lcd.setCursor(0, yPos);
     M5.Lcd.printf("ax:%5.2f ay:%5.2f az:%5.2f", ahrsData.acc.x, ahrsData.acc.y, ahrsData.acc.z);
 
-    const motor_pair_controller_telemetry_t mpcTelemetry = _motorPairController.getTelemetryData();
+    const motor_pair_controller_telemetry_t mpcTelemetry = motor_pair_controller.getTelemetryData();
 #if defined(MOTORS_HAVE_ENCODERS)
     yPos = 180;
     M5.Lcd.setCursor(48, yPos);
-    M5.Lcd.printf("%8d", static_cast<int>(mpcTelemetry.encoderLeft));
+    M5.Lcd.printf("%8d", static_cast<int>(mpcTelemetry.encoder_left));
     M5.Lcd.setCursor(208, yPos);
-    M5.Lcd.printf("%8d", static_cast<int>(mpcTelemetry.encoderRight));
+    M5.Lcd.printf("%8d", static_cast<int>(mpcTelemetry.encoder_right));
 
     yPos = 200;
     M5.Lcd.setCursor(48, yPos);
-    M5.Lcd.printf("%8.0f", static_cast<double>(mpcTelemetry.speedLeftDPS));
+    M5.Lcd.printf("%8.0f", static_cast<double>(mpcTelemetry.speed_left_dps));
     M5.Lcd.setCursor(208, yPos);
-    M5.Lcd.printf("%8.0f", static_cast<double>(mpcTelemetry.speedRightDPS));
+    M5.Lcd.printf("%8.0f", static_cast<double>(mpcTelemetry.speed_right_dps));
     M5.Lcd.setCursor(208, yPos + 20);
-    M5.Lcd.printf("%8.0f", static_cast<double>(std::roundf(mpcTelemetry.speedDPS_Filtered*(1.0F/6.0F))));
+    M5.Lcd.printf("%8.0f", static_cast<double>(std::roundf(mpcTelemetry.speed_dps_Filtered*(1.0F/6.0F))));
 #else
     yPos = 190;
     M5.Lcd.setCursor(48, yPos);
-    M5.Lcd.printf("%8.3f", mpcTelemetry.powerLeft);
+    M5.Lcd.printf("%8.3f", mpcTelemetry.power_left);
     M5.Lcd.setCursor(208, yPos);
-    M5.Lcd.printf("%8.3f", mpcTelemetry.powerRight);
+    M5.Lcd.printf("%8.3f", mpcTelemetry.power_right);
 #endif
 
     yPos = 220;
     M5.Lcd.setCursor(85, yPos);
-    M5.Lcd.printf("%s", _motorPairController.motorsIsOn() ? "ON " : "OFF");
+    const bool motorsIsOn = motor_pair_controller.getMotorMixer().motorsIsOn();
+    M5.Lcd.printf("%s", motorsIsOn ? "ON " : "OFF");
 }
 #pragma GCC diagnostic pop
 
-void ScreenM5::updateTemplate()
+void ScreenM5::update_template(const ReceiverBase& receiver)
 {
     M5.Lcd.fillScreen(TFT_BLACK);
 
     switch (_screenSize) {
     case SIZE_128x128:
-        updateTemplate_128x128();
+        update_template_128x128(receiver);
         break;
     case SIZE_135x240:
         [[fallthrough]];
     case SIZE_80x160:
-        updateTemplate_80x160();
+        update_template_80x160(receiver);
         break;
     case SIZE_320x240:
         [[fallthrough]];
     default:
-        updateTemplate_320x240();
+        update_template_320x240(receiver);
     }
-    _templateIsUpdated = true;
+    _template_is_updated = true;
 }
 
-void ScreenM5::updateReceivedData()
+void ScreenM5::updateReceivedData(const ReceiverBase& receiver)
 {
     switch (_screenSize) {
     case SIZE_128x128:
-        updateReceivedData_128x128();
+        updateReceivedData_128x128(receiver);
         break;
     case SIZE_135x240:
         [[fallthrough]];
     case SIZE_80x160:
-        updateReceivedData_80x160();
+        updateReceivedData_80x160(receiver);
         break;
     case SIZE_320x240:
         [[fallthrough]];
     default:
-        updateReceivedData_320x240();
+        updateReceivedData_320x240(receiver);
     }
-    _remoteEUI_updated = true;
+    _remote_eui_updated = true;
 }
 
-void ScreenM5::updateAHRS_Data() const
+void ScreenM5::updateAHRS_Data(const ahrs_data_t& ahrsData, const MotorPairController& motor_pair_controller) const
 {
-    AHRS::ahrs_data_t ahrsData {};
-    _motorPairController.getAHRS_MessageQueue().PEEK_AHRS_DATA(ahrsData);
     const Quaternion orientation = ahrsData.orientation;
-    TD_AHRS::data_t tdAhrsData {
-        .roll = orientation.calculatePitchDegrees(),
-        .pitch = -orientation.calculateRollDegrees(),
-        .yaw = orientation.calculateYawDegrees(),
-        .gyroRPS = ahrsData.accGyroRPS.gyroRPS,
-        .acc = ahrsData.accGyroRPS.acc,
-        .gyroOffset = {},
-        .accOffset = {}
+    const TD_AHRS::data_t tdAhrsData {
+        .roll = orientation.calculate_pitch_degrees(),
+        .pitch = -orientation.calculate_roll_degrees(),
+        .yaw = orientation.calculate_yaw_degrees(),
+        .gyro_rps = ahrsData.acc_gyro_rps.gyro_rps,
+        .acc = ahrsData.acc_gyro_rps.acc,
+        .gyro_offset = {},
+        .acc_offset = {}
     };
     switch (_screenSize) {
     case SIZE_128x128:
-        update_128x128(tdAhrsData);
+        update_128x128(tdAhrsData, motor_pair_controller);
         break;
     case SIZE_80x160:
-        update_80x160(tdAhrsData);
+        update_80x160(tdAhrsData, motor_pair_controller);
         break;
     case SIZE_135x240:
-        update_135x240(tdAhrsData);
+        update_135x240(tdAhrsData, motor_pair_controller);
         break;
     case SIZE_320x240:
         [[fallthrough]];
     default:
-        update_320x240(tdAhrsData);
+        update_320x240(tdAhrsData, motor_pair_controller);
     }
 }
 
 /*!
 Update the screen with data from the AHRS and the receiver.
 */
-void ScreenM5::update()
+void ScreenM5::update(const AhrsMessageQueue& ahrs_message_queue, const MotorPairController& motor_pair_controller, const ReceiverBase& receiver)
 {
     // update the screen with the AHRS data
     if (_screenMode != ScreenM5::MODE_QRCODE) {
         // update the screen template if it hasn't been updated
-        if (_templateIsUpdated == false) {
-            updateTemplate();
+        if (_template_is_updated == false) {
+            update_template(receiver);
         }
-        updateAHRS_Data();
-        if (isNewReceiverPacketAvailable()) {
-            clearNewReceiverPacketAvailable();
+        ahrs_data_t ahrsData;
+        ahrs_message_queue.PEEK_AHRS_DATA(ahrsData);
+        updateAHRS_Data(ahrsData, motor_pair_controller);
+        if (is_new_receiver_packet_available()) {
+            clearnew_receiver_packet_available();
             // update the screen with data received from the receiver
-            updateReceivedData();
+            updateReceivedData(receiver);
         }
     }
 }

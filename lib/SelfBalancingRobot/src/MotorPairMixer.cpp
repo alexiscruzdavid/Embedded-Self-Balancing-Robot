@@ -1,7 +1,8 @@
 #include "MotorPairMixer.h"
 
 #include <MotorPairBase.h>
-#include <TimeMicroseconds.h>
+#include <motor_mixer_message_queue.h>
+#include <time_microseconds.h>
 
 #if !defined(FRAMEWORK_TEST)
 //#define SERIAL_OUTPUT
@@ -11,7 +12,21 @@
 #endif
 
 
-void MotorPairMixer::outputToMotors(commands_t& commands, float deltaT, uint32_t tickCount)
+void MotorPairMixer::output_to_motors(const motor_mixer_message_queue_item_t& queue_item, RpmFilters* rpm_filters, float delta_t, uint32_t tick_count, Debug& debug)
+{
+    (void)rpm_filters;
+    (void)debug;
+    const motor_mixer_commands_t commands {
+        .throttle  = queue_item.throttle,
+        // scale roll, pitch, and yaw from DPS range to [-1.0F, 1.0F]
+        .roll   = queue_item.roll_dps,
+        .pitch  = queue_item.pitch_dps,
+        .yaw    = queue_item.yaw_dps
+    };
+    outputToMotors(commands, delta_t, tick_count);
+}
+
+void MotorPairMixer::outputToMotors(const motor_mixer_commands_t& commands, float deltaT, uint32_t tickCount)
 {
     (void)deltaT;
     _throttleCommand = commands.throttle;
@@ -24,15 +39,15 @@ void MotorPairMixer::outputToMotors(commands_t& commands, float deltaT, uint32_t
     if (_motorsIsOn && !_motorsIsDisabled) {
         _motorSwitchOffTickCount = 0; // reset the bounce prevention tickcount
 
-        _powerLeft  = commands.pitch + commands.throttle - commands.yaw;
-        _powerRight = commands.pitch + commands.throttle + commands.yaw;
+        _power_left  = commands.pitch + commands.throttle - commands.yaw;
+        _power_right = commands.pitch + commands.throttle + commands.yaw;
 
         // filter the power input into the motors so they run more smoothly.
-        const float powerLeftFiltered = _powerLeftFilter.filter(_powerLeft);
-        const float powerRightFiltered = _powerRightFilter.filter(_powerRight);
-        const timeUs32_t timeMicroseconds0 = timeUs();
-        _motorPair.setPower(powerLeftFiltered, powerRightFiltered);
-        _outputPowerTimeMicroseconds = timeUs() - timeMicroseconds0; // for instrumentation
+        const float power_leftFiltered = _power_leftFilter.filter(_power_left);
+        const float power_rightFiltered = _power_rightFilter.filter(_power_right);
+        const time_us32_t timeMicroseconds0 = time_us();
+        _motorPair.setPower(power_leftFiltered, power_rightFiltered);
+        _outputPowerTimeMicroseconds = time_us() - timeMicroseconds0; // for instrumentation
     } else {
         if (_motorSwitchOffTickCount == 0) { // the motors haven't already been switched off
             // Record the current tickCount so we can stop the motors turning back on if the robot bounces back up after it falls over.
@@ -41,10 +56,10 @@ void MotorPairMixer::outputToMotors(commands_t& commands, float deltaT, uint32_t
         // Motors switched off, so set everything to zero, ready for motors to be switched on again.
         _motorPair.setPower(0.0F, 0.0F);
         _outputPowerTimeMicroseconds = 0;
-        _powerLeft  = 0.0F;
-        _powerRight = 0.0F;
-        _powerLeftFilter.reset();
-        _powerRightFilter.reset();
+        _power_left  = 0.0F;
+        _power_right = 0.0F;
+        _power_leftFilter.reset();
+        _power_rightFilter.reset();
     }
 #if defined(SERIAL_OUTPUT)
     static int loopCount {0};
@@ -53,26 +68,26 @@ void MotorPairMixer::outputToMotors(commands_t& commands, float deltaT, uint32_t
         loopCount = 0;
 
     //Serial.printf(">pitchPidErrorP:%8.2f, pidErrorI:%8.2f, pidErrorD:%8.2f, update:%8.2f\r\n",
-    //    _pitchPID.getError().P, _pitchPID.getError().I, _pitchPID.getError().D, _commands[PITCH_ANGLE_DEGREES]);
+    //    _pitchPID.get_error().P, _pitchPID.get_error().I, _pitchPID.get_error().D, _commands[PITCH_ANGLE_DEGREES]);
 
-    //Serial.printf(">pitchSetpoint:%7.2f, pitchAngleDegrees:%6.2f, pitchOutput:%8.4f, speedSetpoint:%7.2f, speedOutput:%7.3f, speedError:%7.3f\r\n",
-    //   _pitchPID.getSetpoint(), _pitchAngleDegreesRaw, _commands[PITCH_ANGLE_DEGREES], _PIDS[SPEED_DPS].getSetpoint(), _commands[SPEED_DPS], _PIDS[SPEED_DPS].getError().P/_PIDS[SPEED_DPS].getP());
+    //Serial.printf(">pitchSetpoint:%7.2f, pitchAngleDegrees:%6.2f, pitchOutput:%8.4f, speedSetpoint:%7.2f, speedOutput:%7.3f, speed_error:%7.3f\r\n",
+    //   _pitchPID.get_setpoint(), _pitchAngleDegreesRaw, _commands[PITCH_ANGLE_DEGREES], _PIDS[SPEED_DPS].get_setpoint(), _commands[SPEED_DPS], _PIDS[SPEED_DPS].get_error().P/_PIDS[SPEED_DPS].getP());
 
     //Serial.printf(">pitchSetpoint:%7.2f, pitchAngleDegrees:%6.2f, pitchOutput:%8.4f, speedSetpoint:%7.2f, speedOutput:%7.3f\r\n",
-    //   _pitchPID.getSetpoint(), _pitchAngleDegreesRaw, _commands[PITCH_ANGLE_DEGREES], _PIDS[SPEED_DPS].getSetpoint(), _commands[SPEED_DPS]);
+    //   _pitchPID.get_setpoint(), _pitchAngleDegreesRaw, _commands[PITCH_ANGLE_DEGREES], _PIDS[SPEED_DPS].get_setpoint(), _commands[SPEED_DPS]);
 
     //Serial.printf(">pitchAngleDegrees:%6.2f, pitchOutput:%6.3f, speedDPS:%5.0F, speedOutput:%8.5f\r\n",
     //    _pitchAngleDegreesRaw, _commands[PITCH_ANGLE_DEGREES], _speedDPS, _commands[SPEED_DPS]);
 
     Serial.printf(">speed:%8.2f, setpoint:%8.2f, pidErrorP:%8.2f, update:%8.2f, eL:%d, eR:%d\r\n",
-        _speedDPS, _PIDS[SPEED_DPS].getSetpoint(), _PIDS[SPEED_DPS].getError().P, _commands[SPEED_DPS], _encoderLeftDelta, _encoderRightDelta);
+        _speedDPS, _PIDS[SPEED_DPS].get_setpoint(), _PIDS[SPEED_DPS].get_error().P, _commands[SPEED_DPS], _encoder_left_delta, _encoder_right_delta);
     }
 #endif
 }
 
 float MotorPairMixer::getMotorOutput(size_t motorIndex) const
 {
-    return motorIndex == 0 ? _powerLeft : _powerRight;
+    return motorIndex == 0 ? _power_left : _power_right;
 }
 
 bool MotorPairMixer::canReportPosition(size_t motorIndex) const
@@ -97,7 +112,7 @@ int32_t MotorPairMixer::getEncoder(size_t motorIndex) const
     return motorIndex == 0 ? _motorPair.getLeftEncoder() : _motorPair.getRightEncoder();
 }
 
-uint32_t MotorPairMixer::getStepsPerRevolution(size_t motorIndex) const
+float MotorPairMixer::getStepsPerRevolution(size_t motorIndex) const
 {
     (void)motorIndex;
     return _motorPair.getStepsPerRevolution();

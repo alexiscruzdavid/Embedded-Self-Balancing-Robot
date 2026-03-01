@@ -1,24 +1,26 @@
 #pragma once
 
-#include <IMU_FiltersBase.h>
+#include <imu_filters_base.h>
+
 
 /*!
 NULL IMU Filters class, useful for test code.
 */
-class IMU_FiltersNull : public IMU_FiltersBase {
+class ImuFiltersNull : public ImuFiltersBase {
 public:
-    virtual ~IMU_FiltersNull() = default;
-    IMU_FiltersNull() = default;
+    virtual ~ImuFiltersNull() = default;
+    ImuFiltersNull() = default;
 
-    // IMU_FiltersNull is not copyable or moveable
-    IMU_FiltersNull(const IMU_FiltersNull&) = delete;
-    IMU_FiltersNull& operator=(const IMU_FiltersNull&) = delete;
-    IMU_FiltersNull(IMU_FiltersNull&&) = delete;
-    IMU_FiltersNull& operator=(IMU_FiltersNull&&) = delete;
+    // ImuFiltersNull is not copyable or moveable
+    ImuFiltersNull(const ImuFiltersNull&) = delete;
+    ImuFiltersNull& operator=(const ImuFiltersNull&) = delete;
+    ImuFiltersNull(ImuFiltersNull&&) = delete;
+    ImuFiltersNull& operator=(ImuFiltersNull&&) = delete;
 
-    void filter(xyz_t& gyroRPS, xyz_t& acc, float deltaT) override {
-        (void)gyroRPS;
+    void filter(xyz_t& gyro_rps, xyz_t& acc, float deltaT, Debug& debug) override {
+        (void)gyro_rps;
         (void)acc;
         (void)deltaT;
+        (void)debug;
     }
 };

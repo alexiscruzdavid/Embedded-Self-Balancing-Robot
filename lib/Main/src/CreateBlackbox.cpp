@@ -1,24 +1,24 @@
 #include "Main.h"
 
-#include <AHRS.h>
+#include <ahrs.h>
 
-#include <AHRS_MessageQueue.h>
+#include <ahrs_message_queue.h>
 #include <BlackboxCallbacks.h>
 #include <BlackboxSelfBalancingRobot.h>
-#include <BlackboxSerialDeviceSDCard.h>
-#include <TimeMicroseconds.h>
+#include <blackbox_serial_device_sdcard.h>
+#include <time_microseconds.h>
 
 
 #if defined(USE_BLACKBOX)
 /*!
 Statically allocate the Blackbox and associated objects.
 */
-Blackbox& Main::createBlackBox(AHRS& ahrs, MotorPairController& motorPairController, AHRS_MessageQueue& ahrsMessageQueue, Cockpit& cockpit)
+Blackbox& Main::createBlackBox(uint32_t task_interval_microseconds)
 {
-    static BlackboxCallbacks            blackboxCallbacks(ahrsMessageQueue, ahrs, motorPairController, cockpit); // NOLINT(misc-const-correctness) false positive
+    static BlackboxCallbacks            blackboxCallbacks;
     static BlackboxSerialDeviceSDCard   blackboxSerialDevice(BlackboxSerialDeviceSDCard::SDCARD_SPI_PINS); // NOLINT(misc-const-correctness) false positive
 
-    static BlackboxSelfBalancingRobot   blackbox(motorPairController.getTaskIntervalMicroseconds(), blackboxCallbacks, blackboxSerialDevice, motorPairController);
+    static BlackboxSelfBalancingRobot   blackbox(task_interval_microseconds, blackboxCallbacks, blackboxSerialDevice);
     //cockpit.setBlackbox(blackbox);
     blackbox.init({
         .sample_rate = Blackbox::RATE_ONE,

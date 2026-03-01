@@ -1,6 +1,6 @@
 #include "Main.h"
 
-#include <AHRS.h>
+#include <ahrs.h>
 #if defined(M5_STACK)
 #include <M5Stack.h>
 #elif defined(M5_UNIFIED)
@@ -14,7 +14,7 @@
 #include <NonVolatileStorage.h>
 
 
-void Main::calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, IMU_Base& imu, IMU_Base::calibration_type_e calibrationType)
+void Main::calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, ImuBase& imu, uint8_t calibrationType)
 {
 #if defined(M5_STACK) || defined(M5_UNIFIED)
     if (M5.Lcd.width() > 300) {
@@ -58,11 +58,11 @@ void Main::calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, IMU_Base&
 
     enum { CALIBRATION_COUNT = 5000 };
     imu.calibrate(calibrationType, CALIBRATION_COUNT);
-    const xyz_t gyroOffset = imu.getGyroOffset();
-    const xyz_t accOffset = imu.getAccOffset();
+    const xyz_t gyroOffset = imu.get_gyro_offset();
+    const xyz_t accOffset = imu.get_acc_offset();
     nonVolatileStorage.storeGyroOffset(gyroOffset);
     nonVolatileStorage.storeGyroCalibrationState(NonVolatileStorage::CALIBRATED);
-    if (calibrationType == IMU_Base::CALIBRATE_ACC_AND_GYRO) {
+    if (calibrationType == ImuBase::CALIBRATE_ACC_AND_GYRO) {
         nonVolatileStorage.storeAccOffset(accOffset);
         nonVolatileStorage.storeAccCalibrationState(NonVolatileStorage::CALIBRATED);
     }

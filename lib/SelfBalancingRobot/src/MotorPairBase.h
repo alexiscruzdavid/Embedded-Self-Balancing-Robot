@@ -28,27 +28,27 @@ public:
     enum can_report_speed_e { CANNOT_REPORT_SPEED = 0,  CAN_REPORT_SPEED = 1};
 public:
     virtual ~MotorPairBase() = default;
-    inline MotorPairBase(uint32_t stepsPerRevolution, can_report_speed_e canReportSpeed, float deadbandPower) :
+    MotorPairBase(float stepsPerRevolution, can_report_speed_e canReportSpeed, float deadbandPower) :
         _stepsPerRevolution(stepsPerRevolution),
         _canReportSpeed(canReportSpeed),
         _deadbandPower(deadbandPower)
         {}
-    inline MotorPairBase(uint32_t stepsPerRevolution, can_report_speed_e canReportSpeed) :
+    MotorPairBase(float stepsPerRevolution, can_report_speed_e canReportSpeed) :
         MotorPairBase(stepsPerRevolution, canReportSpeed, 0.0F)
         {}
 public:
 #if defined(FRAMEWORK_USE_FREERTOS)
-    inline void setMutex(SemaphoreHandle_t i2cMutex) { _i2cMutex = i2cMutex; }
+    void setMutex(SemaphoreHandle_t i2cMutex) { _i2cMutex = i2cMutex; }
 #endif
-    inline bool canReportPosition() const { return _stepsPerRevolution == 0 ? false : true; }
-    inline int32_t getLeftEncoder() const { return _leftEncoder - _leftEncoderOffset; }
-    inline int32_t getRightEncoder() const { return _rightEncoder - _rightEncoderOffset; }
-    inline uint32_t getStepsPerRevolution() const { return _stepsPerRevolution; }
-    inline void resetAllEncoders() { _leftEncoderOffset = _leftEncoder; _rightEncoderOffset = _rightEncoder; }
-    inline bool canReportSpeed() const { return _canReportSpeed; }
-    inline float getLeftSpeed() const { return _leftSpeed; }
-    inline float getRightSpeed() const { return _rightSpeed; }
-    inline float scalePower(float power) const;
+    bool canReportPosition() const { return _stepsPerRevolution == 0 ? false : true; }
+    int32_t getLeftEncoder() const { return _leftEncoder - _leftEncoderOffset; }
+    int32_t getRightEncoder() const { return _rightEncoder - _rightEncoderOffset; }
+    float getStepsPerRevolution() const { return _stepsPerRevolution; }
+    void resetAllEncoders() { _leftEncoderOffset = _leftEncoder; _rightEncoderOffset = _rightEncoder; }
+    bool canReportSpeed() const { return _canReportSpeed; }
+    float getLeftSpeed() const { return _leftSpeed; }
+    float getRightSpeed() const { return _rightSpeed; }
+    float scalePower(float power) const;
     float getDeadbandPower() const { return _deadbandPower; }
     void setDeadbandPower(float deadbandPower) { _deadbandPower = deadbandPower; }
 public:
@@ -66,7 +66,7 @@ protected:
     inline void i2cSemaphoreGive() const {}
 #endif
 protected:
-    const uint32_t _stepsPerRevolution;
+    const float _stepsPerRevolution;
     const int _canReportSpeed;
     float _deadbandPower;
     int32_t _leftEncoder {0};

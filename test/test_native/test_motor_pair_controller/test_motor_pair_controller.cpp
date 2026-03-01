@@ -1,12 +1,12 @@
-#include "IMU_FiltersNull.h"
+#include "IMU_filtersNull.h"
 
-#include <AHRS.h>
-#include <AHRS_MessageQueue.h>
-#include <IMU_Null.h>
+#include <ahrs.h>
+#include <ahrs_message_queue.h>
+#include <imu_null.h>
 #include <MotorPairController.h>
 #include <NonVolatileStorage.h>
-#include <SV_TelemetryData.h>
-#include <SensorFusion.h>
+#include <sv_telemetry_data.h>
+#include <sensor_fusion.h>
 
 #include <unity.h>
 
@@ -24,14 +24,13 @@ void tearDown()
 void test_motor_pair_controller()
 {
     enum { TASK_DENOMINATOR = 2 };
-    static AHRS_MessageQueue ahrsMessageQueue;
     MotorPairBase& motors = MotorPairController::allocateMotors(); // NOLINT(misc-const-correctness)
-    MotorPairController mpc(AHRS_TASK_INTERVAL_MICROSECONDS, TASK_DENOMINATOR, motors, ahrsMessageQueue, nullptr);
+    MotorPairController mpc(AHRS_TASK_INTERVAL_MICROSECONDS, TASK_DENOMINATOR, motors, nullptr);
     TEST_ASSERT_FALSE(mpc.motorsIsOn());
 
     mpc.motorsSwitchOn();
     TEST_ASSERT_FALSE(mpc.motorsIsOn());
-    mpc.setSensorFusionFilterIsInitializing(false);
+    mpc.set_sensor_fusion_filter_is_initializing(false);
     mpc.motorsSwitchOn();
     TEST_ASSERT_TRUE(mpc.motorsIsOn());
 
@@ -40,22 +39,22 @@ void test_motor_pair_controller()
     mpc.motorsSwitchOn();
     TEST_ASSERT_TRUE(mpc.motorsIsOn());
 
-    static const std::string pidNameRoll = mpc.getPID_Name(MotorPairController::ROLL_ANGLE_DEGREES);
+    static const std::string pidNameRoll = mpc.get_pid_Name(MotorPairController::ROLL_ANGLE_DEGREES);
     TEST_ASSERT_TRUE(pidNameRoll.compare("ROLL_ANGLE") == 0);
 
-    static const std::string pidNamePitch = mpc.getPID_Name(MotorPairController::PITCH_ANGLE_DEGREES);
+    static const std::string pidNamePitch = mpc.get_pid_Name(MotorPairController::PITCH_ANGLE_DEGREES);
     TEST_ASSERT_TRUE(pidNamePitch.compare("PITCH_ANGLE") == 0);
 
-    static const std::string pidNameYaw = mpc.getPID_Name(MotorPairController::YAW_RATE_DPS);
+    static const std::string pidNameYaw = mpc.get_pid_Name(MotorPairController::YAW_RATE_DPS);
     TEST_ASSERT_TRUE(pidNameYaw.compare("YAW_RATE") == 0);
 
-    static const std::string pidNameSpeedSerial = mpc.getPID_Name(MotorPairController::SPEED_SERIAL_DPS);
+    static const std::string pidNameSpeedSerial = mpc.get_pid_Name(MotorPairController::SPEED_SERIAL_DPS);
     TEST_ASSERT_TRUE(pidNameSpeedSerial.compare("SPEED_SERIAL") == 0);
 
-    static const std::string pidNameSpeedParallel = mpc.getPID_Name(MotorPairController::SPEED_PARALLEL_DPS);
+    static const std::string pidNameSpeedParallel = mpc.get_pid_Name(MotorPairController::SPEED_PARALLEL_DPS);
     TEST_ASSERT_TRUE(pidNameSpeedParallel.compare("SPEED_PARALLEL") == 0);
 
-    static const std::string pidNamePosition = mpc.getPID_Name(MotorPairController::POSITION_DEGREES);
+    static const std::string pidNamePosition = mpc.get_pid_Name(MotorPairController::POSITION_DEGREES);
     TEST_ASSERT_TRUE(pidNamePosition.compare("POSITION") == 0);
 
     TEST_ASSERT_EQUAL(TD_PID::SELF_BALANCING_ROBOT, VehicleControllerBase::SELF_BALANCING_ROBOT);

@@ -22,10 +22,10 @@
 
 namespace {
 // Motor channels
-static constexpr int motorLeft  = 0;
-static constexpr int motorRight = 1;
-static constexpr int servoLeft  = 2;
-static constexpr int servoRight = 3;
+constexpr int motorLeft  = 0;
+constexpr int motorRight = 1;
+constexpr int servoLeft  = 2;
+constexpr int servoRight = 3;
 }; // end namespace
 
 
@@ -34,48 +34,48 @@ MotorsGPIO::MotorsGPIO(const pins_t& pins) :
     _pins(pins)
 {
 #if defined(FRAMEWORK_ARDUINO_ESP32)
-    // Motor PWM Frequency
-    constexpr int frequency = 150000;
+    // Motor PWM frequencyHz
+    constexpr int frequencyHz = 150000;
 
-    // PWM Resolution
-    constexpr int resolution = 8;
+    // PWM resolutionBits
+    constexpr int resolutionBits = 8;
 
-#if defined(LIBRARY_MOTOR_MIXERS_USE_LEDC_ATTACH)
-    (void)frequency;
-    (void)resolution;
-    ledcAttach(pins.motorLeft, frequency, resolution);
-    ledcAttach(pins.motorRight, frequency, resolution);
-#else
-    ledcSetup(motorLeft, frequency, resolution);
-    ledcSetup(motorRight, frequency, resolution);
-    ledcSetup(servoLeft, frequency, resolution);
-    ledcSetup(servoRight, frequency, resolution);
+#if defined(FRAMEWORK_ARDUINO_ESP32_V2)
+    ledcSetup(0, frequencyHz, resolutionBits);
+    ledcSetup(1, frequencyHz, resolutionBits);
+    ledcSetup(2, frequencyHz, resolutionBits);
+    ledcSetup(3, frequencyHz, resolutionBits);
 
     ledcAttachPin(pins.motorLeft, motorLeft);
     ledcAttachPin(pins.motorRight, motorRight);
     ledcAttachPin(pins.servoLeft, servoLeft);
     ledcAttachPin(pins.servoRight, servoRight);
-#endif // ESPRESSIF32_6_11_0
-
 #else
-    (void)pins;
+    ledcAttach(pins.motorLeft, frequencyHz, resolutionBits);
+    ledcAttach(pins.motorRight, frequencyHz, resolutionBits);
+#endif
+
 #endif
 }
 
 void MotorsGPIO::setPower(float leftPower, float rightPower)
 {
+#if defined(FRAMEWORK_ARDUINO_ESP32)
     leftPower = scalePower(leftPower) * MAX_POWER;
     rightPower = scalePower(rightPower) * MAX_POWER;
 
     // set signs so positive power moves motor in a forward direction
     const auto leftOutput =  static_cast<int8_t>( roundf(leftPower)); // NOLINT(hicpp-use-auto,modernize-use-auto)
     const auto rightOutput = static_cast<int8_t>(-roundf(rightPower));
-
-#if defined(FRAMEWORK_ARDUINO_ESP32)
+#if defined(FRAMEWORK_ARDUINO_ESP32_V2)
+    ledcWrite(0,  leftOutput);
+    ledcWrite(1, rightOutput);
+#else
     ledcWrite(_pins.motorLeft,  leftOutput);
     ledcWrite(_pins.motorRight, rightOutput);
+#endif
 #else
-    (void)leftOutput;
-    (void)rightOutput;
+    (void)leftPower;
+    (void)rightPower;
 #endif
 }

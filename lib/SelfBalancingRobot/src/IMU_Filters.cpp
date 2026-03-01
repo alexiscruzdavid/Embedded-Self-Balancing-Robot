@@ -1,7 +1,7 @@
-#include "IMU_Filters.h"
+#include "imu_filters.h"
 
 
-IMU_Filters::IMU_Filters(float frequencyCutoff, float deltaT) :
+ImuFilters::ImuFilters(float frequencyCutoff, float deltaT) :
     _deltaT(deltaT),
     _filters { .gyro_lpf1_hz = static_cast<uint16_t>(frequencyCutoff) },
     _gyroLPF(frequencyCutoff, deltaT),
@@ -9,27 +9,28 @@ IMU_Filters::IMU_Filters(float frequencyCutoff, float deltaT) :
 {
 }
 
-IMU_Filters::IMU_Filters() :
+ImuFilters::ImuFilters() :
     _deltaT(1.0F),
     _filters { .gyro_lpf1_hz = 0 }
 {
-    _gyroLPF.setToPassthrough();
-    _accLPF.setToPassthrough();
+    _gyroLPF.set_to_passthrough();
+    _accLPF.set_to_passthrough();
 }
 
-void IMU_Filters::filter(xyz_t& gyroRPS, xyz_t& acc, float deltaT) // cppcheck-suppress constParameterReference; false positive
+void ImuFilters::filter(xyz_t& gyro_rps, xyz_t& acc, float deltaT, Debug& debug) // cppcheck-suppress constParameterReference; false positive
 {
     (void)deltaT;
-    gyroRPS = _gyroLPF.filter(gyroRPS);
+    (void)debug;
+    gyro_rps = _gyroLPF.filter(gyro_rps);
     acc = _accLPF.filter(acc);
 }
 
-void IMU_Filters::setFilters(const filters_t& filters, float deltaT)
+void ImuFilters::setFilters(const filters_t& filters, float deltaT)
 {
     _filters = filters;
     if (filters.gyro_lpf1_hz == 0) { // NOLINT(bugprone-branch-clone)
-        _gyroLPF.setToPassthrough();
+        _gyroLPF.set_to_passthrough();
     } else {
-        _gyroLPF.setCutoffFrequencyAndReset(filters.gyro_lpf1_hz, deltaT);
+        _gyroLPF.set_cutoff_frequency_and_reset(filters.gyro_lpf1_hz, deltaT);
     }
 }

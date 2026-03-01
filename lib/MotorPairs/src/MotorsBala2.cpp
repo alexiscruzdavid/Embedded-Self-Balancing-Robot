@@ -21,7 +21,7 @@ void MotorsBala2::readAllEncoders()
 
     i2cSemaphoreTake();
 #if defined(M5_UNIFIED)
-    M5.Ex_I2C.readRegister(I2C_ADDRESS, REGISTER_ENCODER, &data[0], sizeof(data), I2C_FREQUENCY);
+    M5.In_I2C.readRegister(I2C_ADDRESS, REGISTER_ENCODER, &data[0], sizeof(data), I2C_FREQUENCY);
 #elif defined(M5_STACK)
     M5.I2C.readBytes(I2C_ADDRESS, REGISTER_ENCODER, 8, &data[0]);
 #endif
@@ -54,7 +54,7 @@ void MotorsBala2::setPower(float leftPower, float rightPower)
 
     i2cSemaphoreTake();
 #if defined(M5_UNIFIED)
-    M5.Ex_I2C.writeRegister(I2C_ADDRESS, REGISTER_SPEED, &data[0], sizeof(data), I2C_FREQUENCY);
+    M5.In_I2C.writeRegister(I2C_ADDRESS, REGISTER_SPEED, &data[0], sizeof(data), I2C_FREQUENCY);
 #elif defined(M5_STACK)
     M5.I2C.writeBytes(I2C_ADDRESS, REGISTER_SPEED, &data[0], 4);
 #else

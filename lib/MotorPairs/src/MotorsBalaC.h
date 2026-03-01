@@ -1,7 +1,7 @@
 #pragma once
 
 #include "MotorPairBase.h"
-#include <BUS_I2C.h>
+#include <bus_i2c.h>
 
 class MotorsBalaC final : public MotorPairBase {
 public:

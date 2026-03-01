@@ -6,17 +6,17 @@
 #include <M5Unified.h>
 #endif
 #include <MotorPairController.h>
-#include <ReceiverBase.h>
+#include <receiver_base.h>
 #include <ScreenBase.h>
 
 
 ButtonsM5::ButtonsM5(MotorPairController& motorPairController, const ReceiverBase& receiver, ScreenBase* screen) :
     ButtonsBase(motorPairController, receiver, screen)
 {
-    const int screenSizeX = _screen->getScreenSizeX();
-    _drawPosX = (screenSizeX == 128) ? 115 : screenSizeX - 20;
-    const int screenSizeY = _screen->getScreenSizeY();
-    _drawPosY = (screenSizeY == 128) ? 115 : screenSizeY - 20;
+    const int screen_size_x = _screen->get_screen_size_x();
+    _drawPosX = (screen_size_x == 128) ? 115 : screen_size_x - 20;
+    const int screen_size_y = _screen->get_screen_size_y();
+    _drawPosY = (screen_size_y == 128) ? 115 : screen_size_y - 20;
 }
 
 /*!
@@ -47,12 +47,12 @@ void ButtonsM5::update()
     if (M5.BtnA.wasDoubleClicked()) {
         // M5 Atom has only one button
         // Use double click of BtnA for cycling through screen modes
-        _screen->nextScreenMode();
+        _screen->next_screen_mode();
     }
 #else
     if (M5.BtnB.wasPressed()) {
         // BtnB initiates binding
-        _receiver.broadcastMyEUI();
+        _receiver.broadcast_my_eui();
         M5.Lcd.setCursor(_drawPosX, _drawPosY);
         M5.Lcd.print('B');
     } else if (M5.BtnB.wasReleased()) {
@@ -62,12 +62,12 @@ void ButtonsM5::update()
 #if defined(M5_STACK)
     if (M5.BtnC.wasPressed()) {
         // BtnC cycles through the different screen modes
-        _screen->nextScreenMode();
+        _screen->next_screen_mode();
     }
 #else
     if (M5.BtnC.wasPressed() || M5.BtnB.wasDoubleClicked()) {
         // BtnC cycles through the different screen modes
-        _screen->nextScreenMode();
+        _screen->next_screen_mode();
     }
     if (M5.BtnPWR.wasDoubleClicked()) {
         M5.Power.powerOff();

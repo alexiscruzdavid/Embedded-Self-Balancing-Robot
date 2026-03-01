@@ -1,33 +1,40 @@
 #pragma once
 
-#include <BackchannelStabilizedVehicle.h>
+#include <backchannel_base.h>
 
+class Ahrs;
+class AhrsMessageQueue;
 class MotorPairController;
+class MotorMixerBase;
 class NonVolatileStorage;
+class ReceiverBase;
+class TaskBase;
+
+struct backchannel_context_t {
+    Ahrs& ahrs;
+    const AhrsMessageQueue& ahrs_message_queue;
+    MotorPairController& motor_pair_controller;
+  //  MotorMixerBase& motor_mixer;
+    ReceiverBase& receiver;
+    //const TaskBase* dashboard_task;
+    NonVolatileStorage& nvs;
+};
 
 
 /*!
 Backchannel for Self Balancing Robot.
 */
-class BackchannelSBR : public BackchannelStabilizedVehicle {
+class BackchannelSBR : public BackchannelBase {
 public:
     BackchannelSBR(
         BackchannelTransceiverBase& backchannelTransceiver,
-        const uint8_t* backchannelMacAddress,
-        const uint8_t* myMacAddress,
-        MotorPairController& motorPairController,
-        AHRS& ahrs,
-        const ReceiverBase& receiver,
-        const TaskBase* dashboardTask,
-        NonVolatileStorage& nonVolatileStorage
+        const uint8_t* backchannel_mac_address,
+        const uint8_t* my_mac_address
     );
 public:
-    virtual bool sendPacket(uint8_t subCommand) override;
+    virtual bool send_packet(backchannel_context_t& ctx, uint8_t sub_command) override;
 protected:
-    virtual bool packetSetOffset(const CommandPacketSetOffset& packet) override;
-    virtual bool packetControl(const CommandPacketControl& packet) override;
-    virtual bool packetSetPID(const CommandPacketSetPID& packet) override;
-protected:
-    MotorPairController& _motorPairController;
-    NonVolatileStorage& _nonVolatileStorage;
+    virtual bool packet_set_offset(backchannel_context_t& ctx, const CommandPacketSetOffset& packet) override;
+    virtual bool packet_control(backchannel_context_t& ctx, const CommandPacketControl& packet) override;
+    virtual bool packet_set_pid(backchannel_context_t& ctx, const CommandPacketSetPid& packet) override;
 };

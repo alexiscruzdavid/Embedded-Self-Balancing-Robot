@@ -1,7 +1,7 @@
 #pragma once
 
 #include "MotorPairBase.h"
-#include <BUS_I2C.h>
+#include <bus_i2c.h>
 
 class MotorsAtomicMotionBase final : public MotorPairBase {
 public:
@@ -18,5 +18,5 @@ private:
     // map left and right motors to REGISTER_MOTOR_0 and REGISTER_MOTOR_1
     enum : uint8_t { MOTOR_LEFT = REGISTER_MOTOR_0, MOTOR_RIGHT = REGISTER_MOTOR_1 };
 private:
-    BUS_I2C _I2C;
+    BusI2c _I2C;
 };

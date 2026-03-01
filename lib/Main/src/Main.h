@@ -2,8 +2,8 @@
 
 #include "Targets.h"
 
-#include <IMU_Base.h>
-#include <TaskBase.h>
+#include <imu_base.h>
+#include <task_base.h>
 
 #if defined(FRAMEWORK_USE_FREERTOS)
 #if defined(FRAMEWORK_ESPIDF) || defined(FRAMEWORK_ARDUINO_ESP32)
@@ -16,24 +16,25 @@
 #endif
 #endif
 
-class AHRS;
-class AHRS_MessageQueue;
-class AHRS_Task;
+class Ahrs;
+class AhrsMessageQueue;
+class AhrsTask;
 class BackchannelBase;
 class BackchannelTask;
 class Blackbox;
 class BlackboxTask;
 class Cockpit;
-class IMU_FiltersBase;
+class ImuFiltersBase;
+class MotorMixerTask;
 class MotorPairController;
 class NonVolatileStorage;
 class ReceiverBase;
 class ReceiverTask;
 class VehicleControllerBase;
-class VehicleControllerTask;
 
 class ScreenBase;
 class ButtonsBase;
+struct dashboard_context_t;
 
 /*!
 The ESP32S3 is dual core containing a Protocol CPU (known as CPU 0 or PRO_CPU) and an Application CPU (known as CPU 1 or APP_CPU).
@@ -105,6 +106,12 @@ enum {
 };
 
 
+struct dashboard_context_t {
+    const AhrsMessageQueue& ahrs_message_queue;
+    const MotorPairController& motor_pair_controller;
+    const ReceiverBase& receiver;
+};
+
 class DashboardTask : public TaskBase {
 public:
     explicit DashboardTask(uint32_t taskIntervalMicroseconds) : TaskBase(taskIntervalMicroseconds) {}
@@ -122,26 +129,26 @@ public:
     void loop();
 private:
     void checkStackUsage();
-    static IMU_Base& createIMU(void* i2cMutex);
-    static AHRS& createAHRS(VehicleControllerBase& vehicleController, IMU_Base& imuSensor);
+    static ImuBase& createIMU(void* i2cMutex);
+    static Ahrs& createAHRS(ImuBase& imuSensor, float AHRS_taskIntervalSeconds);
     static ReceiverBase& createReceiver();
-    static BackchannelBase& createBackchannel(MotorPairController& motorPairController, AHRS& ahrs, ReceiverBase& receiver, const TaskBase* dashboardTask, NonVolatileStorage& nvs);
-    static Blackbox& createBlackBox(AHRS& ahrs, MotorPairController& motorPairController, AHRS_MessageQueue& ahrsMessageQueue, Cockpit& cockpit);
-    static void checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, IMU_Base& imu);
-    static void calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, IMU_Base& imu, IMU_Base::calibration_type_e calibrationType);
-    //static void calibrateIMU(NonVolatileStorage& nonVolatileStorage, AHRS& ahrs, calibration_type_e calibrationType);
-    static void clearSettings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motorPairController, AHRS& ahrs);
+    static BackchannelBase& createBackchannel(ReceiverBase& receiver);
+    static Blackbox& createBlackBox(uint32_t task_interval_microseconds);
+    static void checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, ImuBase& imu);
+    static void calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, ImuBase& imu, uint8_t calibrationType);
+    //static void calibrateIMU(NonVolatileStorage& nonVolatileStorage, Ahrs& ahrs, calibration_type_e calibrationType);
+    static void clearSettings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motorPairController, Ahrs& ahrs);
     static void loadSettings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motorPairController);
     static void reportDashboardTask();
 
     struct tasks_t {
         DashboardTask* dashboardTask;
 
-        AHRS_Task* ahrsTask;
+        AhrsTask* ahrsTask;
         TaskBase::task_info_t ahrsTaskInfo;
 
-        VehicleControllerTask* vehicleControllerTask;
-        TaskBase::task_info_t vehicleControllerTaskInfo;
+        MotorMixerTask* motorMixerTask;
+        TaskBase::task_info_t motorMixerTaskInfo;
 
         ReceiverTask* receiverTask;
         TaskBase::task_info_t receiverTaskInfo;
@@ -160,4 +167,6 @@ private:
 
     uint32_t _buttonsTickCount {0};
     ButtonsBase* _buttons {nullptr};
+
+    dashboard_context_t* _dashboard_context {nullptr};
 };

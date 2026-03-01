@@ -1,16 +1,23 @@
 #pragma once
 
-#include <CockpitBase.h>
+#include <cockpit_base.h>
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
 
 class MotorPairController;
+class MotorMixerBase;
+
+struct receiver_context_t {
+    MotorPairController& motor_pair_controller;
+    ReceiverBase& receiver;
+};
+
 
 class Cockpit : public CockpitBase {
 public:
-    Cockpit(ReceiverBase& receiver, MotorPairController& motorPairController);
+    Cockpit() = default;
 public:
     enum failsafe_phase_e {
         FAILSAFE_SWITCH_OFF = 0,
@@ -19,9 +26,9 @@ public:
     };
     struct failsafe_t {
         failsafe_phase_e phase;
-        uint32_t tickCount; //<! failsafe counter, so the vehicle doesn't run away if it looses contact with the transmitter (for example by going out of range)
-        uint32_t tickCountLossDetectedThreshold;
-        uint32_t tickCountSwitchOffThreshold;
+        uint32_t tick_count; //<! failsafe counter, so the vehicle doesn't run away if it looses contact with the transmitter (for example by going out of range)
+        uint32_t tick_countLossDetectedThreshold;
+        uint32_t tick_countSwitchOffThreshold;
     };
     struct failsafe_config_t {
         uint16_t throttle_pwm;
@@ -33,23 +40,22 @@ public:
         uint8_t switch_mode;
     };
 public:
-    virtual void updateControls(const controls_t& controls) override;
+    virtual void update_controls(uint32_t tick_count, const ReceiverBase& receiver, receiver_context_t& ctx) override;
 
-    virtual void checkFailsafe(uint32_t tickCount) override;
+    virtual void check_failsafe(uint32_t tick_count, receiver_context_t& ctx) override;
     const failsafe_config_t& getFailsafeConfig() const { return _failsafeConfig; }
     failsafe_phase_e getFailsafePhase() const { return _failsafe.phase; }
 
     static float mapStick(float stick, float alpha);
 private:
-    MotorPairController& _motorPairController;
     int32_t _onOffSwitchPressed {false}; // on/off switch debouncing
     // failsafe handling
     failsafe_config_t _failsafeConfig {};
     failsafe_t _failsafe {
         .phase = FAILSAFE_SWITCH_OFF, //initialized FAILSAFE_SWITCH_OFF, so the motors won't turn off if the transmitter hasn't been turned on yet.
-        .tickCount = 0,
-        .tickCountLossDetectedThreshold = 1500,
-        .tickCountSwitchOffThreshold = 5000
+        .tick_count = 0,
+        .tick_countLossDetectedThreshold = 1500,
+        .tick_countSwitchOffThreshold = 5000
     };
     const float _rollMaxAngleDegrees {45.0F};
     const float _pitchMaxAngleDegrees {20.0F};

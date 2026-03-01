@@ -1,5 +1,5 @@
 #include"NonVolatileStorage.h"
-#include <AHRS.h>
+#include <ahrs.h>
 #include <cstring>
 
 
@@ -290,26 +290,26 @@ int32_t NonVolatileStorage::storeFailsafeConfig(const Cockpit::failsafe_config_t
     return storeItem(FailsafeConfigKey, &config, sizeof(config), &DEFAULTS::failsafeConfig);
 }
 
-VehicleControllerBase::PIDF_uint16_t NonVolatileStorage::loadPID(uint8_t pidIndex) const
+VehicleControllerBase::PIDF_uint16_t NonVolatileStorage::loadPID(uint8_t pid_index) const
 {
-    assert(pidIndex <= MotorPairController::PID_COUNT);
+    assert(pid_index <= MotorPairController::PID_COUNT);
     {VehicleControllerBase::PIDF_uint16_t pid {};
-    if (loadItem(PID_Keys[pidIndex], &pid, sizeof(pid))) { // cppcheck-suppress knownConditionTrueFalse
+    if (loadItem(PID_Keys[pid_index], &pid, sizeof(pid))) { // cppcheck-suppress knownConditionTrueFalse
         return pid;
     }}
-    return DEFAULTS::motorPairControllerPIDs[pidIndex];
+    return DEFAULTS::motorPairControllerPIDs[pid_index];
 }
 
-int32_t NonVolatileStorage::storePID(const VehicleControllerBase::PIDF_uint16_t& pid, uint8_t pidIndex)
+int32_t NonVolatileStorage::storePID(const VehicleControllerBase::PIDF_uint16_t& pid, uint8_t pid_index)
 {
-    assert(pidIndex <= MotorPairController::PID_COUNT);
-    return storeItem(PID_Keys[pidIndex], &pid, sizeof(pid), &DEFAULTS::motorPairControllerPIDs[pidIndex]);
+    assert(pid_index <= MotorPairController::PID_COUNT);
+    return storeItem(PID_Keys[pid_index], &pid, sizeof(pid), &DEFAULTS::motorPairControllerPIDs[pid_index]);
 }
 
-void NonVolatileStorage::resetPID(uint8_t pidIndex)
+void NonVolatileStorage::reset_pid(uint8_t pid_index)
 {
-    assert(pidIndex <= MotorPairController::PID_COUNT);
-    remove(PID_Keys[pidIndex]);
+    assert(pid_index <= MotorPairController::PID_COUNT);
+    remove(PID_Keys[pid_index]);
 }
 
 void NonVolatileStorage::loadMacAddress(uint8_t* macAddress) const // NOLINT(readability-non-const-parameter)

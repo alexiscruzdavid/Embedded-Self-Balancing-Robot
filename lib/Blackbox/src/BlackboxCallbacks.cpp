@@ -1,133 +1,154 @@
 #include "BlackboxCallbacks.h"
-#include "AHRS_MessageQueue.h"
 
-#include <AHRS.h>
-#include <Blackbox.h>
+#include <ahrs.h>
+#include <ahrs_message_queue.h>
+#include <blackbox.h>
 #include <Cockpit.h>
 #include <MotorPairController.h>
-#include <ReceiverBase.h>
+#include <receiver_base.h>
 #include <cmath>
 
 
-bool BlackboxCallbacks::isArmed() const
+bool BlackboxCallbacks::is_armed(const blackbox_context_t& ctx) const
 {
     // ARMING_FLAG(ARMED)
-    return _motorPairController.motorsIsOn();
+    return ctx.motor_pair_controller.motorsIsOn();
 }
 
-bool BlackboxCallbacks::areMotorsRunning() const
+bool BlackboxCallbacks::are_motors_running(const blackbox_context_t& ctx) const
 {
-    return _motorPairController.motorsIsOn();
+    return ctx.motor_pair_controller.motorsIsOn();
 }
 
-bool BlackboxCallbacks::isBlackboxRcModeActive() const
+bool BlackboxCallbacks::is_blackbox_mode_active(const blackbox_context_t& ctx) const
 {
+    (void)ctx;
     // IS_RC_MODE_ACTIVE(BOX_BLACKBOX)
     return true;
 };
 
-bool BlackboxCallbacks::isBlackboxModeActivationConditionPresent() const
+bool BlackboxCallbacks::is_blackbox_mode_activation_condition_present(const blackbox_context_t& ctx) const
 {
+    (void)ctx;
     //isModeActivationConditionPresent(BOX_BLACKBOX);
     return true;
 }
 
-uint32_t BlackboxCallbacks::getArmingBeepTimeMicroseconds() const
+uint32_t BlackboxCallbacks::get_arming_beep_time_microseconds(const blackbox_context_t& ctx) const
 {
+    (void)ctx;
     return 0;
 }
 
-uint32_t BlackboxCallbacks::rcModeActivationMask() const
+uint32_t BlackboxCallbacks::rc_mode_activation_mask(const blackbox_context_t& ctx) const
 {
+    (void)ctx;
     return 0;
 }
 
-void BlackboxCallbacks::loadSlowState(blackboxSlowState_t& slowState)
+void BlackboxCallbacks::load_gps_state(blackbox_gps_state_t& gps_state, const blackbox_context_t& ctx)
+{
+    (void)gps_state;
+    (void)ctx;
+}
+
+bool BlackboxCallbacks::is_blackbox_erase_mode_active(const blackbox_context_t& ctx) const
+{
+    (void)ctx;
+    return false;
+}
+
+void BlackboxCallbacks::beep(const blackbox_context_t& ctx) const
+{
+    (void)ctx;
+}
+
+void BlackboxCallbacks::load_slow_state(blackbox_slow_state_t& slow_state, const blackbox_context_t& ctx)
 {
     //memcpy(&slow->flightModeFlags, &_rcModeActivationMask, sizeof(slow->flightModeFlags)); //was flightModeFlags;
-    slowState.flightModeFlags = 0;//!!_motorPairController.getFlightModeFlags();
-    slowState.stateFlags = 0; // this is GPS state
-    slowState.failsafePhase = static_cast<uint8_t>(_cockpit.getFailsafePhase());
-    //slowState.rxSignalReceived = _receiver.isRxReceivingSignal();
-    slowState.rxSignalReceived = (slowState.failsafePhase == Cockpit::FAILSAFE_IDLE);
-    slowState.rxFlightChannelsValid = (slowState.failsafePhase == Cockpit::FAILSAFE_IDLE);
+    slow_state.flight_mode_flags = 0;//!!ctx.motor_pair_controller.getFlightModeFlags();
+    slow_state.state_flags = 0; // this is GPS state
+    slow_state.failsafe_phase = static_cast<uint8_t>(ctx.cockpit.getFailsafePhase());
+    //slow_state.rxSignalReceived = _receiver.isRxReceivingSignal();
+    slow_state.rx_signal_received = (slow_state.failsafe_phase == Cockpit::FAILSAFE_IDLE);
+    slow_state.rx_flight_channel_is_valid = (slow_state.failsafe_phase == Cockpit::FAILSAFE_IDLE);
 }
 
-void BlackboxCallbacks::loadMainState(blackboxMainState_t& mainState, uint32_t currentTimeUs)
+void BlackboxCallbacks::load_main_state(blackbox_main_state_t& main_state, uint32_t current_time_us, const blackbox_context_t& ctx)
 {
-    (void)currentTimeUs;
+    (void)current_time_us;
 
-    const AHRS::ahrs_data_t ahrsData = _messageQueue.getReceivedAHRS_Data();
+    const ahrs_data_t ahrs_data = ctx.ahrs_message_queue.get_received_ahrs_data();
 
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index)
 
     static constexpr float RADIANS_TO_DEGREES {180.0F / static_cast<float>(M_PI)};
     static constexpr float gyroScale {RADIANS_TO_DEGREES * 10.0F};
 
-    mainState.gyroADC[0] = static_cast<int16_t>(std::lroundf(ahrsData.accGyroRPS.gyroRPS.x * gyroScale));
-    mainState.gyroADC[1] = static_cast<int16_t>(std::lroundf(ahrsData.accGyroRPS.gyroRPS.y * gyroScale));
-    mainState.gyroADC[2] = static_cast<int16_t>(std::lroundf(ahrsData.accGyroRPS.gyroRPS.z * gyroScale));
-    mainState.gyroUnfiltered[0] = static_cast<int16_t>(std::lroundf(ahrsData.gyroRPS_unfiltered.x * gyroScale));
-    mainState.gyroUnfiltered[1] = static_cast<int16_t>(std::lroundf(ahrsData.gyroRPS_unfiltered.y * gyroScale));
-    mainState.gyroUnfiltered[2] = static_cast<int16_t>(std::lroundf(ahrsData.gyroRPS_unfiltered.z * gyroScale));
+    main_state.gyro_adc[0] = static_cast<int16_t>(std::lroundf(ahrs_data.acc_gyro_rps.gyro_rps.x * gyroScale));
+    main_state.gyro_adc[1] = static_cast<int16_t>(std::lroundf(ahrs_data.acc_gyro_rps.gyro_rps.y * gyroScale));
+    main_state.gyro_adc[2] = static_cast<int16_t>(std::lroundf(ahrs_data.acc_gyro_rps.gyro_rps.z * gyroScale));
+    main_state.gyro_unfiltered[0] = static_cast<int16_t>(std::lroundf(ahrs_data.gyro_rps_unfiltered.x * gyroScale));
+    main_state.gyro_unfiltered[1] = static_cast<int16_t>(std::lroundf(ahrs_data.gyro_rps_unfiltered.y * gyroScale));
+    main_state.gyro_unfiltered[2] = static_cast<int16_t>(std::lroundf(ahrs_data.gyro_rps_unfiltered.z * gyroScale));
     // just truncate for acc
-    mainState.accADC[0] = static_cast<int16_t>(ahrsData.accGyroRPS.acc.x * 4096);
-    mainState.accADC[1] = static_cast<int16_t>(ahrsData.accGyroRPS.acc.y * 4096);
-    mainState.accADC[2] = static_cast<int16_t>(ahrsData.accGyroRPS.acc.z * 4096);
+    main_state.acc_adc[0] = static_cast<int16_t>(ahrs_data.acc_gyro_rps.acc.x * 4096);
+    main_state.acc_adc[1] = static_cast<int16_t>(ahrs_data.acc_gyro_rps.acc.y * 4096);
+    main_state.acc_adc[2] = static_cast<int16_t>(ahrs_data.acc_gyro_rps.acc.z * 4096);
 
-    for (int ii = 0; ii < blackboxMainState_t::XYZ_AXIS_COUNT; ++ii) {
-        const auto pidIndex = static_cast<MotorPairController::pid_index_e>(ii);
-        const PIDF& pid = _motorPairController.getPID(pidIndex);
-        const PIDF::error_t pidError = pid.getError();
-        mainState.axisPID_P[ii] = static_cast<int32_t>(std::lroundf(pidError.P));
-        mainState.axisPID_I[ii] = static_cast<int32_t>(std::lroundf(pidError.I));
-        mainState.axisPID_D[ii] = static_cast<int32_t>(std::lroundf(pidError.D));
-        mainState.axisPID_S[ii] = static_cast<int32_t>(std::lroundf(pidError.S));
-        mainState.axisPID_K[ii] = static_cast<int32_t>(std::lroundf(pidError.K));
-        mainState.setpoint[ii] = static_cast<int16_t>(std::lroundf(pid.getSetpoint()));
+    for (int ii = 0; ii < blackbox_main_state_t::XYZ_AXIS_COUNT; ++ii) {
+        const auto pid_index = static_cast<MotorPairController::pid_index_e>(ii);
+        const PidController& pid = ctx.motor_pair_controller.get_pid(pid_index);
+        const pid_error_t pid_error = pid.get_error();
+        main_state.axis_pid_p[ii] = static_cast<int32_t>(std::lroundf(pid_error.p));
+        main_state.axis_pid_i[ii] = static_cast<int32_t>(std::lroundf(pid_error.i));
+        main_state.axis_pid_d[ii] = static_cast<int32_t>(std::lroundf(pid_error.d));
+        main_state.axis_pid_s[ii] = static_cast<int32_t>(std::lroundf(pid_error.s));
+        main_state.axis_pid_k[ii] = static_cast<int32_t>(std::lroundf(pid_error.k));
+        main_state.setpoint[ii] = static_cast<int16_t>(std::lroundf(pid.get_setpoint()));
 #if defined(USE_MAG)
-        mainState.magADC[ii] = static_cast<int16_t>(mag.magADC.v[ii]);
+        main_state.mag_adc[ii] = static_cast<int16_t>(mag.mag_adc.v[ii]);
 #endif
     }
 
     // interval [1000,2000] for THROTTLE and [-500,+500] for ROLL/PITCH/YAW
-    const ReceiverBase::controls_pwm_t controls = _receiver.getControlsPWM(); // returns controls in range [1000, 2000]
-    mainState.rcCommand[0] = static_cast<int16_t>(controls.roll - ReceiverBase::CHANNEL_MIDDLE);
-    mainState.rcCommand[1] = static_cast<int16_t>(controls.pitch - ReceiverBase::CHANNEL_MIDDLE);
-    mainState.rcCommand[2] = static_cast<int16_t>(controls.yaw - ReceiverBase::CHANNEL_MIDDLE);
-    mainState.rcCommand[3] = static_cast<int16_t>(controls.throttle);
+    const receiver_controls_pwm_t controls = ctx.receiver.get_controls_pwm(); // returns controls in range [1000, 2000]
+    main_state.rc_command[0] = static_cast<int16_t>(controls.roll - ReceiverBase::CHANNEL_MIDDLE);
+    main_state.rc_command[1] = static_cast<int16_t>(controls.pitch - ReceiverBase::CHANNEL_MIDDLE);
+    main_state.rc_command[2] = static_cast<int16_t>(controls.yaw - ReceiverBase::CHANNEL_MIDDLE);
+    main_state.rc_command[3] = static_cast<int16_t>(controls.throttle);
 
     // log the final throttle value used in the mixer
-    mainState.setpoint[3] = static_cast<int16_t>(_motorPairController.getMotorMixer().getThrottleCommand() * 1000.0F);
+    main_state.setpoint[3] = static_cast<int16_t>(ctx.motor_pair_controller.getMotorMixer().getThrottleCommand() * 1000.0F);
 
-    for (int ii = 0; ii < blackboxMainState_t::DEBUG_VALUE_COUNT; ++ii) {
-        mainState.debug[ii] = static_cast<uint16_t>(_ahrs.getTimeChecksMicroseconds(ii));
+    for (int ii = 0; ii < blackbox_main_state_t::DEBUG_VALUE_COUNT; ++ii) {
+        main_state.debug[ii] = static_cast<uint16_t>(ctx.ahrs.get_time_checks_microseconds(ii));
     }
-    const motor_pair_controller_telemetry_t telemetry = _motorPairController.getTelemetryData();
-    mainState.motor[0] = static_cast<int16_t>(std::lroundf(telemetry.powerLeft));
-    mainState.motor[1] = static_cast<int16_t>(telemetry.powerRight);
+    const motor_pair_controller_telemetry_t telemetry = ctx.motor_pair_controller.getTelemetryData();
+    main_state.motor[0] = static_cast<int16_t>(std::lroundf(telemetry.power_left));
+    main_state.motor[1] = static_cast<int16_t>(telemetry.power_right);
 
     constexpr float DPS_to_RPM = 60.0F / 360.0F;
-    mainState.erpm[0] = static_cast<int16_t>(std::lroundf(telemetry.speedLeftDPS * DPS_to_RPM));
-    mainState.erpm[1] = static_cast<int16_t>(std::lroundf(telemetry.speedRightDPS * DPS_to_RPM));
+    main_state.erpm[0] = static_cast<int16_t>(std::lroundf(telemetry.speed_left_dps * DPS_to_RPM));
+    main_state.erpm[1] = static_cast<int16_t>(std::lroundf(telemetry.speed_right_dps * DPS_to_RPM));
 
-    mainState.vbatLatest = 0; //getBatteryVoltageLatest();
-    mainState.amperageLatest = 0; //getAmperageLatest();
+    main_state.vbat_latest = 0; //getBatteryVoltageLatest();
+    main_state.amperage_latest = 0; //getAmperageLatest();
 
 #if defined(USE_BARO)
-    mainState.baroAlt = baro.altitude;
+    main_state.baroAlt = baro.altitude;
 #endif
 
 #if defined(USE_RANGEFINDER)
     // Store the raw sonar value without applying tilt correction
-    mainState.surfaceRaw = rangefinderGetLatestAltitude();
+    main_state.surfaceRaw = rangefinderGetLatestAltitude();
 #endif
 
-    mainState.rssi = 0;//getRssi();
+    main_state.rssi = 0;//getRssi();
 
 #if defined(USE_SERVOS)
-    for (unsigned i = 0; i < ARRAYLEN(mainState.servo); i++) {
-        mainState.servo[i] = servo[i];
+    for (unsigned i = 0; i < ARRAYLEN(main_state.servo); i++) {
+        main_state.servo[i] = servo[i];
     }
 #endif
 // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)

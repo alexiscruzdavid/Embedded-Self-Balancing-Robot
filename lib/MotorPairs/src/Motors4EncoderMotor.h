@@ -1,12 +1,12 @@
 #pragma once
 
 #include "MotorPairBase.h"
-#include <BUS_I2C.h>
+#include <bus_i2c.h>
 
 
 class Motors4EncoderMotor final : public MotorPairBase {
 public:
-    Motors4EncoderMotor(uint8_t SDA_pin, uint8_t SCL_pin, uint32_t encoderStepsPerRevolution);
+    Motors4EncoderMotor(uint8_t SDA_pin, uint8_t SCL_pin, float encoderStepsPerRevolution);
 public:
     virtual void readAllEncoders() override;
     virtual void setPower(float leftPower, float rightPower) override;
@@ -34,5 +34,5 @@ private:
     static constexpr uint8_t MOTOR_LEFT = MOTOR_0;
     static constexpr uint8_t MOTOR_RIGHT = MOTOR_1;
 private:
-    BUS_I2C _I2C;
+    BusI2c _I2C;
 };

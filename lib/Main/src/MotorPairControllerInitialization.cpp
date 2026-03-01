@@ -2,7 +2,7 @@
 
 #include <MotorPairBase.h>
 
-#include <AHRS.h>
+#include <ahrs.h>
 
 #if defined(MOTORS_4_ENCODER_MOTOR)
 #include "Motors4EncoderMotor.h"
@@ -62,8 +62,8 @@ MotorPairBase& MotorPairController::allocateMotors()
     return motors;
 }
 
-MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t outputToMotorsDenominator, MotorPairBase& motorPair, AHRS_MessageQueue& ahrsMessageQueue, void* i2cMutex) :
-    MotorPairController(taskIntervalMicroseconds, outputToMotorsDenominator, motorPair, ahrsMessageQueue, i2cMutex, gVehicle)
+MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t outputToMotorsDenominator, MotorPairBase& motorPair, void* i2cMutex) :
+    MotorPairController(taskIntervalMicroseconds, outputToMotorsDenominator, motorPair, i2cMutex, gVehicle)
 {
 }
 
@@ -71,14 +71,13 @@ MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint
 /*!
 Constructor. Sets member data.
 */
-MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t outputToMotorsDenominator, MotorPairBase& motorPair, AHRS_MessageQueue& ahrsMessageQueue, void* i2cMutex, const vehicle_t& vehicle) :
+MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t outputToMotorsDenominator, MotorPairBase& motorPair, void* i2cMutex, const vehicle_t& vehicle) :
     VehicleControllerBase(SELF_BALANCING_ROBOT, PID_COUNT, taskIntervalMicroseconds),
     _motorMixer(motorPair),
-    _ahrsMessageQueue(ahrsMessageQueue),
     _outputToMotorsDenominator(outputToMotorsDenominator),
-    _motorMaxSpeedDPS(vehicle.maxMotorRPM * 360 / 60),
-    _motorMaxSpeedDPS_reciprocal(1.0F / _motorMaxSpeedDPS),
-    _motorPairStepsPerRevolution(static_cast<float>(motorPair.getStepsPerRevolution())),
+    _motor_max_speed_dps(vehicle.maxMotorRPM * 360 / 60),
+    _motor_max_speed_dps_reciprocal(1.0F / _motor_max_speed_dps),
+    _motorPairStepsPerRevolution(motorPair.getStepsPerRevolution()),
     _pitchBalanceAngleDegrees(vehicle.pitchBalanceAngleDegrees)
 {
 
@@ -90,8 +89,8 @@ MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint
 
     _motorMixer.setMotorSwitchOffAngleDegrees(vehicle.motorSwitchOffAngleDegrees);
 
-    const float deltaT = static_cast<float>(_taskIntervalMicroseconds) / 1000000.0F;
-    _pitchAngleDTermFilter.setCutoffFrequency(50.0F, deltaT);
+    const float deltaT = static_cast<float>(taskIntervalMicroseconds) / 1000000.0F;
+    _pitchAngleDTermFilter.set_cutoff_frequency(50.0F, deltaT);
 /*
 gain20=0.493995
 gain40=0.661307
@@ -99,13 +98,13 @@ gain60=0.745469
 gain70=0.796129
 gain100=0.829970
 */
-    _PIDS[PITCH_ANGLE_DEGREES].setIntegralMax(1.0F);
-    _PIDS[PITCH_ANGLE_DEGREES].setOutputSaturationValue(1.0F);
+    _PIDS[PITCH_ANGLE_DEGREES].set_integral_max(1.0F);
+    _PIDS[PITCH_ANGLE_DEGREES].set_output_saturation_value(1.0F);
 
-    _speedFilter.setAlpha(0.8F);
-    //_PIDS[SPEED_DPS].setIntegralMax(1.0F);
+    _speedFilter.init(0.8F);
+    //_PIDS[SPEED_DPS].set_integral_max(1.0F);
 
-    const float yawRateDPS_AtMaxPower = _motorMaxSpeedDPS * vehicle.wheelDiameterMM / vehicle.wheelTrackMM; // =7200 *45/75 = 4320 DPS, this is insanely fast
+    const float yawRateDPS_AtMaxPower = _motor_max_speed_dps * vehicle.wheelDiameterMM / vehicle.wheelTrackMM; // =7200 *45/75 = 4320 DPS, this is insanely fast
     static constexpr float maxDesiredYawRateDPS {720.0F};
     _yawStickMultiplier = maxDesiredYawRateDPS / yawRateDPS_AtMaxPower;
 }

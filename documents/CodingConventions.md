@@ -11,9 +11,9 @@ The coding conventions used are guidelines, not tramlines. That means they are g
 
 ## Prefixes and suffixes
 
-When there are several objects of the same type, then they are grouped together using either a common prefix or common suffix. For example *encoderLeft* and *encoderRight*.
+When there are several objects of the same type, then they are grouped together using either a common prefix or common suffix. For example *encoder_left* and *encoder_right*.
 
-The choice of prefix or suffix depends on how things are typically dealt with. So we have *encoderLeft* and *encoderRight*,
+The choice of prefix or suffix depends on how things are typically dealt with. So we have *encoder_left* and *encoder_right*,
 since generally all things related to encoders are done together. However we have *pitchPID*, *speedPID*, and *yawRatePID*
 (rather than *PID_pitch*, *PID_speed*, and *PID_yawRate*) since generally we deal with all things related to pitch together,
 (rather than dealing with all things related to PIDs together). This choice is not always clear cut, however.

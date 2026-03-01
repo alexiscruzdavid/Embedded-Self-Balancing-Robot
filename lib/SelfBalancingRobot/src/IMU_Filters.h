@@ -1,22 +1,25 @@
 #pragma once
 
-#include <FilterTemplates.h>
-#include <IMU_FiltersBase.h>
+#include <filter_templates.h>
+#include <imu_filters_base.h>
 #include <xyz_type.h>
+
+class Debug;
+
 
 /*!
 Simple set of filters with a LPF on each of the gyro and accelerometer axes.
 */
-class IMU_Filters : public IMU_FiltersBase {
+class ImuFilters : public ImuFiltersBase {
 public:
     struct filters_t {
         uint16_t gyro_lpf1_hz;
     };
 public:
-    IMU_Filters(float frequencyCutoff, float deltaT);
-    IMU_Filters();
+    ImuFilters(float frequencyCutoff, float deltaT);
+    ImuFilters();
 public:
-    virtual void filter(xyz_t& gyroRPS, xyz_t& acc, float deltaT) override;
+    virtual void filter(xyz_t& gyro_rps, xyz_t& acc, float deltaT, Debug& debug) override;
     void setFilters(const filters_t& filters, float deltaT);
 protected:
     float _deltaT;

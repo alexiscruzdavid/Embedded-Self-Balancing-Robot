@@ -1,36 +1,43 @@
 #pragma once
 
-#include "BlackboxCallbacksBase.h"
-#include <Cockpit.h>
+#include <blackbox_callbacks_base.h>
 
-
-class AHRS;
-class AHRS_MessageQueue;
+class Ahrs;
+class AhrsMessageQueue;
+class Cockpit;
+class Debug;
 class MotorPairController;
+class GPS;
+class ImuFilters;
+class MotorMixerBase;
+class RcModes;
+class ReceiverBase;
+
+struct blackbox_context_t {
+    const Ahrs& ahrs;
+    const AhrsMessageQueue& ahrs_message_queue;
+    const MotorPairController& motor_pair_controller;
+    const ImuFilters& imu_filters;
+    const Cockpit& cockpit;
+    const ReceiverBase& receiver;
+    const Debug& debug;
+};
+
 
 class BlackboxCallbacks : public BlackboxCallbacksBase {
 public:
-    BlackboxCallbacks(AHRS_MessageQueue& messageQueue, AHRS& ahrs, MotorPairController& motorPairController, Cockpit& cockpit) :
-        _messageQueue(messageQueue),
-        _ahrs(ahrs),
-        _motorPairController(motorPairController),
-        _cockpit(cockpit),
-        _receiver(cockpit.getReceiver())
-        {}
+    BlackboxCallbacks() = default;
 public:
-    virtual void loadSlowState(blackboxSlowState_t& slowState) override;
-    virtual void loadMainState(blackboxMainState_t& mainState, uint32_t currentTimeUs) override;
+    virtual void load_slow_state(blackbox_slow_state_t& slow_state, const blackbox_context_t& ctx) override;
+    virtual void load_main_state(blackbox_main_state_t& main_state, uint32_t current_time_us, const blackbox_context_t& ctx) override;
+    virtual void load_gps_state(blackbox_gps_state_t& gps_state, const blackbox_context_t& ctx) override;
 
-    virtual bool isArmed() const override;
-    virtual bool isBlackboxRcModeActive() const override;
-    virtual bool isBlackboxModeActivationConditionPresent() const override;
-    virtual uint32_t getArmingBeepTimeMicroseconds() const override;
-    virtual bool areMotorsRunning() const override;
-    virtual uint32_t rcModeActivationMask() const override;
-private:
-    AHRS_MessageQueue& _messageQueue;
-    AHRS& _ahrs;
-    MotorPairController& _motorPairController;
-    Cockpit& _cockpit;
-    ReceiverBase& _receiver;
+    virtual bool is_armed(const blackbox_context_t& ctx) const override;
+    virtual bool is_blackbox_mode_active(const blackbox_context_t& ctx) const override;
+    virtual bool is_blackbox_erase_mode_active(const blackbox_context_t& ctx) const override;
+    virtual bool is_blackbox_mode_activation_condition_present(const blackbox_context_t& ctx) const override;
+    virtual uint32_t get_arming_beep_time_microseconds(const blackbox_context_t& ctx) const override;
+    virtual bool are_motors_running(const blackbox_context_t& ctx) const override;
+    virtual uint32_t rc_mode_activation_mask(const blackbox_context_t& ctx) const override;
+    virtual void beep(const blackbox_context_t& ctx) const override;
 };

@@ -4,6 +4,8 @@
 #include <M5Unified.h>
 #endif
 
+#include "BlackboxCallbacks.h"
+
 #if defined(M5_STACK) || defined(M5_UNIFIED)
 #include "ButtonsM5.h"
 #endif
@@ -12,30 +14,34 @@
 #include "ScreenM5.h"
 #endif
 
-#include <AHRS.h>
-#include <AHRS_Task.h>
+#include <ahrs.h>
+#include <ahrs_message_queue.h>
+#include <ahrs_task.h>
 
 #include <BackchannelSBR.h>
-#include <BackchannelTask.h>
+#include <backchannel_task.h>
 
-#include <AHRS_MessageQueue.h>
 #if defined(USE_BLACKBOX)
-#include <BlackboxTask.h>
+#include <blackbox_task.h>
 #endif
 
-#include <Cockpit.h>
+#include <cockpit.h>
+
+#include <debug.h>
 
 #if defined(LIBRARY_RECEIVER_USE_ESPNOW)
 #include <HardwareSerial.h>
 #endif
 
+#include "IMU_Filters.h"
 #include <MotorPairController.h>
 #include <NonVolatileStorage.h>
 
-#include <ReceiverBase.h>
-#include <ReceiverTask.h>
-#include <TimeMicroseconds.h>
-#include <VehicleControllerTask.h>
+#include <motor_mixer_message_queue.h>
+#include <motor_mixer_task.h>
+#include <receiver_base.h>
+#include <receiver_task.h>
+#include <time_microseconds.h>
 
 #if defined(FRAMEWORK_ESPIDF)
 #include <esp_timer.h>
@@ -85,26 +91,30 @@ void Main::setup()
     void* i2cMutex = nullptr;
 #endif
 
-    IMU_Base& imuSensor = createIMU(i2cMutex); // NOLINT(misc-const-correctness)
-    const uint32_t imuSampleRateHz = imuSensor.getGyroSampleRateHz();
+    ImuBase& imuSensor = createIMU(i2cMutex); // NOLINT(misc-const-correctness)
+    const uint32_t imuSampleRateHz = imuSensor.get_gyro_sample_rate_hz();
     const auto AHRS_taskIntervalMicroseconds = static_cast<uint32_t>(1000000.0F / static_cast<float>(imuSampleRateHz));
+    const float AHRS_taskIntervalSeconds = 1.0F / static_cast<float>(imuSampleRateHz);
 
-    static AHRS_MessageQueue ahrsMessageQueue;
-    static MotorPairController motorPairController(AHRS_taskIntervalMicroseconds, OUTPUT_TO_MOTORS_DENOMINATOR, MotorPairController::allocateMotors(), ahrsMessageQueue, i2cMutex);
+    static AhrsMessageQueue ahrsMessageQueue;
+    static MotorPairController motorPairController(AHRS_taskIntervalMicroseconds, OUTPUT_TO_MOTORS_DENOMINATOR, MotorPairController::allocateMotors(), i2cMutex);
 
-    AHRS& ahrs = createAHRS(motorPairController, imuSensor);
+    // statically allocate the ImuFilters
+    static constexpr float cutoffFrequency = 100.0F;
+    static ImuFilters imuFilters(cutoffFrequency, AHRS_taskIntervalSeconds);
+    Ahrs& ahrs = createAHRS(imuSensor, AHRS_taskIntervalSeconds);
 
     ReceiverBase& receiver = createReceiver();
-    static Cockpit cockpit(receiver, motorPairController); // NOLINT(misc-const-correctness)
+    static Cockpit cockpit; // NOLINT(misc-const-correctness)
 
 #if defined(USE_BLACKBOX)
-    Blackbox& blackbox = createBlackBox(ahrs, motorPairController, ahrsMessageQueue, cockpit);
+    Blackbox& blackbox = createBlackBox(motorPairController.get_task_interval_microseconds());
 #endif
 
 #if defined(M5_STACK) || defined(M5_UNIFIED)
     // Holding BtnA down while switching on enters calibration mode.
     if (M5.BtnA.isPressed()) {
-        calibrateIMUandSave(nvs, imuSensor, IMU_Base::CALIBRATE_ACC_AND_GYRO);
+        calibrateIMUandSave(nvs, imuSensor, ImuBase::CALIBRATE_ACC_AND_GYRO);
     }
     checkIMU_Calibration(nvs, imuSensor);
 
@@ -115,20 +125,20 @@ void Main::setup()
     loadSettings(nvs, motorPairController);
 
     // Statically allocate the screen.
-    static ScreenM5 screen(ahrs, motorPairController, receiver);
+    static ScreenM5 screen;
     _screen = &screen;
-    _screen->updateTemplate(); // Update the template as soon as we can, to minimize the time the screen is blank
+    _screen->update_template(receiver); // Update the template as soon as we can, to minimize the time the screen is blank
 
     // Statically allocate the buttons.
     static ButtonsM5 buttons(motorPairController, receiver, _screen);
     _buttons = &buttons;
 #if defined(M5_ATOM)
     // The Atom has no BtnB, so it always broadcasts address for binding on startup.
-    receiver.broadcastMyEUI();
+    receiver.broadcast_my_eui();
 #else
     // Holding BtnB down while switching on initiates binding.
     if (M5.BtnB.wasPressed()) {
-        receiver.broadcastMyEUI();
+        receiver.broadcast_my_eui();
     }
 #endif
 
@@ -137,24 +147,71 @@ void Main::setup()
     checkIMU_Calibration(nvs, imuSensor);
     loadSettings(nvs, motorPairController);
     // no buttons defined, so always broadcast address for binding on startup
-    receiver.broadcastMyEUI();
+    receiver.broadcast_my_eui();
 
 #endif // M5_STACK || M5_UNIFIED
 
+    static Debug debug;
+    static dashboard_context_t dashboard_context = {
+        .ahrs_message_queue = ahrsMessageQueue,
+        .motor_pair_controller = motorPairController,
+        .receiver = receiver
+    };
+    _dashboard_context = &dashboard_context;
     // Create the tasks
     static DashboardTask dashboardTask(DASHBOARD_TASK_INTERVAL_MICROSECONDS); // NOLINT(misc-const-correctness) false positive
     _tasks.dashboardTask = &dashboardTask;
     reportDashboardTask();
-    _tasks.ahrsTask = AHRS_Task::createTask(_tasks.ahrsTaskInfo, ahrs, AHRS_TASK_PRIORITY, AHRS_TASK_CORE, AHRS_taskIntervalMicroseconds);
-    _tasks.vehicleControllerTask = VehicleControllerTask::createTask(_tasks.vehicleControllerTaskInfo, motorPairController, MPC_TASK_PRIORITY, MPC_TASK_CORE);
-    _tasks.receiverTask = ReceiverTask::createTask(_tasks.receiverTaskInfo, receiver, cockpit, RECEIVER_TASK_PRIORITY, RECEIVER_TASK_CORE);
+
+    static MotorMixerMessageQueue motor_mixer_message_queue;
+
+    struct ahrs_context_t ahrs_context = {
+        .ahrs = ahrs,
+        .ahrs_message_queue = ahrsMessageQueue,
+        .imu_filters = imuFilters,
+        .vehicle_controller = motorPairController,
+        .motor_mixer_message_queue = motor_mixer_message_queue,
+        .debug = debug
+    };
+    _tasks.ahrsTask = AhrsTask::create_task(_tasks.ahrsTaskInfo, ahrs_context, AHRS_TASK_PRIORITY, AHRS_TASK_CORE, AHRS_taskIntervalMicroseconds);
+    //_tasks.vehicleControllerTask = VehicleControllerTask::createTask(_tasks.vehicleControllerTaskInfo, motorPairController, MPC_TASK_PRIORITY, MPC_TASK_CORE);
+
+    static motor_mixer_context_t motor_mixer_context = {
+        .motor_mixer_message_queue = motor_mixer_message_queue,
+        .motor_mixer = motorPairController.getMotorMixerMutable(),
+        .rpm_filters = nullptr,
+        .debug = debug
+    };
+    _tasks.motorMixerTask = MotorMixerTask::create_task(_tasks.motorMixerTaskInfo, motor_mixer_context, MPC_TASK_PRIORITY, MPC_TASK_CORE);
+
+    static receiver_context_t receiver_context = {
+        .motor_pair_controller = motorPairController,
+        .receiver = receiver
+    };
+    _tasks.receiverTask = ReceiverTask::create_task(_tasks.receiverTaskInfo, receiver, cockpit, receiver_context, RECEIVER_TASK_PRIORITY, RECEIVER_TASK_CORE);
 #if defined(USE_BLACKBOX)
-    _tasks.blackboxTask = BlackboxTask::createTask(blackbox, ahrsMessageQueue, BLACKBOX_TASK_PRIORITY, BLACKBOX_TASK_CORE, BLACKBOX_TASK_INTERVAL_MICROSECONDS);
+    blackbox_context_t blackbox_context = {
+        .ahrs = ahrs,
+        .ahrs_message_queue = ahrsMessageQueue,
+        .motor_pair_controller = motorPairController,
+        .imu_filters = imuFilters,
+        .cockpit = cockpit,
+        .receiver = receiver,
+        .debug = debug
+    };
+    _tasks.blackboxTask = BlackboxTask::create_task(blackbox, ahrsMessageQueue, blackbox_context, BLACKBOX_TASK_PRIORITY, BLACKBOX_TASK_CORE, BLACKBOX_TASK_INTERVAL_MICROSECONDS);
 #endif
 
 #if defined(BACKCHANNEL_MAC_ADDRESS) && defined(LIBRARY_RECEIVER_USE_ESPNOW)
-    BackchannelBase& backchannel = createBackchannel(motorPairController, ahrs, receiver, &dashboardTask, nvs);
-    _tasks.backchannelTask = BackchannelTask::createTask(_tasks.backchannelTaskInfo, backchannel, BACKCHANNEL_TASK_PRIORITY, BACKCHANNEL_TASK_CORE, BACKCHANNEL_TASK_INTERVAL_MICROSECONDS);
+    BackchannelBase& backchannel = createBackchannel(receiver);
+    static backchannel_context_t backchannel_context = {
+        .ahrs = ahrs,
+        .ahrs_message_queue = ahrsMessageQueue,
+        .motor_pair_controller = motorPairController,
+        .receiver = receiver,
+        .nvs = nvs
+    };
+    _tasks.backchannelTask = BackchannelTask::create_task(_tasks.backchannelTaskInfo, backchannel, backchannel_context, BACKCHANNEL_TASK_PRIORITY, BACKCHANNEL_TASK_CORE, BACKCHANNEL_TASK_INTERVAL_MICROSECONDS);
 #endif
 }
 
@@ -181,18 +238,18 @@ void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 #endif
 
 
-void Main::checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, IMU_Base& imuSensor)
+void Main::checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, ImuBase& imuSensor)
 {
     // Set the gyro offsets from non-volatile storage.
 #if defined(USE_IMU_M5_UNIFIED)
     // M5_UNIFIED directly uses NVS (non-volatile storage) to store the gyro offsets.
     if (!M5.Imu.loadOffsetFromNVS()) {
-        calibrateIMUandSave(nonVolatileStorage, imuSensor, IMU_Base::CALIBRATE_GYRO_ONLY);
+        calibrateIMUandSave(nonVolatileStorage, imuSensor, ImuBase::CALIBRATE_GYRO_ONLY);
     }
 #else
     if (nonVolatileStorage.loadGyroCalibrationState() == NonVolatileStorage::CALIBRATED) {
         const xyz_t gyroOffset = nonVolatileStorage.loadGyroOffset();
-        imuSensor.setGyroOffset(gyroOffset);
+        imuSensor.set_gyro_offset(gyroOffset);
 #if !defined(FRAMEWORK_STM32_CUBE) && !defined(FRAMEWORK_TEST)
         std::array<char, 128> buf;
         sprintf(&buf[0], "**** AHRS gyroOffsets loaded from NVS: gx:%f, gy:%f, gz:%f\r\n", static_cast<double>(gyroOffset.x), static_cast<double>(gyroOffset.y), static_cast<double>(gyroOffset.z));
@@ -200,7 +257,7 @@ void Main::checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, IMU_Base
 #endif
         if (nonVolatileStorage.loadAccCalibrationState() == NonVolatileStorage::CALIBRATED) {
             const xyz_t accOffset = nonVolatileStorage.loadGyroOffset();
-            imuSensor.setAccOffset(accOffset);
+            imuSensor.set_acc_offset(accOffset);
 #if !defined(FRAMEWORK_STM32_CUBE) && !defined(FRAMEWORK_TEST)
             sprintf(&buf[0], "**** AHRS accOffsets loaded from NVS: ax:%f, ay:%f, az:%f\r\n", static_cast<double>(accOffset.x), static_cast<double>(accOffset.y), static_cast<double>(accOffset.z));
             Serial.print(&buf[0]);
@@ -208,7 +265,7 @@ void Main::checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, IMU_Base
         }
     } else {
         // a calibrate by default only calibrates the gyro, since the SBR may be in an odd orientation when initially switched on
-        calibrateIMUandSave(nonVolatileStorage, imuSensor, IMU_Base::CALIBRATE_GYRO_ONLY);
+        calibrateIMUandSave(nonVolatileStorage, imuSensor, ImuBase::CALIBRATE_GYRO_ONLY);
     }
 #endif
 }
@@ -216,21 +273,21 @@ void Main::checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, IMU_Base
 /*!
 Clears the settings stored in nonvolatile storage.
 */
-void Main::clearSettings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motorPairController, AHRS& ahrs)
+void Main::clearSettings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motorPairController, Ahrs& ahrs)
 {
 #if defined(USE_ARDUINO_ESP32_PREFERENCES)
     nonVolatileStorage.clear();
 #else
     for (size_t ii = MotorPairController::PID_BEGIN; ii < MotorPairController::PID_COUNT; ++ii) {
-        nonVolatileStorage.resetPID(ii);
+        nonVolatileStorage.reset_pid(ii);
     }
     nonVolatileStorage.storeBalanceAngle(DEFAULTS::balanceAngle);
     nonVolatileStorage.storeAccOffset(xyz_t {0.0F, 0.0F, 0.0F});
     nonVolatileStorage.storeGyroOffset(xyz_t {0.0F, 0.0F, 0.0F});
 #endif
     const xyz_t offset {0, 0, 0};
-    ahrs.setAccOffset(offset);
-    ahrs.setGyroOffset(offset);
+    ahrs.set_acc_offset(offset);
+    ahrs.set_gyro_offset(offset);
     motorPairController.setPitchBalanceAngleDegrees(DEFAULTS::balanceAngle);
 #if defined(FRAMEWORK_ARDUINO)
     Serial.print("**** NVS clear");
@@ -252,9 +309,9 @@ void Main::loadSettings(NonVolatileStorage& nonVolatileStorage, MotorPairControl
     // Load the PID constants from preferences, and if they are non-zero then use them to set the motorPairController PIDs.
     for (size_t ii = MotorPairController::PID_BEGIN; ii < MotorPairController::PID_COUNT; ++ii) {
         const VehicleControllerBase::PIDF_uint16_t pid = nonVolatileStorage.loadPID(ii);
-        motorPairController.setPID_Constants(static_cast<MotorPairController::pid_index_e>(ii), pid);
+        motorPairController.set_pid_Constants(static_cast<MotorPairController::pid_index_e>(ii), pid);
 #if defined(FRAMEWORK_ARDUINO)
-        std::string pidName = motorPairController.getPID_Name(static_cast<MotorPairController::pid_index_e>(ii));
+        std::string pidName = motorPairController.get_pid_Name(static_cast<MotorPairController::pid_index_e>(ii));
         std::array<char, 128> buf;
         sprintf(&buf[0], "**** %15s PID loaded from preferences: P:%4d, I:%4d, D:%4d, S:%4d K:%4d\r\n", pidName.c_str(), static_cast<int>(pid.kp), static_cast<int>(pid.ki), static_cast<int>(pid.kd), static_cast<int>(pid.ks), static_cast<int>(pid.kk));
         Serial.print(&buf[0]);
@@ -266,8 +323,8 @@ void DashboardTask::loop()
 {
 #if defined(FRAMEWORK_USE_FREERTOS)
     const TickType_t tickCount = xTaskGetTickCount();
-    _tickCountDelta = tickCount - _tickCountPrevious;
-    _tickCountPrevious = tickCount;
+    _tick_count_delta = tickCount - _tick_count_previous;
+    _tick_count_previous = tickCount;
 #endif // USE_FREERTOS
 }
 
@@ -289,11 +346,10 @@ void Main::loop() // NOLINT(readability-make-member-function-const)
     //checkStackUsage();
 
 #else
-    [[maybe_unused]] const uint32_t tickCount = timeUs() / 1000;
+    [[maybe_unused]] const uint32_t tickCount = time_us() / 1000;
     // simple round-robbin scheduling
     _tasks.dashboardTask->loop();
     _tasks.ahrsTask->loop();
-    _tasks.vehicleControllerTask->loop();
     _tasks.receiverTask->loop();
 
 #endif
@@ -303,7 +359,7 @@ void Main::loop() // NOLINT(readability-make-member-function-const)
     // update the screen every 101 ticks (0.1 seconds)
     if (tickCount - _screenTickCount > 101) {
         _screenTickCount = tickCount;
-        _screen->update();
+        _screen->update(_dashboard_context->ahrs_message_queue, _dashboard_context->motor_pair_controller, _dashboard_context->receiver);
     }
 #endif
 #if defined(USE_BUTTONS)

@@ -3,5 +3,5 @@
 #include "MotorPairController.h"
 
 
-size_t packTelemetryData_MPC(uint8_t* telemetryDataPtr, uint32_t id, uint32_t sequenceNumber,
+size_t pack_telemetry_data_mpc(uint8_t* telemetryDataPtr, uint32_t id, uint32_t sequence_number,
     const MotorPairController& motorPairController); // NOLINT(readability-avoid-const-params-in-decls) false positive

@@ -1,35 +1,33 @@
 #pragma once
 
-#include <ReceiverBase.h>
+#include "receiver_watcher.h"
 
-class AHRS;
+class AhrsMessageQueue;
+class MotorMixerBase;
 class MotorPairController;
+class ReceiverBase;
 
 
 class ScreenBase : public ReceiverWatcher {
 public:
     virtual ~ScreenBase() = default;
-    ScreenBase(const AHRS& ahrs, const MotorPairController& motorPairController, ReceiverBase& receiver) : // cppcheck-suppress constParameterReference
-        _ahrs(ahrs), _motorPairController(motorPairController), _receiver(receiver) {}
+    ScreenBase() = default;
 public:
-    virtual void nextScreenMode() = 0;
-    virtual void update() = 0;
-    virtual void updateTemplate() = 0;
-    inline int getScreenSizeX() const { return _screenSizeX; }
-    inline int getScreenSizeY() const { return _screenSizeY; }
+    virtual void next_screen_mode() = 0;
+    virtual void update(const AhrsMessageQueue& ahrs_message_queue, const MotorPairController& motor_pair_controller, const ReceiverBase& receiver) = 0;
+    virtual void update_template(const ReceiverBase& receiver) = 0;
+    inline int get_screen_size_x() const { return _screen_size_x; }
+    inline int get_screen_size_y() const { return _screen_size_y; }
 
-    virtual void newReceiverPacketAvailable() override { _newReceiverPacketAvailable = true; }
+    virtual void new_receiver_packet_available() override { _new_receiver_packet_available = true; }
 protected:
-    void updateScreenAndTemplate() { _templateIsUpdated = false; update(); }
-    inline void clearNewReceiverPacketAvailable() { _newReceiverPacketAvailable = false; }
-    inline bool isNewReceiverPacketAvailable() const { return _newReceiverPacketAvailable; }
+    void update_screen_and_template() { _template_is_updated = false; }
+    inline void clearnew_receiver_packet_available() { _new_receiver_packet_available = false; }
+    inline bool is_new_receiver_packet_available() const { return _new_receiver_packet_available; }
 protected:
-    const AHRS& _ahrs;
-    const MotorPairController& _motorPairController;
-    const ReceiverBase& _receiver;
-    int _screenSizeX {};
-    int _screenSizeY {};
-    int _newReceiverPacketAvailable {};
-    int _templateIsUpdated {false};
-    int _remoteEUI_updated {false};
+    int _screen_size_x {};
+    int _screen_size_y {};
+    int _new_receiver_packet_available {};
+    int _template_is_updated {false};
+    int _remote_eui_updated {false};
 };

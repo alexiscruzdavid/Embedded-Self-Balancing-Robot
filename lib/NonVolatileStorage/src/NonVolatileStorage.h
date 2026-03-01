@@ -71,9 +71,9 @@ public:
     float loadBalanceAngle() const;
     int32_t storeBalanceAngle(float balanceAngle);
 
-    VehicleControllerBase::PIDF_uint16_t loadPID(uint8_t pidIndex) const;
-    int32_t storePID(const VehicleControllerBase::PIDF_uint16_t& pid, uint8_t pidIndex);
-    void resetPID(uint8_t pidIndex);
+    VehicleControllerBase::PIDF_uint16_t loadPID(uint8_t pid_index) const;
+    int32_t storePID(const VehicleControllerBase::PIDF_uint16_t& pid, uint8_t pid_index);
+    void reset_pid(uint8_t pid_index);
 
     bool loadItem(uint16_t key, void* item, size_t length) const;
     bool loadItem(uint16_t key, uint8_t pidProfileIndex, void* item, size_t length) const;
