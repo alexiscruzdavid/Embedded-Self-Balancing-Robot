@@ -2,16 +2,20 @@
 #include "non_volatile_storage.h"
 #include "sbr_telemetry.h"
 
-#include <ahrs_message_queue.h>
-
-#include <ahrs.h>
 //#define USE_DEBUG_PRINTF_BACKCHANNEL
 #if defined(USE_DEBUG_PRINTF_BACKCHANNEL)
 #include <HardwareSerial.h>
 #endif
+
+#include <ahrs_message_queue.h>
+#include <ahrs.h>
+#include <backchannel_transceiver_base.h>
+#include <debug.h>
 #include <receiver_base.h>
+#include <receiver_telemetry.h>
 #include <sv_telemetry.h>
 #include <sv_telemetry_data.h>
+#include <task_base.h>
 
 
 BackchannelSBR::BackchannelSBR(BackchannelTransceiverBase& backchannelTransceiver, const uint8_t* backchannel_mac_address, const uint8_t* my_mac_address) : 
@@ -26,24 +30,51 @@ BackchannelSBR::BackchannelSBR(BackchannelTransceiverBase& backchannelTransceive
 
 bool BackchannelSBR::packet_set_offset(backchannel_context_t& ctx, const CommandPacketSetOffset& packet)
 {
-    //Serial.printf("    packetSetOffset type:%d, len:%d value:%d, type:%d\r\n", packet.type, packet.len, packet.set_type, packet.value);
+    xyz_t gyro_offset = ctx.ahrs.get_gyro_offset_mapped();
+    xyz_t acc_offset = ctx.ahrs.get_acc_offset_mapped();
+
+#if defined(USE_DEBUG_PRINTF_BACKCHANNEL)
+    //Serial.printf("    packet_set_offset itype:%d, len:%d value:%d, type:%d\r\n", packet.type, packet.len, packet.value, packet.type);
+#endif
     switch (packet.set_type) {
+    case CommandPacketSetOffset::SET_GYRO_OFFSET_X:
+        gyro_offset.x = packet.value;
+        ctx.ahrs.set_gyro_offset_mapped(gyro_offset);
+        return true;
+    case CommandPacketSetOffset::SET_GYRO_OFFSET_Y:
+        gyro_offset.y = packet.value;
+        ctx.ahrs.set_gyro_offset_mapped(gyro_offset);
+        return true;
+    case CommandPacketSetOffset::SET_GYRO_OFFSET_Z:
+        gyro_offset.z = packet.value;
+        ctx.ahrs.set_gyro_offset_mapped(gyro_offset);
+        return true;
+    case CommandPacketSetOffset::SET_ACC_OFFSET_X:
+        acc_offset.x = packet.value;
+        ctx.ahrs.set_acc_offset_mapped(acc_offset);
+        return true;
+    case CommandPacketSetOffset::SET_ACC_OFFSET_Y:
+        acc_offset.y = packet.value;
+        ctx.ahrs.set_acc_offset_mapped(acc_offset);
+        return true;
+    case CommandPacketSetOffset::SET_ACC_OFFSET_Z:
+        acc_offset.z = packet.value;
+        ctx.ahrs.set_acc_offset_mapped(acc_offset);
+        return true;
     case CommandPacketSetOffset::SAVE_GYRO_OFFSET: {
-        ctx.nvs.storeGyroOffset(ctx.ahrs.get_gyro_offset());
-        break;
+        ctx.nvs.store_gyro_offset(ctx.ahrs.get_gyro_offset());
+        return true;
     }
     case CommandPacketSetOffset::SAVE_ACC_OFFSET: {
-        ctx.nvs.storeAccOffset(ctx.ahrs.get_acc_offset());
-        break;
+        ctx.nvs.store_acc_offset(ctx.ahrs.get_acc_offset());
+        return true;
     }
     default:
 #if defined(USE_DEBUG_PRINTF_BACKCHANNEL)
-        Serial.printf("Backchannel::packetSetOffset invalid itemIndex:%d\r\n", packet.set_type);
+        Serial.printf("Backchannel::packet_set_offset invalid item_index:%d\r\n", packet.set_type);
 #endif
         return false;
     }
-
-    return true;
 }
 
 bool BackchannelSBR::packet_control(backchannel_context_t& ctx, const CommandPacketControl& packet)
@@ -53,29 +84,26 @@ bool BackchannelSBR::packet_control(backchannel_context_t& ctx, const CommandPac
     case CommandPacketControl::MOTORS_SWITCH_OFF:
         ctx.motor_pair_controller.motorsSwitchOff();
         return true;
-        break;
     case CommandPacketControl::MOTORS_SWITCH_ON:
         ctx.motor_pair_controller.motorsSwitchOn();
         return true;
-        break;
     case CommandPacketControl::RESET:
         ctx.motor_pair_controller.motorsResetAllEncoders();
         return true;
-        break;
     case CommandPacketControl::SET_MODE:
         ctx.motor_pair_controller.setControlMode(static_cast<MotorPairController::control_mode_e>(packet.value));
         return true;
-        break;
     case CommandPacketControl::SET_PID_PROFILE:
         return false; // not implemented
     case CommandPacketControl::SET_RATES_PROFILE:
         return false; // not implemented
-        break;
+    case CommandPacketControl::SET_DEBUG_MODE:
+        ctx.debug.set_mode(static_cast<debug_mode_e>(packet.value));
+        return true;
     default:
         // do nothing
-        break;
+        return false;
     } // end switch
-    return false;
 }
 
 bool BackchannelSBR::packet_set_pid(backchannel_context_t& ctx, const CommandPacketSetPid& packet)
@@ -175,23 +203,73 @@ bool BackchannelSBR::send_packet(backchannel_context_t& ctx, uint8_t sub_command
         //Serial.printf("SBR sendPacket requestType:%d, subCommand:%d\r\n", _request_type, subCommand);
     }
 #endif
-    // intercept REQUEST_AHRS_DATA to add additional information
-    if (_request_type == CommandPacketRequestData::REQUEST_AHRS_DATA) {
-        // intercept an AHRS_DATA request to replace roll and pitch values
-        ahrs_data_t ahrsData;
+    switch (_request_type) {
+    case CommandPacketRequestData::NO_REQUEST: {
+        return false;
+    }
+    case CommandPacketRequestData::REQUEST_STOP_SENDING_DATA: {
+        // send a minimal packet so the client can reset its screen
+        const size_t len = pack_telemetry_data_minimal(_transmit_data_buffer_ptr, _telemetry_id, _sequence_number);
+        send_data(_transmit_data_buffer_ptr, len);
+        // set _request_type to NO_REQUEST so no further data sent
+        _request_type = CommandPacketRequestData::NO_REQUEST;
+        return true;
+    }
+    case CommandPacketRequestData::REQUEST_TASK_INTERVAL_DATA: {
+        const size_t len = pack_telemetry_data_task_intervals(_transmit_data_buffer_ptr, _telemetry_id, _sequence_number,
+            *ctx.ahrs.get_task(),
+            *ctx.motor_pair_controller.get_task(),
+            ctx.dashboard_task ?  ctx.dashboard_task->get_tick_count_delta() : 0,
+            _backchannel_transceiver.get_tick_count_delta_and_reset()
+        );
+        //Serial.printf("tiLen:%d\r\n", len);
+        send_data(_transmit_data_buffer_ptr, len);
+        return true;
+    }
+#if defined(USE_FLIGHT_CONTROLLER_TIME_CHECKS)
+    case CommandPacketRequestData::REQUEST_TASK_INTERVAL_EXTENDED_DATA: {
+        // intercept AHRS_DATA request add additional timing information
+        const size_t len = pack_telemetry_data_task_intervals_extended(_transmit_data_buffer_ptr, _telemetry_id, _sequence_number,
+            ctx.ahrs,
+            ctx.flight_controller,
+            ctx.main_task ? ctx.main_task->get_tick_count_delta() : 0,
+            _backchannel_transceiver.get_tick_count_delta_and_reset(),
+            static_cast<uint32_t>(ctx.receiver.get_dropped_packet_count_delta())
+        );
+        // use empty slots to add additional time checks
+        // timings [0-3] are set in AHRS readIMUandUpdateOrientation(), timings [4-7] are free to use
+        auto* td = reinterpret_cast<TD_TASK_INTERVALS_EXTENDED*>(_transmit_data_buffer_ptr); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
+        td->data.ahrsTimeChecksMicroseconds[4] = ctx.flight_controller.get_time_checks_microseconds(0);
+        td->data.ahrsTimeChecksMicroseconds[5] = ctx.flight_controller.get_time_checks_microseconds(1);
+        td->data.ahrsTimeChecksMicroseconds[6] = ctx.flight_controller.get_time_checks_microseconds(2);
+        td->data.ahrsTimeChecksMicroseconds[7] = ctx.flight_controller.get_time_checks_microseconds(3);
+        //Serial.printf("tiLen:%d\r\n", len);
+        send_data(_transmit_data_buffer_ptr, len);
+        return true;
+    }
+#endif
+#if !defined(FRAMEWORK_TEST)
+    case CommandPacketRequestData::REQUEST_AHRS_DATA: {
+        // intercept AHRS_DATA request to replace roll and pitch values
+        ahrs_data_t ahrsData {};
         ctx.ahrs_message_queue.PEEK_AHRS_DATA(ahrsData);
         const size_t len = pack_telemetry_data_ahrs(_transmit_data_buffer_ptr, _telemetry_id, _sequence_number, ctx.ahrs, ahrsData);
-        TD_AHRS* td = reinterpret_cast<TD_AHRS*>(_transmit_data_buffer_ptr); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast,hicpp-use-auto,modernize-use-auto)
-        // AHRS orientation assumes (as is conventional) that roll is around the Y-axis, so convert.
+        auto* td = reinterpret_cast<TD_AHRS*>(_transmit_data_buffer_ptr); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
+        // convert from ENU to NED
         const Quaternion orientationENU = ahrsData.orientation;
-        td->data.roll = orientationENU.calculate_pitch_degrees(),
+        td->data.roll = -orientationENU.calculate_pitch_degrees(),
         td->data.pitch = orientationENU.calculate_roll_degrees(),
         td->data.yaw = orientationENU.calculate_yaw_degrees(),
         send_data(_transmit_data_buffer_ptr, len);
         return true;
     }
-
-    switch (_request_type) {
+#endif
+    case CommandPacketRequestData::REQUEST_RECEIVER_DATA: {
+        const size_t len = pack_telemetry_data_receiver(_transmit_data_buffer_ptr, _telemetry_id, _sequence_number, ctx.receiver);
+        //Serial.printf("receiverLen:%d\r\n", len);
+        send_data(_transmit_data_buffer_ptr, len);
+        return true;
+    }
     case CommandPacketRequestData::REQUEST_PID_DATA: {
         const size_t len = pack_telemetry_data_pid(
             _transmit_data_buffer_ptr,
@@ -207,25 +285,45 @@ bool BackchannelSBR::send_packet(backchannel_context_t& ctx, uint8_t sub_command
         //Serial.printf("pidLen:%d\r\n", len);
         send_data(_transmit_data_buffer_ptr, len);
         _request_type = CommandPacketRequestData::NO_REQUEST; // reset _request_type to NO_REQUEST, since REQUEST_PID_DATA is a one shot, as response to keypress
-        break;
+        return true;
+    }
+    case CommandPacketRequestData::REQUEST_PID_ERROR_DATA: {
+        const size_t len = pack_telemetry_data_pid_outputs(
+            _transmit_data_buffer_ptr,
+            _telemetry_id,
+            _sequence_number,
+            ctx.motor_pair_controller,
+            0, //ctx.nvs.get_current_pid_profile_index(),
+            ctx.motor_pair_controller.getControlMode()
+        );
+        //Serial.printf("vcLen:%d\r\n", len);
+        send_data(_transmit_data_buffer_ptr, len);
+        return true;
     }
     case CommandPacketRequestData::REQUEST_VEHICLE_CONTROLLER_DATA: {
         const size_t len = pack_telemetry_data_mpc(_transmit_data_buffer_ptr, _telemetry_id, _sequence_number, ctx.motor_pair_controller);
         //Serial.printf("mpcLen:%d\r\n", len);
         send_data(_transmit_data_buffer_ptr, len);
-        break;
+        return true;
     }
 #if false
+    case CommandPacketRequestData::REQUEST_DEBUG_DATA: {
+        const size_t len = pack_telemetry_data_debug(_transmit_data_buffer_ptr, _telemetry_id, _sequence_number, ctx.debug);
+        //Serial.printf("debugLen:%d\r\n", len);
+        send_data(_transmit_data_buffer_ptr, len);
+        return true;
+    }
     case CommandPacketRequestData::REQUEST_MSP_DATA: {
-        const size_t len = pack_telemetry_data_msp(_transmit_data_buffer_ptr, _telemetryID, _sequence_number, _msp, subCommand);
-        if (len <= ESP_NOW_MAX_DATA_LEN) {
-            send_data(_transmit_data_buffer_ptr, len);
+        if (ctx.msp && ctx.msp_context) {
+            const size_t len = pack_telemetry_data_msp(_transmit_data_buffer_ptr, _telemetry_id, _sequence_number, *ctx.msp_context, *ctx.msp, sub_command);
+            if (len <= ESP_NOW_MAX_DATA_LEN) {
+                send_data(_transmit_data_buffer_ptr, len);
+            }
         }
-        break;
+        return true;
     }
 #endif
     default:
         return false;
     } // end switch
-    return true;
 }

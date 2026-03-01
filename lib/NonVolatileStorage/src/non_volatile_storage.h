@@ -53,20 +53,27 @@ public:
     int32_t clear();
     int32_t remove(uint16_t key);
 
+    bool load_item(uint16_t key, void* item, size_t length) const;
+    bool load_item(uint16_t key, uint8_t pid_profile_index, void* item, size_t length) const;
+
+    int32_t store_item(uint16_t key, const void* item, size_t length, const void* defaults);
+    int32_t store_item(uint16_t key, uint8_t pid_profile_index, const void* item, size_t length, const void* defaults);
+
+    void load_mac_address(uint8_t* mac_address) const;
+    int32_t store_mac_address(const uint8_t* mac_address);
+
     calibration_state_e loadAccCalibrationState() const;
     int32_t storeAccCalibrationState(calibration_state_e calibrationState);
 
-    xyz_t loadAccOffset() const;
-    int32_t storeAccOffset(const xyz_t& offset);
+    xyz_t load_acc_offset() const;
+    int32_t store_acc_offset(const xyz_t& offset);
 
     calibration_state_e loadGyroCalibrationState() const;
     int32_t storeGyroCalibrationState(calibration_state_e calibrationState);
 
-    xyz_t loadGyroOffset() const;
-    int32_t storeGyroOffset(const xyz_t& offset);
+    xyz_t load_gyro_offset() const;
+    int32_t store_gyro_offset(const xyz_t& offset);
 
-    void loadMacAddress(uint8_t* macAddress) const;
-    int32_t storeMacAddress(const uint8_t* macAddress);
 
     float loadBalanceAngle() const;
     int32_t storeBalanceAngle(float balanceAngle);
@@ -75,10 +82,6 @@ public:
     int32_t storePID(const VehicleControllerBase::PIDF_uint16_t& pid, uint8_t pid_index);
     void reset_pid(uint8_t pid_index);
 
-    bool loadItem(uint16_t key, void* item, size_t length) const;
-    bool loadItem(uint16_t key, uint8_t pidProfileIndex, void* item, size_t length) const;
-    int32_t storeItem(uint16_t key, const void* item, size_t length, const void* defaults);
-    int32_t storeItem(uint16_t key, uint8_t pidProfileIndex, const void* item, size_t length, const void* defaults);
 
     Cockpit::failsafe_config_t loadFailsafeConfig();
     int32_t storeFailsafeConfig(const Cockpit::failsafe_config_t& config);

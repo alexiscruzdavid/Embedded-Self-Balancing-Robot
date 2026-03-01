@@ -127,7 +127,7 @@ int32_t NonVolatileStorage::remove(uint16_t key)
 }
 
 
-bool NonVolatileStorage::loadItem(uint16_t key, void* item, size_t length) const
+bool NonVolatileStorage::load_item(uint16_t key, void* item, size_t length) const
 {
 #if defined(USE_FLASH_KLV)
     if (FlashKLV::OK == _flashKLV.read(item, length, key)) {
@@ -152,15 +152,15 @@ bool NonVolatileStorage::loadItem(uint16_t key, void* item, size_t length) const
     return false;
 }
 
-bool NonVolatileStorage::loadItem(uint16_t key, uint8_t pidProfileIndex, void* item, size_t length) const
+bool NonVolatileStorage::load_item(uint16_t key, uint8_t pidProfileIndex, void* item, size_t length) const
 {
     if (pidProfileIndex >= PID_PROFILE_COUNT) {
         return false;
     }
-    return loadItem(key + pidProfileIndex, item, length);
+    return load_item(key + pidProfileIndex, item, length);
 }
 
-int32_t NonVolatileStorage::storeItem(uint16_t key, const void* item, size_t length, const void* defaults)
+int32_t NonVolatileStorage::store_item(uint16_t key, const void* item, size_t length, const void* defaults)
 {
 #if defined(USE_FLASH_KLV)
     if (!memcmp(defaults, item, length)) {
@@ -193,19 +193,19 @@ int32_t NonVolatileStorage::storeItem(uint16_t key, const void* item, size_t len
 #endif
 }
 
-int32_t NonVolatileStorage::storeItem(uint16_t key, uint8_t pidProfileIndex, const void* item, size_t length, const void* defaults)
+int32_t NonVolatileStorage::store_item(uint16_t key, uint8_t pidProfileIndex, const void* item, size_t length, const void* defaults)
 {
     if (pidProfileIndex >= PID_PROFILE_COUNT) {
         return ERROR_INVALID_PROFILE;
     }
-    return storeItem(key + pidProfileIndex, item, length, defaults);
+    return store_item(key + pidProfileIndex, item, length, defaults);
 }
 
 
 NonVolatileStorage::calibration_state_e NonVolatileStorage::loadAccCalibrationState() const
 {
     calibration_state_e calibrationState {};
-    if (loadItem(AccCalibrationStateKey, &calibrationState, sizeof(calibrationState))) { // cppcheck-suppress knownConditionTrueFalse
+    if (load_item(AccCalibrationStateKey, &calibrationState, sizeof(calibrationState))) { // cppcheck-suppress knownConditionTrueFalse
         return calibrationState;
     }
     return NOT_CALIBRATED;
@@ -214,28 +214,28 @@ NonVolatileStorage::calibration_state_e NonVolatileStorage::loadAccCalibrationSt
 int32_t NonVolatileStorage::storeAccCalibrationState(calibration_state_e calibrationState)
 {
     const calibration_state_e defaultCalibrationState = NOT_CALIBRATED;
-    return storeItem(AccCalibrationStateKey, &calibrationState, sizeof(calibrationState), &defaultCalibrationState);
+    return store_item(AccCalibrationStateKey, &calibrationState, sizeof(calibrationState), &defaultCalibrationState);
 }
 
-xyz_t NonVolatileStorage::loadAccOffset() const
+xyz_t NonVolatileStorage::load_acc_offset() const
 {
     {xyz_t offset {};
-    if (loadItem(AccOffsetKey, &offset, sizeof(offset))) { // cppcheck-suppress knownConditionTrueFalse
+    if (load_item(AccOffsetKey, &offset, sizeof(offset))) { // cppcheck-suppress knownConditionTrueFalse
         return offset;
     }}
     return xyz_t { .x = 0.0F, .y = 0.0F, .z = 0.0F };
 }
 
-int32_t NonVolatileStorage::storeAccOffset(const xyz_t& offset)
+int32_t NonVolatileStorage::store_acc_offset(const xyz_t& offset)
 {
     const xyz_t defaultOffset = { .x = 0.0F, .y = 0.0F, .z = 0.0F };
-    return storeItem(AccOffsetKey, &offset, sizeof(offset), &defaultOffset);
+    return store_item(AccOffsetKey, &offset, sizeof(offset), &defaultOffset);
 }
 
 NonVolatileStorage::calibration_state_e NonVolatileStorage::loadGyroCalibrationState() const
 {
     calibration_state_e calibrationState {};
-    if (loadItem(GyroCalibrationStateKey, &calibrationState, sizeof(calibrationState))) { // cppcheck-suppress knownConditionTrueFalse
+    if (load_item(GyroCalibrationStateKey, &calibrationState, sizeof(calibrationState))) { // cppcheck-suppress knownConditionTrueFalse
         return calibrationState;
     }
     return NOT_CALIBRATED;
@@ -244,28 +244,28 @@ NonVolatileStorage::calibration_state_e NonVolatileStorage::loadGyroCalibrationS
 int32_t NonVolatileStorage::storeGyroCalibrationState(calibration_state_e calibrationState)
 {
     const calibration_state_e defaultCalibrationState = NOT_CALIBRATED;
-    return storeItem(GyroCalibrationStateKey, &calibrationState, sizeof(calibrationState), &defaultCalibrationState);
+    return store_item(GyroCalibrationStateKey, &calibrationState, sizeof(calibrationState), &defaultCalibrationState);
 }
 
-xyz_t NonVolatileStorage::loadGyroOffset() const
+xyz_t NonVolatileStorage::load_gyro_offset() const
 {
     {xyz_t offset {};
-    if (loadItem(GyroOffsetKey, &offset, sizeof(offset))) { // cppcheck-suppress knownConditionTrueFalse
+    if (load_item(GyroOffsetKey, &offset, sizeof(offset))) { // cppcheck-suppress knownConditionTrueFalse
         return offset;
     }}
     return xyz_t { .x = 0.0F, .y = 0.0F, .z = 0.0F };
 }
 
-int32_t NonVolatileStorage::storeGyroOffset(const xyz_t& offset)
+int32_t NonVolatileStorage::store_gyro_offset(const xyz_t& offset)
 {
     const xyz_t defaultOffset = { .x = 0.0F, .y = 0.0F, .z = 0.0F };
-    return storeItem(GyroOffsetKey, &offset, sizeof(offset), &defaultOffset);
+    return store_item(GyroOffsetKey, &offset, sizeof(offset), &defaultOffset);
 }
 
 float NonVolatileStorage::loadBalanceAngle() const
 {
     float balanceAngle {}; // NOLINT(misc-const-correctness)
-    if (loadItem(BalanceAngleKey, &balanceAngle, sizeof(balanceAngle))) { // cppcheck-suppress knownConditionTrueFalse
+    if (load_item(BalanceAngleKey, &balanceAngle, sizeof(balanceAngle))) { // cppcheck-suppress knownConditionTrueFalse
         return balanceAngle;
     }
     return DEFAULTS::balanceAngle;
@@ -274,27 +274,27 @@ float NonVolatileStorage::loadBalanceAngle() const
 int32_t NonVolatileStorage::storeBalanceAngle(float balanceAngle)
 {
     const float defaultBalanceAngle = DEFAULTS::balanceAngle;
-    return storeItem(BalanceAngleKey, &balanceAngle, sizeof(balanceAngle), &defaultBalanceAngle);
+    return store_item(BalanceAngleKey, &balanceAngle, sizeof(balanceAngle), &defaultBalanceAngle);
 }
 
 Cockpit::failsafe_config_t NonVolatileStorage::loadFailsafeConfig() // NOLINT(readability-make-member-function-const)
 {
     Cockpit::failsafe_config_t config {}; // NOLINT(misc-const-correctness)
-    if (loadItem(FailsafeConfigKey, &config, sizeof(config))) { // cppcheck-suppress knownConditionTrueFalse
+    if (load_item(FailsafeConfigKey, &config, sizeof(config))) { // cppcheck-suppress knownConditionTrueFalse
     }
     return DEFAULTS::failsafeConfig;
 }
 
 int32_t NonVolatileStorage::storeFailsafeConfig(const Cockpit::failsafe_config_t& config)
 {
-    return storeItem(FailsafeConfigKey, &config, sizeof(config), &DEFAULTS::failsafeConfig);
+    return store_item(FailsafeConfigKey, &config, sizeof(config), &DEFAULTS::failsafeConfig);
 }
 
 VehicleControllerBase::PIDF_uint16_t NonVolatileStorage::loadPID(uint8_t pid_index) const
 {
     assert(pid_index <= MotorPairController::PID_COUNT);
     {VehicleControllerBase::PIDF_uint16_t pid {};
-    if (loadItem(PID_Keys[pid_index], &pid, sizeof(pid))) { // cppcheck-suppress knownConditionTrueFalse
+    if (load_item(PID_Keys[pid_index], &pid, sizeof(pid))) { // cppcheck-suppress knownConditionTrueFalse
         return pid;
     }}
     return DEFAULTS::motorPairControllerPIDs[pid_index];
@@ -303,7 +303,7 @@ VehicleControllerBase::PIDF_uint16_t NonVolatileStorage::loadPID(uint8_t pid_ind
 int32_t NonVolatileStorage::storePID(const VehicleControllerBase::PIDF_uint16_t& pid, uint8_t pid_index)
 {
     assert(pid_index <= MotorPairController::PID_COUNT);
-    return storeItem(PID_Keys[pid_index], &pid, sizeof(pid), &DEFAULTS::motorPairControllerPIDs[pid_index]);
+    return store_item(PID_Keys[pid_index], &pid, sizeof(pid), &DEFAULTS::motorPairControllerPIDs[pid_index]);
 }
 
 void NonVolatileStorage::reset_pid(uint8_t pid_index)
@@ -312,7 +312,7 @@ void NonVolatileStorage::reset_pid(uint8_t pid_index)
     remove(PID_Keys[pid_index]);
 }
 
-void NonVolatileStorage::loadMacAddress(uint8_t* macAddress) const // NOLINT(readability-non-const-parameter)
+void NonVolatileStorage::load_mac_address(uint8_t* macAddress) const // NOLINT(readability-non-const-parameter)
 {
 #if defined(USE_FLASH_KLV)
     (void)macAddress;
@@ -328,7 +328,7 @@ void NonVolatileStorage::loadMacAddress(uint8_t* macAddress) const // NOLINT(rea
 #endif
 }
 
-int32_t NonVolatileStorage::storeMacAddress(const uint8_t* macAddress)
+int32_t NonVolatileStorage::store_mac_address(const uint8_t* macAddress)
 {
 #if defined(USE_FLASH_KLV)
     (void)macAddress;

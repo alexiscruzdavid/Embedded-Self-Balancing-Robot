@@ -207,6 +207,7 @@ void Main::setup()
         .ahrs_message_queue = ahrsMessageQueue,
         .motor_pair_controller = motorPairController,
         .receiver = receiver,
+        .debug = debug,
         .nvs = nvs
     };
     _tasks.backchannelTask = BackchannelTask::create_task(task_info, backchannel, backchannel_context, BACKCHANNEL_TASK_PRIORITY, BACKCHANNEL_TASK_CORE, BACKCHANNEL_TASK_INTERVAL_MICROSECONDS);
@@ -273,7 +274,7 @@ void Main::checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, ImuBase&
     }
 #else
     if (nonVolatileStorage.loadGyroCalibrationState() == NonVolatileStorage::CALIBRATED) {
-        const xyz_t gyroOffset = nonVolatileStorage.loadGyroOffset();
+        const xyz_t gyroOffset = nonVolatileStorage.load_gyro_offset();
         imuSensor.set_gyro_offset(gyroOffset);
 #if !defined(FRAMEWORK_STM32_CUBE) && !defined(FRAMEWORK_TEST)
         std::array<char, 128> buf;
@@ -281,7 +282,7 @@ void Main::checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, ImuBase&
         Serial.print(&buf[0]);
 #endif
         if (nonVolatileStorage.loadAccCalibrationState() == NonVolatileStorage::CALIBRATED) {
-            const xyz_t accOffset = nonVolatileStorage.loadGyroOffset();
+            const xyz_t accOffset = nonVolatileStorage.load_gyro_offset();
             imuSensor.set_acc_offset(accOffset);
 #if !defined(FRAMEWORK_STM32_CUBE) && !defined(FRAMEWORK_TEST)
             sprintf(&buf[0], "**** AHRS accOffsets loaded from NVS: ax:%f, ay:%f, az:%f\r\n", static_cast<double>(accOffset.x), static_cast<double>(accOffset.y), static_cast<double>(accOffset.z));
@@ -307,8 +308,8 @@ void Main::clearSettings(NonVolatileStorage& nonVolatileStorage, MotorPairContro
         nonVolatileStorage.reset_pid(ii);
     }
     nonVolatileStorage.storeBalanceAngle(DEFAULTS::balanceAngle);
-    nonVolatileStorage.storeAccOffset(xyz_t {0.0F, 0.0F, 0.0F});
-    nonVolatileStorage.storeGyroOffset(xyz_t {0.0F, 0.0F, 0.0F});
+    nonVolatileStorage.store_acc_offset(xyz_t {0.0F, 0.0F, 0.0F});
+    nonVolatileStorage.store_gyro_offset(xyz_t {0.0F, 0.0F, 0.0F});
 #endif
     const xyz_t offset {0, 0, 0};
     ahrs.set_acc_offset(offset);

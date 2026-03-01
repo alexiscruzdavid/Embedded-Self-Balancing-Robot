@@ -4,6 +4,7 @@
 
 class Ahrs;
 class AhrsMessageQueue;
+class Debug;
 class MotorPairController;
 class MotorMixerBase;
 class NonVolatileStorage;
@@ -16,7 +17,8 @@ struct backchannel_context_t {
     MotorPairController& motor_pair_controller;
   //  MotorMixerBase& motor_mixer;
     ReceiverBase& receiver;
-    //const TaskBase* dashboard_task;
+    Debug& debug;
+    const TaskBase* dashboard_task;
     NonVolatileStorage& nvs;
 };
 

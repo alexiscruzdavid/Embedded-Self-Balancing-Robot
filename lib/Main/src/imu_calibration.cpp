@@ -60,10 +60,10 @@ void Main::calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, ImuBase& 
     imu.calibrate(calibrationType, CALIBRATION_COUNT);
     const xyz_t gyroOffset = imu.get_gyro_offset();
     const xyz_t accOffset = imu.get_acc_offset();
-    nonVolatileStorage.storeGyroOffset(gyroOffset);
+    nonVolatileStorage.store_gyro_offset(gyroOffset);
     nonVolatileStorage.storeGyroCalibrationState(NonVolatileStorage::CALIBRATED);
     if (calibrationType == ImuBase::CALIBRATE_ACC_AND_GYRO) {
-        nonVolatileStorage.storeAccOffset(accOffset);
+        nonVolatileStorage.store_acc_offset(accOffset);
         nonVolatileStorage.storeAccCalibrationState(NonVolatileStorage::CALIBRATED);
     }
 #if defined(M5_STACK)

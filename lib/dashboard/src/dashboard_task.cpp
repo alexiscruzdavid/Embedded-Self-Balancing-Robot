@@ -36,7 +36,6 @@ Task function for the AHRS. Sets up and runs the task loop() function.
             vTaskDelayUntil(&_previous_wake_time_ticks, taskIntervalTicks);
 #endif
         const TickType_t tick_count = xTaskGetTickCount();
-
         _tick_count_delta = tick_count - _tick_count_previous;
         _tick_count_previous = tick_count;
         _dashboard.update_dashboard(tick_count, _context);
