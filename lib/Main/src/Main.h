@@ -117,7 +117,6 @@ public:
     Main() = default;
 public:
     void setup();
-    void loop();
 private:
     void checkStackUsage();
     static ImuBase& createIMU(void* i2cMutex);

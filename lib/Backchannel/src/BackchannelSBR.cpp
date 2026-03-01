@@ -1,7 +1,7 @@
 #include "BackchannelSBR.h"
+#include "SBR_Telemetry.h"
 
 #include <ahrs_message_queue.h>
-#include "SBR_Telemetry.h"
 
 #include <ahrs.h>
 //#define USE_DEBUG_PRINTF_BACKCHANNEL

@@ -1,6 +1,6 @@
-#include <ahrs.h>
 #include <MotorPairBase.h>
 #include <MotorPairController.h>
+#include <ahrs.h>
 
 
 class MotorPairTest final : public MotorPairBase {

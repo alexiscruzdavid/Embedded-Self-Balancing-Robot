@@ -8,9 +8,9 @@ int main()
 {
     static Main mainTask;
     mainTask.setup();
-    while (true) {
-        mainTask.loop();
-    }
+#if defined(FRAMEWORK_USE_FREERTOS)
+    vTaskDelete(nullptr); // Deletes the current task (loop task)
+#endif
 }
 
 #elif defined(FRAMEWORK_ESPIDF)
@@ -19,9 +19,9 @@ extern "C" void app_main()
 {
     static Main mainTask;
     mainTask.setup();
-    while (true) {
-        mainTask.loop();
-    }
+#if defined(FRAMEWORK_USE_FREERTOS)
+    vTaskDelete(nullptr); // Deletes the current task (loop task)
+#endif
 }
 
 #elif defined(FRAMEWORK_STM32_CUBE)
@@ -30,9 +30,9 @@ int main()
 {
     static Main mainTask;
     mainTask.setup();
-    while (true) {
-        mainTask.loop();
-    }
+#if defined(FRAMEWORK_USE_FREERTOS)
+    vTaskDelete(nullptr); // Deletes the current task (loop task)
+#endif
 }
 
 #elif defined(FRAMEWORK_TEST)
@@ -44,6 +44,9 @@ int main(int argc, char **argv)
 
     static Main mainTask;
     mainTask.setup();
+#if defined(FRAMEWORK_USE_FREERTOS)
+    vTaskDelete(nullptr); // Deletes the current task (loop task)
+#endif
 
     return 0;
 }
@@ -59,12 +62,14 @@ void setup()// cppcheck-suppress unusedFunction
     static Main mainTaskStatic;
     mainTask = &mainTaskStatic;
     mainTask->setup();
+#if defined(FRAMEWORK_USE_FREERTOS)
+    vTaskDelete(nullptr); // Deletes the current task (loop task)
+#endif
 }
 
 
 void loop()// cppcheck-suppress unusedFunction
 {
-    mainTask->loop();
 }
 
 #endif

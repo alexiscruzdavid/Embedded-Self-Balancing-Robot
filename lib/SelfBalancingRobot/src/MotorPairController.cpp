@@ -286,6 +286,8 @@ so we need to convert the values returned by calculate_pitch_degrees() and calcu
 */
 void MotorPairController::update_outputs_using_pids(const ahrs_data_t& ahrsData, AhrsMessageQueue& ahrs_message_queue, MotorMixerMessageQueue& motor_mixer_message_queue, Debug& debug)
 {
+    (void)debug;
+
 #if defined(USE_BLACKBOX)
     ahrs_message_queue.SEND(imuDataNED);
 #endif

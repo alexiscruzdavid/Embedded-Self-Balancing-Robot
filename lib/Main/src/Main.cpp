@@ -1,53 +1,51 @@
+#include "BlackboxCallbacks.h"
+
+#if defined(M5_STACK) || defined(M5_UNIFIED)
+#include "ButtonsM5.h"
+#endif
+#include "IMU_Filters.h"
+#include "Main.h"
+#if defined(M5_STACK) || defined(M5_UNIFIED)
+#include "ScreenM5.h"
+#endif
+#include "dashboard.h"
+#include "dashboard_task.h"
+
+#include <BackchannelSBR.h>
+
+#if defined(LIBRARY_RECEIVER_USE_ESPNOW)
+#include <HardwareSerial.h>
+#endif
+
 #if defined(M5_STACK)
 #include <M5Stack.h>
 #elif defined(M5_UNIFIED)
 #include <M5Unified.h>
 #endif
 
-#include "BlackboxCallbacks.h"
 
-#if defined(M5_STACK) || defined(M5_UNIFIED)
-#include "ButtonsM5.h"
-#endif
-#include "Main.h"
-#if defined(M5_STACK) || defined(M5_UNIFIED)
-#include "ScreenM5.h"
-#endif
-
-#include <ahrs.h>
-#include <ahrs_message_queue.h>
-#include <ahrs_task.h>
-#include <BackchannelSBR.h>
-#include <backchannel_task.h>
-
-#if defined(USE_BLACKBOX)
-#include <blackbox_task.h>
-#endif
-
-#include <cockpit.h>
-
-#include <debug.h>
-
-#if defined(LIBRARY_RECEIVER_USE_ESPNOW)
-#include <HardwareSerial.h>
-#endif
-
-#include "IMU_Filters.h"
-#include "dashboard.h"
-#include "dashboard_task.h"
 
 #include <MotorPairController.h>
 #include <NonVolatileStorage.h>
 
+#include <ahrs.h>
+#include <ahrs_message_queue.h>
+#include <ahrs_task.h>
+#include <backchannel_task.h>
+#if defined(USE_BLACKBOX)
+#include <blackbox_task.h>
+#endif
+#include <cockpit.h>
+#include <debug.h>
+#if defined(FRAMEWORK_ESPIDF)
+#include <esp_timer.h>
+#endif
 #include <motor_mixer_message_queue.h>
 #include <motor_mixer_task.h>
 #include <receiver_base.h>
 #include <receiver_task.h>
 #include <time_microseconds.h>
 
-#if defined(FRAMEWORK_ESPIDF)
-#include <esp_timer.h>
-#endif
 
 /*!
 Setup for the main loop, motor control task, and AHRS(Attitude and Heading Reference System) task.
@@ -98,7 +96,7 @@ void Main::setup()
     const auto AHRS_taskIntervalMicroseconds = static_cast<uint32_t>(1000000.0F / static_cast<float>(imuSampleRateHz));
     const float AHRS_taskIntervalSeconds = 1.0F / static_cast<float>(imuSampleRateHz);
 
-    static AhrsMessageQueue ahrsMessageQueue;
+    static AhrsMessageQueue ahrsMessageQueue; // NOLINT(misc-const-correctness)
     static MotorPairController motorPairController(AHRS_taskIntervalMicroseconds, OUTPUT_TO_MOTORS_DENOMINATOR, MotorPairController::allocateMotors(), i2cMutex);
 
     // statically allocate the ImuFilters
@@ -176,13 +174,12 @@ void Main::setup()
     _tasks.ahrsTask = AhrsTask::create_task(_tasks.ahrsTaskInfo, ahrs_context, AHRS_TASK_PRIORITY, AHRS_TASK_CORE, AHRS_taskIntervalMicroseconds);
     //_tasks.vehicleControllerTask = VehicleControllerTask::createTask(_tasks.vehicleControllerTaskInfo, motorPairController, MPC_TASK_PRIORITY, MPC_TASK_CORE);
 
-    static motor_mixer_context_t motor_mixer_context = {
+    static motor_mixer_context_t motor_mixer_context = { // NOLINT(misc-const-correctness)
         .motor_mixer_message_queue = motor_mixer_message_queue,
-        .motor_mixer = motorPairController.getMotorMixerMutable(),
         .rpm_filters = nullptr,
         .debug = debug
     };
-    _tasks.motorMixerTask = MotorMixerTask::create_task(_tasks.motorMixerTaskInfo, motor_mixer_context, MPC_TASK_PRIORITY, MPC_TASK_CORE);
+    _tasks.motorMixerTask = MotorMixerTask::create_task(_tasks.motorMixerTaskInfo, motorPairController.getMotorMixerMutable(), motor_mixer_context, MPC_TASK_PRIORITY, MPC_TASK_CORE);
 
     static receiver_context_t receiver_context = {
         .motor_pair_controller = motorPairController,
@@ -320,49 +317,10 @@ void Main::loadSettings(NonVolatileStorage& nonVolatileStorage, MotorPairControl
 }
 
 /*!
-The main loop handles:
-1. Input from the buttons
-2. Output to the screen
-
 The IMU(Inertial Measurement Unit) is read in the AHRS(Attitude and Heading Reference System) task.
 The motors are controlled in the MotorPairController task.
 The receiver (joystick) values are obtained in the Receiver task.
 */
-void Main::loop() // NOLINT(readability-make-member-function-const)
-{
-#if defined(FRAMEWORK_USE_FREERTOS)
-
-    vTaskDelay(pdMS_TO_TICKS(DASHBOARD_TASK_INTERVAL_MICROSECONDS / 1000));
-    [[maybe_unused]] const TickType_t tickCount = xTaskGetTickCount();
-    //checkStackUsage();
-
-#else
-    [[maybe_unused]] const uint32_t tickCount = time_us() / 1000;
-    // simple round-robbin scheduling
-    _tasks.dashboardTask->loop();
-    _tasks.ahrsTask->loop();
-    _tasks.receiverTask->loop();
-
-#endif
-
-#if false
-#if defined(USE_SCREEN)
-    // screen and button update tick counts are coprime, so screen and buttons are not normally updated in same loop
-    // update the screen every 101 ticks (0.1 seconds)
-    if (tickCount - _screenTickCount > 101) {
-        _screenTickCount = tickCount;
-        _screen->update(_dashboard_context->ahrs_message_queue, _dashboard_context->motor_pair_controller, _dashboard_context->receiver);
-    }
-#endif
-#if defined(USE_BUTTONS)
-    // update the buttons every 149 ticks (0.15 seconds)
-    if (tickCount - _buttonsTickCount > 149) {
-        _buttonsTickCount = tickCount;
-        _buttons->update();
-    }
-#endif
-#endif
-}
 
 void Main::checkStackUsage()
 {

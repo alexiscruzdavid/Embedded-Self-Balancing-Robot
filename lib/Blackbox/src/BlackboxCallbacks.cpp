@@ -1,12 +1,13 @@
 #include "BlackboxCallbacks.h"
 
-#include <ahrs.h>
-#include <ahrs_message_queue.h>
-#include <blackbox.h>
 #include <Cockpit.h>
 #include <MotorPairController.h>
-#include <receiver_base.h>
+
+#include <ahrs.h>
+#include <ahrs_message_queue.h>
 #include <cmath>
+#include <blackbox.h>
+#include <receiver_base.h>
 
 
 bool BlackboxCallbacks::is_armed(const blackbox_context_t& ctx) const

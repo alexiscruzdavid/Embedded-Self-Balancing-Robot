@@ -10,7 +10,7 @@
 #include <screen_base.h>
 
 
-ButtonsM5::ButtonsM5(ScreenBase* screen)
+ButtonsM5::ButtonsM5(const ScreenBase* screen)
 {
     const int screen_size_x = screen->get_screen_size_x();
     _drawPosX = (screen_size_x == 128) ? 115 : screen_size_x - 20;

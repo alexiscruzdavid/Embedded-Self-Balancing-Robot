@@ -1,4 +1,4 @@
-#include "imu_filters.h"
+#include "IMU_Filters.h"
 
 
 ImuFilters::ImuFilters(float frequencyCutoff, float deltaT) :

@@ -85,6 +85,7 @@ ImuBase& Main::createIMU(void* i2cMutex)
 
 Ahrs& Main::createAHRS(ImuBase& imuSensor, float AHRS_taskIntervalSeconds)
 {
+    (void)AHRS_taskIntervalSeconds;
 
     // Statically allocate the Sensor Fusion Filter
     // Timings are for 240MHz ESP32-S3

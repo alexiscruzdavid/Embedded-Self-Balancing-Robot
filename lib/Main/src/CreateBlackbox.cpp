@@ -2,9 +2,10 @@
 
 #include <ahrs.h>
 
-#include <ahrs_message_queue.h>
 #include <BlackboxCallbacks.h>
 #include <BlackboxSelfBalancingRobot.h>
+
+#include <ahrs_message_queue.h>
 #include <blackbox_serial_device_sdcard.h>
 #include <time_microseconds.h>
 
