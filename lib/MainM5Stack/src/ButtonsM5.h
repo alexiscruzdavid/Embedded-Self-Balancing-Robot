@@ -1,12 +1,12 @@
 #pragma once
 
-#include <ButtonsBase.h>
+#include <buttons_base.h>
 
 
 class ButtonsM5 : public ButtonsBase {
 public:
-    ButtonsM5(MotorPairController& motorPairController, const ReceiverBase& receiver, ScreenBase* screen);
-    virtual void update() override;
+    ButtonsM5(ScreenBase* screen);
+    virtual void update(MotorPairController& motorPairController, const ReceiverBase& receiver, ScreenBase* screen) override;
 private:
     // ButtonsM5 is not copyable or moveable
     ButtonsM5(const ButtonsM5&) = delete;

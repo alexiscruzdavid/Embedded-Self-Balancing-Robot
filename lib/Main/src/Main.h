@@ -24,6 +24,7 @@ class BackchannelTask;
 class Blackbox;
 class BlackboxTask;
 class Cockpit;
+class DashboardTask;
 class ImuFiltersBase;
 class MotorMixerTask;
 class MotorPairController;
@@ -86,6 +87,7 @@ enum {
     BACKCHANNEL_TASK_PRIORITY = 3,
     MSP_TASK_PRIORITY = 2,
     BLACKBOX_TASK_PRIORITY = 3,
+    DASHBOARD_TASK_PRIORITY = 2,
 };
 
 #if !defined(PRO_CPU_NUM)
@@ -103,20 +105,9 @@ enum {
     BACKCHANNEL_TASK_CORE = PRO_CPU_NUM,
     MSP_TASK_CORE = PRO_CPU_NUM,
     BLACKBOX_TASK_CORE = PRO_CPU_NUM,
+    DASHBOARD_TASK_CORE = PRO_CPU_NUM,
 };
 
-
-struct dashboard_context_t {
-    const AhrsMessageQueue& ahrs_message_queue;
-    const MotorPairController& motor_pair_controller;
-    const ReceiverBase& receiver;
-};
-
-class DashboardTask : public TaskBase {
-public:
-    explicit DashboardTask(uint32_t taskIntervalMicroseconds) : TaskBase(taskIntervalMicroseconds) {}
-    void loop();
-};
 
 class Main {
 public:
@@ -143,6 +134,7 @@ private:
 
     struct tasks_t {
         DashboardTask* dashboardTask;
+        TaskBase::task_info_t dashboardTaskInfo;
 
         AhrsTask* ahrsTask;
         TaskBase::task_info_t ahrsTaskInfo;
@@ -161,12 +153,4 @@ private:
     };
 private:
     tasks_t _tasks {};
-
-    uint32_t _screenTickCount {0};
-    ScreenBase* _screen {nullptr};
-
-    uint32_t _buttonsTickCount {0};
-    ButtonsBase* _buttons {nullptr};
-
-    dashboard_context_t* _dashboard_context {nullptr};
 };

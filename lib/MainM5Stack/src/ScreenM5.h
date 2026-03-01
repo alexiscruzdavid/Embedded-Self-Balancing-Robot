@@ -1,8 +1,8 @@
 #pragma once
 
 #include <receiver_base.h>
+#include <screen_base.h>
 #include <sv_telemetry_data.h>
-#include <ScreenBase.h>
 
 struct ahrs_data_t;
 

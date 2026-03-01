@@ -17,7 +17,6 @@
 #include <ahrs.h>
 #include <ahrs_message_queue.h>
 #include <ahrs_task.h>
-
 #include <BackchannelSBR.h>
 #include <backchannel_task.h>
 
@@ -34,6 +33,9 @@
 #endif
 
 #include "IMU_Filters.h"
+#include "dashboard.h"
+#include "dashboard_task.h"
+
 #include <MotorPairController.h>
 #include <NonVolatileStorage.h>
 
@@ -126,12 +128,10 @@ void Main::setup()
 
     // Statically allocate the screen.
     static ScreenM5 screen;
-    _screen = &screen;
-    _screen->update_template(receiver); // Update the template as soon as we can, to minimize the time the screen is blank
+    screen.update_template(receiver); // Update the template as soon as we can, to minimize the time the screen is blank
 
     // Statically allocate the buttons.
-    static ButtonsM5 buttons(motorPairController, receiver, _screen);
-    _buttons = &buttons;
+    static ButtonsM5 buttons(&screen);
 #if defined(M5_ATOM)
     // The Atom has no BtnB, so it always broadcasts address for binding on startup.
     receiver.broadcast_my_eui();
@@ -141,6 +141,15 @@ void Main::setup()
         receiver.broadcast_my_eui();
     }
 #endif
+
+    static Dashboard dashboard(&screen, &buttons);
+    static dashboard_context_t dashboard_context = {
+        .ahrs_message_queue = ahrsMessageQueue,
+        .motor_pair_controller = motorPairController,
+        .receiver = receiver
+    };
+    _tasks.dashboardTask = DashboardTask::create_task(_tasks.dashboardTaskInfo, dashboard, dashboard_context, DASHBOARD_TASK_PRIORITY, DASHBOARD_TASK_CORE, DASHBOARD_TASK_INTERVAL_MICROSECONDS);
+    reportDashboardTask();
 
 #else
 
@@ -152,17 +161,8 @@ void Main::setup()
 #endif // M5_STACK || M5_UNIFIED
 
     static Debug debug;
-    static dashboard_context_t dashboard_context = {
-        .ahrs_message_queue = ahrsMessageQueue,
-        .motor_pair_controller = motorPairController,
-        .receiver = receiver
-    };
-    _dashboard_context = &dashboard_context;
-    // Create the tasks
-    static DashboardTask dashboardTask(DASHBOARD_TASK_INTERVAL_MICROSECONDS); // NOLINT(misc-const-correctness) false positive
-    _tasks.dashboardTask = &dashboardTask;
-    reportDashboardTask();
 
+    // Create the tasks
     static MotorMixerMessageQueue motor_mixer_message_queue;
 
     struct ahrs_context_t ahrs_context = {
@@ -319,15 +319,6 @@ void Main::loadSettings(NonVolatileStorage& nonVolatileStorage, MotorPairControl
     }
 }
 
-void DashboardTask::loop()
-{
-#if defined(FRAMEWORK_USE_FREERTOS)
-    const TickType_t tickCount = xTaskGetTickCount();
-    _tick_count_delta = tickCount - _tick_count_previous;
-    _tick_count_previous = tickCount;
-#endif // USE_FREERTOS
-}
-
 /*!
 The main loop handles:
 1. Input from the buttons
@@ -354,6 +345,7 @@ void Main::loop() // NOLINT(readability-make-member-function-const)
 
 #endif
 
+#if false
 #if defined(USE_SCREEN)
     // screen and button update tick counts are coprime, so screen and buttons are not normally updated in same loop
     // update the screen every 101 ticks (0.1 seconds)
@@ -368,6 +360,7 @@ void Main::loop() // NOLINT(readability-make-member-function-const)
         _buttonsTickCount = tickCount;
         _buttons->update();
     }
+#endif
 #endif
 }
 

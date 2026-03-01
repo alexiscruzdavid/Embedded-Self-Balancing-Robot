@@ -1,0 +1,12 @@
+#pragma once
+
+class MotorPairController;
+class ReceiverBase;
+class ScreenBase;
+
+
+class ButtonsBase {
+public:
+    virtual ~ButtonsBase() = default;
+    virtual void update(MotorPairController& motorPairController, const ReceiverBase& receiver, ScreenBase* screen) = 0;
+};
