@@ -18,20 +18,6 @@
 
 
 /*!
-loop() function for when not using FREERTOS
-*/
-void DashboardTask::loop()
-{
-    const time_us32_t time_microseconds = time_us();
-    _tick_count_delta = time_microseconds - _time_microseconds_previous;
-
-    if (_time_microseconds_delta >= _task_interval_microseconds) { // if _task_interval_microseconds has passed, then run the update
-        _time_microseconds_previous = time_microseconds;
-        _dashboard.updateDashboard(_context);
-    }
-}
-
-/*!
 Task function for the AHRS. Sets up and runs the task loop() function.
 */
 [[noreturn]] void DashboardTask::task()
@@ -49,7 +35,11 @@ Task function for the AHRS. Sets up and runs the task loop() function.
 #else
             vTaskDelayUntil(&_previous_wake_time_ticks, taskIntervalTicks);
 #endif
-        _dashboard.updateDashboard(_context);
+        const TickType_t tick_count = xTaskGetTickCount();
+
+        _tick_count_delta = tick_count - _tick_count_previous;
+        _tick_count_previous = tick_count;
+        _dashboard.update_dashboard(tick_count, _context);
     }
 #else
     while (true) {}

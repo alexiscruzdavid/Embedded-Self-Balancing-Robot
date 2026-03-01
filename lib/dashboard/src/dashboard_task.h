@@ -19,7 +19,6 @@ public:
     static DashboardTask* create_task(Dashboard& dashboard, dashboard_context_t& context, uint8_t priority, uint32_t core, uint32_t task_interval_microseconds);
 public:
     [[noreturn]] static void task_static(void* arg);
-    void loop();
 private:
     [[noreturn]] void task();
 private:

@@ -26,10 +26,10 @@ private:
     Dashboard(Dashboard&&) = delete;
     Dashboard& operator=(Dashboard&&) = delete;
 public:
-    void updateDashboard(dashboard_context_t& ctx); //!< Dashboard Task function, called by Task
+    void update_dashboard(uint32_t tick_count, dashboard_context_t& ctx); //!< Dashboard Task function, called by Task
 private:
     ScreenBase* _screen {nullptr};
     ButtonsBase* _buttons {nullptr};
-    uint32_t _screenTickCount {0};
-    uint32_t _buttonsTickCount {0};
+    uint32_t _screen_tick_count {0};
+    uint32_t _buttons_tick_count {0};
 };

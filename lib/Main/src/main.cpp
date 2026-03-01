@@ -104,6 +104,8 @@ void Main::setup()
 
     ReceiverBase& receiver = createReceiver();
     static Cockpit cockpit; // NOLINT(misc-const-correctness)
+    static Debug debug;
+    TaskBase::task_info_t task_info {};
 
 #if defined(USE_BLACKBOX)
     Blackbox& blackbox = createBlackBox(motorPairController.get_task_interval_microseconds());
@@ -144,7 +146,7 @@ void Main::setup()
         .motor_pair_controller = motorPairController,
         .receiver = receiver
     };
-    _tasks.dashboardTask = DashboardTask::create_task(_tasks.dashboardTaskInfo, dashboard, dashboard_context, DASHBOARD_TASK_PRIORITY, DASHBOARD_TASK_CORE, DASHBOARD_TASK_INTERVAL_MICROSECONDS);
+    _tasks.dashboardTask = DashboardTask::create_task(task_info, dashboard, dashboard_context, DASHBOARD_TASK_PRIORITY, DASHBOARD_TASK_CORE, DASHBOARD_TASK_INTERVAL_MICROSECONDS);
     reportDashboardTask();
 
 #else
@@ -156,12 +158,10 @@ void Main::setup()
 
 #endif // M5_STACK || M5_UNIFIED
 
-    static Debug debug;
-
     // Create the tasks
     static MotorMixerMessageQueue motor_mixer_message_queue;
 
-    struct ahrs_context_t ahrs_context = {
+    static ahrs_context_t ahrs_context = {
         .ahrs = ahrs,
         .ahrs_message_queue = ahrsMessageQueue,
         .imu_filters = imuFilters,
@@ -169,7 +169,8 @@ void Main::setup()
         .motor_mixer_message_queue = motor_mixer_message_queue,
         .debug = debug
     };
-    _tasks.ahrsTask = AhrsTask::create_task(_tasks.ahrsTaskInfo, ahrs_context, AHRS_TASK_PRIORITY, AHRS_TASK_CORE, AHRS_taskIntervalMicroseconds);
+    _tasks.ahrsTask = AhrsTask::create_task(task_info, ahrs_context, AHRS_TASK_PRIORITY, AHRS_TASK_CORE, AHRS_taskIntervalMicroseconds);
+    printTaskInfo(task_info);
     //_tasks.vehicleControllerTask = VehicleControllerTask::createTask(_tasks.vehicleControllerTaskInfo, motorPairController, MPC_TASK_PRIORITY, MPC_TASK_CORE);
 
     static motor_mixer_context_t motor_mixer_context = { // NOLINT(misc-const-correctness)
@@ -177,15 +178,16 @@ void Main::setup()
         .rpm_filters = nullptr,
         .debug = debug
     };
-    _tasks.motorMixerTask = MotorMixerTask::create_task(_tasks.motorMixerTaskInfo, motorPairController.getMotorMixerMutable(), motor_mixer_context, MPC_TASK_PRIORITY, MPC_TASK_CORE);
-
+    _tasks.motorMixerTask = MotorMixerTask::create_task(task_info, motorPairController.getMotorMixerMutable(), motor_mixer_context, MPC_TASK_PRIORITY, MPC_TASK_CORE);
+    printTaskInfo(task_info);
     static receiver_context_t receiver_context = {
         .motor_pair_controller = motorPairController,
         .receiver = receiver
     };
-    _tasks.receiverTask = ReceiverTask::create_task(_tasks.receiverTaskInfo, receiver, cockpit, receiver_context, RECEIVER_TASK_PRIORITY, RECEIVER_TASK_CORE);
+    _tasks.receiverTask = ReceiverTask::create_task(task_info, receiver, cockpit, receiver_context, RECEIVER_TASK_PRIORITY, RECEIVER_TASK_CORE);
+    printTaskInfo(task_info);
 #if defined(USE_BLACKBOX)
-    blackbox_context_t blackbox_context = {
+    static blackbox_context_t blackbox_context = {
         .ahrs = ahrs,
         .ahrs_message_queue = ahrsMessageQueue,
         .motor_pair_controller = motorPairController,
@@ -194,7 +196,8 @@ void Main::setup()
         .receiver = receiver,
         .debug = debug
     };
-    _tasks.blackboxTask = BlackboxTask::create_task(blackbox, ahrsMessageQueue, blackbox_context, BLACKBOX_TASK_PRIORITY, BLACKBOX_TASK_CORE, BLACKBOX_TASK_INTERVAL_MICROSECONDS);
+    _tasks.blackboxTask = BlackboxTask::create_task(task_info, blackbox, ahrsMessageQueue, blackbox_context, BLACKBOX_TASK_PRIORITY, BLACKBOX_TASK_CORE, BLACKBOX_TASK_INTERVAL_MICROSECONDS);
+    printTaskInfo(task_info);
 #endif
 
 #if defined(BACKCHANNEL_MAC_ADDRESS) && defined(LIBRARY_RECEIVER_USE_ESPNOW)
@@ -206,7 +209,8 @@ void Main::setup()
         .receiver = receiver,
         .nvs = nvs
     };
-    _tasks.backchannelTask = BackchannelTask::create_task(_tasks.backchannelTaskInfo, backchannel, backchannel_context, BACKCHANNEL_TASK_PRIORITY, BACKCHANNEL_TASK_CORE, BACKCHANNEL_TASK_INTERVAL_MICROSECONDS);
+    _tasks.backchannelTask = BackchannelTask::create_task(task_info, backchannel, backchannel_context, BACKCHANNEL_TASK_PRIORITY, BACKCHANNEL_TASK_CORE, BACKCHANNEL_TASK_INTERVAL_MICROSECONDS);
+    printTaskInfo(task_info);
 #endif
 }
 
@@ -219,6 +223,32 @@ void Main::reportDashboardTask()
     const UBaseType_t taskPriority = uxTaskPriorityGet(taskHandle);
     const char* taskName = pcTaskGetName(taskHandle);
     Serial.printf("\r\n\r\n**** Main loop task, name:'%s' priority:%u, tickRate:%uHz\r\n", taskName, taskPriority, configTICK_RATE_HZ);
+#endif
+}
+
+void Main::printTaskInfo(TaskBase::task_info_t& task_info)
+{
+#if defined(FRAMEWORK_ARDUINO_ESP32)
+    Serial.printf("**** %s, %.*s core:%d, priority:%d, ", task_info.name, 18 - strlen(task_info.name), "                ", static_cast<int>(task_info.core), static_cast<int>(task_info.priority));
+    if (task_info.task_interval_microseconds == 0) {
+        Serial.printf("interrupt driven\r\n");
+    } else {
+        if (task_info.task_interval_microseconds / 1000 == 0) {
+            Serial.printf("task interval:%4uus\r\n", static_cast<unsigned int>(task_info.task_interval_microseconds));
+        } else {
+            Serial.printf("task interval:%3ums\r\n", static_cast<unsigned int>(task_info.task_interval_microseconds / 1000));
+        }
+    }
+#else
+    std::array<char, 128> buf;
+    sprintf(&buf[0], "**** %s, %.*s core:%d, priority:%d, ", task_info.name, static_cast<int>(18 - strlen(task_info.name)), "                ", static_cast<int>(task_info.core), static_cast<int>(task_info.priority));
+    printf(&buf[0]);
+    if (task_info.task_interval_microseconds == 0) {
+        printf("interrupt driven\r\n");
+    } else {
+        sprintf(&buf[0], "task interval:%ums\r\n", static_cast<unsigned int>(task_info.task_interval_microseconds / 1000));
+        printf(&buf[0]);
+    }
 #endif
 }
 

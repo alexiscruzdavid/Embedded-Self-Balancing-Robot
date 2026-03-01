@@ -63,13 +63,15 @@ void setup()// cppcheck-suppress unusedFunction
     mainTask = &mainTaskStatic;
     mainTask->setup();
 #if defined(FRAMEWORK_USE_FREERTOS)
-    vTaskDelete(nullptr); // Deletes the current task (loop task)
+    //vTaskDelete(nullptr); // Deletes the current task (loop task)
 #endif
 }
 
 
 void loop()// cppcheck-suppress unusedFunction
 {
+    static uint32_t previous_wake_time_ticks = xTaskGetTickCount();
+    xTaskDelayUntil(&previous_wake_time_ticks, 100);
 }
 
 #endif

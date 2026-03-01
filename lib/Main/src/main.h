@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Targets.h"
+#include "targets.h"
 
 #include <imu_base.h>
 #include <task_base.h>
@@ -130,26 +130,16 @@ private:
     static void clearSettings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motorPairController, Ahrs& ahrs);
     static void loadSettings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motorPairController);
     static void reportDashboardTask();
+    static void printTaskInfo(TaskBase::task_info_t& task_info);
 
     struct tasks_t {
         DashboardTask* dashboardTask;
-        TaskBase::task_info_t dashboardTaskInfo;
-
         AhrsTask* ahrsTask;
-        TaskBase::task_info_t ahrsTaskInfo;
-
         MotorMixerTask* motorMixerTask;
-        TaskBase::task_info_t motorMixerTaskInfo;
-
         ReceiverTask* receiverTask;
-        TaskBase::task_info_t receiverTaskInfo;
-
         BackchannelTask* backchannelTask;
-        TaskBase::task_info_t backchannelTaskInfo;
-
         BlackboxTask* blackboxTask;
-        TaskBase::task_info_t blackboxTaskInfo;
-    };
+   };
 private:
     tasks_t _tasks {};
 };
