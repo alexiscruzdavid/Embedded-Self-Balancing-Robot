@@ -1,4 +1,4 @@
-#include "Motors4EncoderMotor.h"
+#include "motors_4encoder_motor.h"
 #include <array>
 #include <cmath>
 #include <cstring>

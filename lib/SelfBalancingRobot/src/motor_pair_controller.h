@@ -1,6 +1,6 @@
 #pragma once
 
-#include "MotorPairMixer.h"
+#include "motor_pair_mixer.h"
 #include <cockpit_base.h>
 #include <filters.h>
 #include <pid_controller.h>

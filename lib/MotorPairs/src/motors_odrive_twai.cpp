@@ -1,6 +1,6 @@
 #if defined(MOTORS_O_DRIVE_TWAI)
 
-#include "Motors_ODriveTWAI.h"
+#include "motors_odrive_twai.h"
 
 #include <HardwareSerial.h>
 

@@ -1,3 +1,5 @@
+#pragma once
+
 class ReceiverWatcher {
 public:
     virtual ~ReceiverWatcher() = default;

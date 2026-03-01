@@ -1,11 +1,11 @@
-#include "ButtonsM5.h"
+#include "buttons_m5.h"
+#include "motor_pair_controller.h"
 
 #if defined(M5_STACK)
 #include <M5Stack.h>
 #elif defined(M5_UNIFIED)
 #include <M5Unified.h>
 #endif
-#include <MotorPairController.h>
 #include <receiver_base.h>
 #include <screen_base.h>
 

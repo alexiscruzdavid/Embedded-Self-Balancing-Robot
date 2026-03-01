@@ -1,7 +1,7 @@
-#include "BlackboxSelfBalancingRobot.h"
-#include "MotorPairController.h"
+#include "blackbox_self_balancing_robot.h"
+#include "motor_pair_controller.h"
 
-#include "BlackboxCallbacks.h"
+#include "blackbox_callbacks.h"
 
 
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)

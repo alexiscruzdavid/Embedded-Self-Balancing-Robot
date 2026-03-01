@@ -1,6 +1,6 @@
 #pragma once
 
-#include "MotorPairBase.h"
+#include "motor_pair_base.h"
 
 
 class MotorsBala2 final : public MotorPairBase {

@@ -1,12 +1,12 @@
-#include "BlackboxCallbacks.h"
+#include "blackbox_callbacks.h"
 
-#include <Cockpit.h>
-#include <MotorPairController.h>
+#include "cockpit.h"
+#include "motor_pair_controller.h"
 
 #include <ahrs.h>
 #include <ahrs_message_queue.h>
-#include <cmath>
 #include <blackbox.h>
+#include <cmath>
 #include <receiver_base.h>
 
 

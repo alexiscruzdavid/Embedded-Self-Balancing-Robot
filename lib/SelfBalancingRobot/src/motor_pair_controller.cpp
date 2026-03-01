@@ -1,7 +1,7 @@
 #include "ahrs_message_queue.h"
-#include "Cockpit.h"
-#include "MotorPairBase.h"
-#include "MotorPairController.h"
+#include "cockpit.h"
+#include "motor_pair_base.h"
+#include "motor_pair_controller.h"
 
 #include <ahrs.h>
 #include <blackbox.h>

@@ -1,6 +1,6 @@
 #if defined(MOTORS_O_DRIVE)
 
-#include "Motors_ODrive.h"
+#include "motors_odrive.h"
 
 #include <ODriveCAN.h> //https://github.com/odriverobotics/ODriveArduino/blob/master/src/ODriveCAN.h
 

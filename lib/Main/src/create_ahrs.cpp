@@ -1,4 +1,4 @@
-#include "Main.h"
+#include "main.h"
 
 #include <ahrs.h>
 #include <imu_bmi270.h>

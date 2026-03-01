@@ -1,5 +1,6 @@
-#include "BackchannelSBR.h"
-#include "SBR_Telemetry.h"
+#include "backchannel_sbr.h"
+#include "non_volatile_storage.h"
+#include "sbr_telemetry.h"
 
 #include <ahrs_message_queue.h>
 
@@ -8,7 +9,6 @@
 #if defined(USE_DEBUG_PRINTF_BACKCHANNEL)
 #include <HardwareSerial.h>
 #endif
-#include <NonVolatileStorage.h>
 #include <receiver_base.h>
 #include <sv_telemetry.h>
 #include <sv_telemetry_data.h>

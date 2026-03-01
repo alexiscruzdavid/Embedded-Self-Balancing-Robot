@@ -1,5 +1,5 @@
-#include "MotorPairController.h"
-#include "Cockpit.h"
+#include "motor_pair_controller.h"
+#include "cockpit.h"
 #include <receiver_base.h>
 
 

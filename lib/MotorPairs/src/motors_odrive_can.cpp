@@ -1,6 +1,6 @@
 #if defined(MOTORS_O_DRIVE_CAN)
 
-#include "Motors_ODriveCAN.h"
+#include "motors_odrive_can.h"
 
 #include <CANController.h>
 #include <HardwareSerial.h>

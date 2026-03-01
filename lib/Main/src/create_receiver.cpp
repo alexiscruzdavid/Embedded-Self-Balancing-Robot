@@ -1,4 +1,4 @@
-#include "Main.h"
+#include "main.h"
 
 #include <receiver_atom_joystick.h>
 #include <receiver_crsf.h>

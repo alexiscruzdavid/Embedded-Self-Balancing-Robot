@@ -1,27 +1,27 @@
-#include "MotorPairControllerDefaults.h"
+#include "motor_pair_controller_defaults.h"
 
-#include <MotorPairBase.h>
+#include "motor_pair_base.h"
 
 #include <ahrs.h>
 
 #if defined(MOTORS_4_ENCODER_MOTOR)
-#include "Motors4EncoderMotor.h"
+#include "motors_4encoder_motor.h"
 #elif defined(MOTORS_ATOMIC_MOTION_BASE)
-#include "MotorsAtomicMotionBase.h"
+#include "motors_atomic_motion_base.h"
 #elif defined(MOTORS_BALA_2)
-#include "MotorsBala2.h"
+#include "motors_bala2.h"
 #elif defined(MOTORS_BALA_C)
-#include "MotorsBalaC.h"
+#include "motors_bala_c.h"
 #elif defined(MOTORS_GO_PLUS_2)
-#include "MotorsGoPlus2.h"
+#include "motors_go_plus2.h"
 #elif defined(MOTORS_PWR_CAN)
-#include "MotorsPwrCAN.h"
+#include "motors_pwr_can.h"
 #elif defined(MOTORS_O_DRIVE_CAN)
-#include "Motors_ODriveCAN.h"
+#include "motors_odrive_can.h"
 #elif defined(MOTORS_O_DRIVE_TWAI)
-#include "Motors_ODriveTWAI.h"
+#include "motors_odrive_twai.h"
 #elif defined(MOTORS_GPIO)
-#include "MotorsGPIO.h"
+#include "motors_gpio.h"
 #else
 #error "No MOTORS defined"
 #endif

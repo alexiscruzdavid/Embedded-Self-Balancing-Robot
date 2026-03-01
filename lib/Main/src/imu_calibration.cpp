@@ -1,4 +1,4 @@
-#include "Main.h"
+#include "main.h"
 
 #include <ahrs.h>
 #if defined(M5_STACK)
@@ -11,7 +11,7 @@
 #endif
 #endif
 
-#include <NonVolatileStorage.h>
+#include "non_volatile_storage.h"
 
 
 void Main::calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, ImuBase& imu, uint8_t calibrationType)

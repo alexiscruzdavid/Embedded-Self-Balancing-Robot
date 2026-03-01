@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Targets.h"
-#include <MotorPairController.h>
+#include "motor_pair_controller.h"
 #include <pid_controller.h>
 
 // MOTORS_BALA_2

@@ -1,6 +1,6 @@
-#include "MotorPairMixer.h"
+#include "motor_pair_mixer.h"
 
-#include <MotorPairBase.h>
+#include "motor_pair_base.h"
 #include <motor_mixer_message_queue.h>
 #include <time_microseconds.h>
 

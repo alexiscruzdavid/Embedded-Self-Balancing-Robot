@@ -1,7 +1,7 @@
 #pragma once
 
-#include <Cockpit.h>
-#include <MotorPairController.h>
+#include "cockpit.h"
+#include "motor_pair_controller.h"
 
 
 namespace DEFAULTS {

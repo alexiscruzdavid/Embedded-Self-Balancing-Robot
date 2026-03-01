@@ -1,6 +1,6 @@
 #if defined(MOTORS_PWR_CAN)
 
-#include "MotorsPwrCAN.h"
+#include "motors_pwr_can.h"
 #include <HardwareSerial.h>
 
 // See https://github.com/m5stack/M5Stack/blob/master/examples/Unit/CAN/CAN.ino

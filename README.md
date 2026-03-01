@@ -93,18 +93,18 @@ classDiagram
         updateSetpoints();
         updateMotorSpeedEstimates();
     }
-    link MotorPairController "https://github.com/martinbudden/SelfBalancingRobot/blob/main/lib/SelfBalancingRobot/src/MotorPairController.h"
+    link MotorPairController "https://github.com/martinbudden/SelfBalancingRobot/blob/main/lib/SelfBalancingRobot/src/motor_pair_controller.h"
 
     class MotorPairMixer {
     }
-    link MotorPairMixer "https://github.com/martinbudden/SelfBalancingRobot/blob/main/lib/SelfBalancingRobot/src/MotorPairMixer.h"
+    link MotorPairMixer "https://github.com/martinbudden/SelfBalancingRobot/blob/main/lib/SelfBalancingRobot/src/motor_pair_mixer.h"
 
     class MotorPairBase {
         <<abstract>>
         readEncoder() *
         setPower() *
     }
-    link MotorPairBase "https://github.com/martinbudden/SelfBalancingRobot/blob/main/lib/SelfBalancingRobot/src/MotorPairBase.h"
+    link MotorPairBase "https://github.com/martinbudden/SelfBalancingRobot/blob/main/lib/SelfBalancingRobot/src/motor_pair_base.h"
     MotorPairController *-- MotorPairBase
     MotorPairController *-- MotorPairMixer
     MotorPairController o-- CockpitBase
@@ -147,7 +147,7 @@ classDiagram
         checkFailsafe() override
         getFailsafePhase() uint32_t const
     }
-    link Cockpit "https://github.com/martinbudden/SelfBalancingRobot/blob/main/lib/SelfBalancingRobot/src/Cockpit.h"
+    link Cockpit "https://github.com/martinbudden/SelfBalancingRobot/blob/main/lib/SelfBalancingRobot/src/cockpit.h"
 
     ImuBase <|-- IMU_MPU6886
     class IMU_MPU6886["IMU_MPU6886(eg)"]

@@ -1,6 +1,6 @@
-#include "Main.h"
+#include "main.h"
 
-#include <BackchannelSBR.h>
+#include <backchannel_sbr.h>
 #if defined(LIBRARY_RECEIVER_USE_ESPNOW)
 #include <backchannel_transceiver_espnow.h>
 #endif

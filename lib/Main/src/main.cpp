@@ -1,17 +1,19 @@
-#include "BlackboxCallbacks.h"
+#include "backchannel_sbr.h"
+#include "blackbox_callbacks.h"
 
 #if defined(M5_STACK) || defined(M5_UNIFIED)
-#include "ButtonsM5.h"
+#include "buttons_m5.h"
 #endif
-#include "IMU_Filters.h"
-#include "Main.h"
-#if defined(M5_STACK) || defined(M5_UNIFIED)
-#include "ScreenM5.h"
-#endif
+#include "imu_filters.h"
 #include "dashboard.h"
 #include "dashboard_task.h"
+#include "main.h"
+#include "motor_pair_controller.h"
+#include "non_volatile_storage.h"
+#if defined(M5_STACK) || defined(M5_UNIFIED)
+#include "screen_m5.h"
+#endif
 
-#include <BackchannelSBR.h>
 
 #if defined(LIBRARY_RECEIVER_USE_ESPNOW)
 #include <HardwareSerial.h>
@@ -24,10 +26,6 @@
 #endif
 
 
-
-#include <MotorPairController.h>
-#include <NonVolatileStorage.h>
-
 #include <ahrs.h>
 #include <ahrs_message_queue.h>
 #include <ahrs_task.h>
@@ -35,7 +33,7 @@
 #if defined(USE_BLACKBOX)
 #include <blackbox_task.h>
 #endif
-#include <cockpit.h>
+#include "cockpit.h"
 #include <debug.h>
 #if defined(FRAMEWORK_ESPIDF)
 #include <esp_timer.h>

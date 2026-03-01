@@ -1,4 +1,5 @@
-#include "ScreenM5.h"
+#include "motor_pair_controller.h"
+#include "screen_m5.h"
 
 #include <ahrs.h>
 #include <ahrs_message_queue.h>
@@ -7,7 +8,6 @@
 #elif defined(M5_UNIFIED)
 #include <M5Unified.h>
 #endif
-#include <MotorPairController.h>
 #include <receiver_atom_joystick.h>
 #include <sv_telemetry_data.h>
 

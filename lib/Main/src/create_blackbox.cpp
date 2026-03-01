@@ -1,9 +1,9 @@
-#include "Main.h"
+#include "main.h"
 
 #include <ahrs.h>
 
-#include <BlackboxCallbacks.h>
-#include <BlackboxSelfBalancingRobot.h>
+#include <blackbox_callbacks.h>
+#include <blackbox_self_balancing_robot.h>
 
 #include <ahrs_message_queue.h>
 #include <blackbox_serial_device_sdcard.h>
