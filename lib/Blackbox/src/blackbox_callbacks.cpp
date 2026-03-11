@@ -13,12 +13,12 @@
 bool BlackboxCallbacks::is_armed(const blackbox_context_t& ctx) const
 {
     // ARMING_FLAG(ARMED)
-    return ctx.motor_pair_controller.motorsIsOn();
+    return ctx.motor_pair_controller.motors_is_on();
 }
 
 bool BlackboxCallbacks::are_motors_running(const blackbox_context_t& ctx) const
 {
-    return ctx.motor_pair_controller.motorsIsOn();
+    return ctx.motor_pair_controller.motors_is_on();
 }
 
 bool BlackboxCallbacks::is_blackbox_mode_active(const blackbox_context_t& ctx) const
@@ -69,7 +69,7 @@ void BlackboxCallbacks::load_slow_state(blackbox_slow_state_t& slow_state, const
     //memcpy(&slow->flightModeFlags, &_rcModeActivationMask, sizeof(slow->flightModeFlags)); //was flightModeFlags;
     slow_state.flight_mode_flags = 0;//!!ctx.motor_pair_controller.getFlightModeFlags();
     slow_state.state_flags = 0; // this is GPS state
-    slow_state.failsafe_phase = static_cast<uint8_t>(ctx.cockpit.getFailsafePhase());
+    slow_state.failsafe_phase = static_cast<uint8_t>(ctx.cockpit.get_failsafe_phase());
     //slow_state.rxSignalReceived = _receiver.isRxReceivingSignal();
     slow_state.rx_signal_received = (slow_state.failsafe_phase == Cockpit::FAILSAFE_IDLE);
     slow_state.rx_flight_channel_is_valid = (slow_state.failsafe_phase == Cockpit::FAILSAFE_IDLE);
@@ -120,7 +120,7 @@ void BlackboxCallbacks::load_main_state(blackbox_main_state_t& main_state, uint3
     main_state.rc_command[3] = static_cast<int16_t>(controls.throttle);
 
     // log the final throttle value used in the mixer
-    main_state.setpoint[3] = static_cast<int16_t>(ctx.motor_pair_controller.getMotorMixer().getThrottleCommand() * 1000.0F);
+    main_state.setpoint[3] = static_cast<int16_t>(ctx.motor_pair_controller.get_motor_mixer().get_throttle_command() * 1000.0F);
 
     for (int ii = 0; ii < blackbox_main_state_t::DEBUG_VALUE_COUNT; ++ii) {
         main_state.debug[ii] = static_cast<uint16_t>(ctx.ahrs.get_time_checks_microseconds(ii));

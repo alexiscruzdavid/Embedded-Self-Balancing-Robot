@@ -172,10 +172,10 @@ bool Motors_ODriveTWAI::setup()
 
     enum { TASK_PRIORITY = 8 };
     enum { TASK_STACK_DEPTH = 4096 };
-    static constexpr void* taskParameters = nullptr;
-    static StaticTask_t taskBuffer;
+    static constexpr void* task_parameters = nullptr;
+    static StaticTask_t task_buffer;
     static StackType_t stack[TASK_STACK_DEPTH];
-    const TaskHandle_t taskHandle = xTaskCreateStaticPinnedToCore(twai_receive_task, "TWAI_receive", TASK_STACK_DEPTH, taskParameters, TASK_PRIORITY, stack, &taskBuffer, tskNO_AFFINITY);
+    const TaskHandle_t taskHandle = xTaskCreateStaticPinnedToCore(twai_receive_task, "TWAI_receive", TASK_STACK_DEPTH, task_parameters, TASK_PRIORITY, stack, &task_buffer, tskNO_AFFINITY);
     assert(taskHandle != nullptr && "Unable to create TWAI receive task.");
 
     Serial.println("Waiting for ODrive0...");
@@ -244,10 +244,10 @@ bool Motors_ODriveTWAI::setup()
     return true;
 }
 
-void Motors_ODriveTWAI::setPower(float leftPower, float rightPower)
+void Motors_ODriveTWAI::set_power(float left_power, float right_power)
 {
-    oDrive0.setTorque(leftPower);
-    oDrive1.setTorque(rightPower);
+    oDrive0.setTorque(left_power);
+    oDrive1.setTorque(right_power);
 }
 
 #endif

@@ -58,20 +58,20 @@ void Main::calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, ImuBase& 
 
     enum { CALIBRATION_COUNT = 5000 };
     imu.calibrate(calibrationType, CALIBRATION_COUNT);
-    const xyz_t gyroOffset = imu.get_gyro_offset();
-    const xyz_t accOffset = imu.get_acc_offset();
-    nonVolatileStorage.store_gyro_offset(gyroOffset);
-    nonVolatileStorage.storeGyroCalibrationState(NonVolatileStorage::CALIBRATED);
+    const xyz_t gyro_offset = imu.get_gyro_offset();
+    const xyz_t acc_offset = imu.get_acc_offset();
+    nonVolatileStorage.store_gyro_offset(gyro_offset);
+    nonVolatileStorage.store_gyro_calibration_state(NonVolatileStorage::CALIBRATED);
     if (calibrationType == ImuBase::CALIBRATE_ACC_AND_GYRO) {
-        nonVolatileStorage.store_acc_offset(accOffset);
-        nonVolatileStorage.storeAccCalibrationState(NonVolatileStorage::CALIBRATED);
+        nonVolatileStorage.store_acc_offset(acc_offset);
+        nonVolatileStorage.store_acc_calibration_state(NonVolatileStorage::CALIBRATED);
     }
 #if defined(M5_STACK)
     if (M5.Lcd.width() > 300) {
         M5.Lcd.printf("gyro offsets\r\n");
-        M5.Lcd.printf("x:%f y:%f z:%f\r\n\r\n", static_cast<double>(gyroOffset.x), static_cast<double>(gyroOffset.y), static_cast<double>(gyroOffset.z));
+        M5.Lcd.printf("x:%f y:%f z:%f\r\n\r\n", static_cast<double>(gyro_offset.x), static_cast<double>(gyro_offset.y), static_cast<double>(gyro_offset.z));
         M5.Lcd.printf("acc offsets\r\n");
-        M5.Lcd.printf("x:%f y:%f z:%f\r\n\r\n", static_cast<double>(accOffset.x), static_cast<double>(accOffset.y), static_cast<double>(accOffset.z));
+        M5.Lcd.printf("x:%f y:%f z:%f\r\n\r\n", static_cast<double>(acc_offset.x), static_cast<double>(acc_offset.y), static_cast<double>(acc_offset.z));
         M5.Lcd.printf("Finished calibration\r\n");
     }
 #if defined(FRAMEWORK_ARDUINO)

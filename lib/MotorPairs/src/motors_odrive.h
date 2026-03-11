@@ -17,8 +17,8 @@ public:
         bool                        received_feedback;
     };
 public:
-    explicit Motors_ODrive(float stepsPerRevolution);
-    virtual void readAllEncoders() override;
+    explicit Motors_ODrive(float steps_per_revolution);
+    virtual void read_all_encoders() override;
 public:
     enum { CAN_BAUDRATE = 250000 }; //!< Default ODrive baudrate is 250000
     enum { O_DRIVE_0_NODE_ID = 0, O_DRIVE_1_NODE_ID = 1 };

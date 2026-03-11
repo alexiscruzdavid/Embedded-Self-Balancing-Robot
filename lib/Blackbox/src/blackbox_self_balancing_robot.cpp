@@ -44,7 +44,7 @@ Blackbox::write_e BlackboxSelfBalancingRobot::write_system_information(const bla
     BLACKBOX_PRINT_HEADER_LINE("minthrottle", "%d",                     1070);
     BLACKBOX_PRINT_HEADER_LINE("maxthrottle", "%d",                     2000);
     BLACKBOX_PRINT_HEADER_LINE("gyro_scale", "%s",                      "0x3f800000");
-    //BLACKBOX_PRINT_HEADER_LINE("gyro_scale","0x%x",                     BlackboxEncoder::castFloatBytesToInt(1.0F));
+    //BLACKBOX_PRINT_HEADER_LINE("gyro_scale","0x%x",                     Blackbox_encoder::castFloatBytesToInt(1.0F));
     BLACKBOX_PRINT_HEADER_LINE("motorOutput", "%d,%d",                  158,2047);
     //BLACKBOX_PRINT_HEADER_LINE("motor_kv", "%d",                        motorConfig()->kv);
 #if defined(USE_ACC)
@@ -71,7 +71,7 @@ Blackbox::write_e BlackboxSelfBalancingRobot::write_system_information(const bla
     BLACKBOX_PRINT_HEADER_LINE("rollAnglePID", "%d,%d,%d",              ctx.motor_pair_controller.get_pid_msp(MotorPairController::ROLL_ANGLE_DEGREES).kp,
                                                                         ctx.motor_pair_controller.get_pid_msp(MotorPairController::ROLL_ANGLE_DEGREES).ki,
                                                                         ctx.motor_pair_controller.get_pid_msp(MotorPairController::ROLL_ANGLE_DEGREES).kd);
-    BLACKBOX_PRINT_HEADER_LINE("pitchAnglePID", "%d,%d,%d",             ctx.motor_pair_controller.get_pid_msp(MotorPairController::PITCH_ANGLE_DEGREES).kp,
+    BLACKBOX_PRINT_HEADER_LINE("pitch_anglePID", "%d,%d,%d",             ctx.motor_pair_controller.get_pid_msp(MotorPairController::PITCH_ANGLE_DEGREES).kp,
                                                                         ctx.motor_pair_controller.get_pid_msp(MotorPairController::PITCH_ANGLE_DEGREES).ki,
                                                                         ctx.motor_pair_controller.get_pid_msp(MotorPairController::PITCH_ANGLE_DEGREES).kd);
     BLACKBOX_PRINT_HEADER_LINE("ff_weight", "%d,%d,%d",                 ctx.motor_pair_controller.get_pid_msp(MotorPairController::ROLL_ANGLE_DEGREES).kk,

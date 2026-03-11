@@ -15,11 +15,11 @@ enum { RX_QUEUE_CAPACITY = 10 };
 uint8_t ucQueueStorageArea[RX_QUEUE_CAPACITY * sizeof(CAN_frame_t)]; // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
 } // end namespace
 
-constexpr float encoderStepsPerRevolution {100.0F};
+constexpr float encoder_steps_per_revolution {100.0F};
 
 
 MotorsPwrCAN::MotorsPwrCAN() :
-    MotorPairBase(encoderStepsPerRevolution, MotorPairBase::CAN_REPORT_SPEED)
+    MotorPairBase(encoder_steps_per_revolution, MotorPairBase::CAN_REPORT_SPEED)
 {
 
     CAN_cfg.speed     = CAN_SPEED_125KBPS;
@@ -32,7 +32,7 @@ MotorsPwrCAN::MotorsPwrCAN() :
     ESP32Can.CANInit();
 }
 
-void MotorsPwrCAN::readAllEncoders()
+void MotorsPwrCAN::read_all_encoders()
 {
     if (xQueueReceive(CAN_cfg.rx_queue, &_rxFrame, 3 * portTICK_PERIOD_MS) == pdTRUE) {
         if (_rxFrame.FIR.B.FF == CAN_frame_std) {
@@ -54,7 +54,7 @@ void MotorsPwrCAN::readAllEncoders()
 }
 
 
-void MotorsPwrCAN::setPower([[maybe_unused]] float leftPower, [[maybe_unused]] float rightPower)
+void MotorsPwrCAN::set_power([[maybe_unused]] float left_power, [[maybe_unused]] float right_power)
 {
     _txFrame.FIR.B.FF   = CAN_frame_std;
     _txFrame.MsgID      = 0x001;

@@ -25,6 +25,7 @@
 #include <cstdint>
 #include <string>
 
+struct failsafe_config_t;
 
 /*!
 */
@@ -62,29 +63,29 @@ public:
     void load_mac_address(uint8_t* mac_address) const;
     int32_t store_mac_address(const uint8_t* mac_address);
 
-    calibration_state_e loadAccCalibrationState() const;
-    int32_t storeAccCalibrationState(calibration_state_e calibrationState);
+    calibration_state_e load_acc_calibration_state() const;
+    int32_t store_acc_calibration_state(calibration_state_e calibrationState);
 
     xyz_t load_acc_offset() const;
     int32_t store_acc_offset(const xyz_t& offset);
 
-    calibration_state_e loadGyroCalibrationState() const;
-    int32_t storeGyroCalibrationState(calibration_state_e calibrationState);
+    calibration_state_e load_gyro_calibration_state() const;
+    int32_t store_gyro_calibration_state(calibration_state_e calibrationState);
 
     xyz_t load_gyro_offset() const;
     int32_t store_gyro_offset(const xyz_t& offset);
 
 
-    float loadBalanceAngle() const;
-    int32_t storeBalanceAngle(float balanceAngle);
+    float load_balance_angle() const;
+    int32_t store_balance_angle(float balanceAngle);
 
-    VehicleControllerBase::PIDF_uint16_t loadPID(uint8_t pid_index) const;
-    int32_t storePID(const VehicleControllerBase::PIDF_uint16_t& pid, uint8_t pid_index);
+    VehicleControllerBase::PIDF_uint16_t load_pid(uint8_t pid_index) const;
+    int32_t store_pid(const VehicleControllerBase::PIDF_uint16_t& pid, uint8_t pid_index);
     void reset_pid(uint8_t pid_index);
 
 
-    Cockpit::failsafe_config_t loadFailsafeConfig();
-    int32_t storeFailsafeConfig(const Cockpit::failsafe_config_t& config);
+    failsafe_config_t load_failsafe_config();
+    int32_t store_failsafe_config(const failsafe_config_t& config);
 
 private:
 #if defined(USE_FLASH_KLV)

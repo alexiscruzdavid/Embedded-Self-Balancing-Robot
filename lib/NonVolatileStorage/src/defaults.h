@@ -14,7 +14,7 @@ static const float balanceAngle = 13.0F;
 static const float balanceAngle = 0.0F;
 #endif
 
-static constexpr MotorPairController::pidf_uint16_array_t motorPairControllerPIDs = {{
+static constexpr MotorPairController::pidf_uint16_array_t MOTOR_PAIR_CONTROLLER_PIDS = {{
     {   0,   0,   0,   0,   0 }, // roll angle degrees
     {  80,   0,   0,   0,   0 }, // pitch angle degrees
     {   0,   0,   0, 100,   0 }, // yaw rate dps
@@ -23,7 +23,7 @@ static constexpr MotorPairController::pidf_uint16_array_t motorPairControllerPID
     {   0,   0,   0,   0,   0 }, // position degrees
 }};
 
-static const Cockpit::failsafe_config_t failsafeConfig = {
+static constexpr failsafe_config_t FAILSAFE_CONFIG = {
     .throttle_pwm = 1000,
     .throttle_low_delay_deciseconds = 100,
     .recovery_delay_deciseconds = 5,

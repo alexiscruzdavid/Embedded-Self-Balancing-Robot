@@ -3,7 +3,7 @@
 #include "receiver_watcher.h"
 
 class AhrsMessageQueue;
-class MotorMixerBase;
+class Motor_mixerBase;
 class MotorPairController;
 class ReceiverBase;
 

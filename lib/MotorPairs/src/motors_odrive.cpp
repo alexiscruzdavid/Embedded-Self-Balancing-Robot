@@ -63,15 +63,15 @@ A pointer to the Motors_ODrive object is required for the callback functions.
 Motors_ODrive* motors_ODrive;
 } // end namespace
 
-Motors_ODrive::Motors_ODrive(float stepsPerRevolution) :
-    MotorPairBase(stepsPerRevolution, CAN_REPORT_SPEED)
+Motors_ODrive::Motors_ODrive(float steps_per_revolution) :
+    MotorPairBase(steps_per_revolution, CAN_REPORT_SPEED)
 {
 
     // set motors_ODrive for use by callback functions.
     motors_ODrive = this;
 }
 
-void Motors_ODrive::readAllEncoders()
+void Motors_ODrive::read_all_encoders()
 {
     _feedback0 = _oDrv0_user_data.last_feedback;
     _oDrv0_user_data.received_feedback = false;
@@ -79,11 +79,11 @@ void Motors_ODrive::readAllEncoders()
     _feedback1 = _oDrv1_user_data.last_feedback;
     _oDrv1_user_data.received_feedback = false;
 
-    _leftEncoder = std::roundf(_feedback0.Pos_Estimate * _stepsPerRevolution); // Pos_Estimate is revolution count
-    _rightEncoder = std::roundf(_feedback1.Pos_Estimate * _stepsPerRevolution);
+    _left_encoder = std::roundf(_feedback0.Pos_Estimate * _steps_per_revolution); // Pos_Estimate is revolution count
+    _right_encoder = std::roundf(_feedback1.Pos_Estimate * _steps_per_revolution);
 
-    _leftSpeed = _feedback0.Vel_Estimate; // revolutions/s
-    _rightSpeed = _feedback1.Vel_Estimate;
+    _left_speed = _feedback0.Vel_Estimate; // revolutions/s
+    _right_speed = _feedback1.Vel_Estimate;
 }
 
 /*!

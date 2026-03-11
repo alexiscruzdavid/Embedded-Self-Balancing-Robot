@@ -34,12 +34,12 @@ static constexpr float RADIANS_TO_DEGREES {180.0 / M_PI};
 
 ScreenM5::ScreenM5() :
     _screenSize(screenSize()),
-    _screenRotationOffset(
+    _screenRotation_offset(
         (_screenSize == SIZE_80x160 || _screenSize == SIZE_135x240) ? 1 :
         _screenSize == SIZE_128x128 ? -1 :
          0)
 {
-    M5.Lcd.setRotation(_screenMode + _screenRotationOffset);
+    M5.Lcd.setRotation(_screen_mode + _screenRotation_offset);
     M5.Lcd.setTextSize(_screenSize == ScreenM5::SIZE_128x128 || _screenSize == ScreenM5::SIZE_80x160 || _screenSize == ScreenM5::SIZE_135x240 ? 1 : 2);
     M5.Lcd.fillScreen(TFT_BLACK);
 }
@@ -89,12 +89,12 @@ ScreenM5::screen_size_e ScreenM5::screenSize()
     return screenSize;
 }
 
-void ScreenM5::setScreenMode(ScreenM5::mode_e screenMode)
+void ScreenM5::set_screen_mode(ScreenM5::mode_e screen_mode)
 {
-    _screenMode = screenMode;
+    _screen_mode = screen_mode;
 
-    if (_screenMode == MODE_QRCODE) {
-        M5.Lcd.setRotation(MODE_NORMAL + _screenRotationOffset);
+    if (_screen_mode == MODE_QRCODE) {
+        M5.Lcd.setRotation(MODE_NORMAL + _screenRotation_offset);
         M5.Lcd.fillScreen(TFT_BLACK);
         if (M5.Lcd.width() > M5.Lcd.height()) {
             M5.Lcd.qrcode("https://github.com/martinbudden/SelfBalancingRobot", (M5.Lcd.width() - M5.Lcd.height())/2, 0, M5.Lcd.height(), 6);
@@ -102,7 +102,7 @@ void ScreenM5::setScreenMode(ScreenM5::mode_e screenMode)
             M5.Lcd.qrcode("https://github.com/martinbudden/SelfBalancingRobot", 0, (M5.Lcd.height() - M5.Lcd.width())/2, M5.Lcd.width(), 6);
         }
     } else {
-        M5.Lcd.setRotation(_screenMode + _screenRotationOffset);
+        M5.Lcd.setRotation(_screen_mode + _screenRotation_offset);
         update_screen_and_template();
     }
 }
@@ -112,11 +112,11 @@ Cycles through the different screen modes.
 */
 void ScreenM5::next_screen_mode()
 {
-    const mode_e screenMode =
-        _screenMode == ScreenM5::MODE_NORMAL ? ScreenM5::MODE_INVERTED :
-        _screenMode == ScreenM5::MODE_INVERTED ? ScreenM5::MODE_QRCODE :
+    const mode_e screen_mode =
+        _screen_mode == ScreenM5::MODE_NORMAL ? ScreenM5::MODE_INVERTED :
+        _screen_mode == ScreenM5::MODE_INVERTED ? ScreenM5::MODE_QRCODE :
         ScreenM5::MODE_NORMAL;
-    setScreenMode(screenMode);
+    set_screen_mode(screen_mode);
 }
 
 #pragma GCC diagnostic push
@@ -169,7 +169,7 @@ void ScreenM5::update_template_128x128(const ReceiverBase& receiver) const
     M5.Lcd.printf("I:");
 }
 
-void ScreenM5::updateReceivedData_128x128(const ReceiverBase& receiver) const
+void ScreenM5::update_received_data_128x128(const ReceiverBase& receiver) const
 {
     if (!_remote_eui_updated) {
         M5.Lcd.setCursor(0, 20);
@@ -211,8 +211,8 @@ void ScreenM5::update_128x128(const TD_AHRS::data_t& ahrsData, const MotorPairCo
     M5.Lcd.printf("x:%4.1f y:%4.1f z:%4.1f", ahrsData.acc.x, ahrsData.acc.y, ahrsData.acc.z);
 
     M5.Lcd.setCursor(12, 118);
-    const bool motorsIsOn = motor_pair_controller.getMotorMixer().motorsIsOn();
-    M5.Lcd.print(motorsIsOn ? "ON " : "OFF");
+    const bool motors_is_on = motor_pair_controller.get_motor_mixer().motors_is_on();
+    M5.Lcd.print(motors_is_on ? "ON " : "OFF");
 
     M5.Lcd.setCursor(72, 118);
     //!!M5.Lcd.printf("%2d  ", static_cast<int>(receiver.get_tick_count_delta()));
@@ -246,7 +246,7 @@ void ScreenM5::update_template_80x160(const ReceiverBase& receiver) const
     M5.Lcd.printf("I:");
 }
 
-void ScreenM5::updateReceivedData_80x160(const ReceiverBase& receiver) const
+void ScreenM5::update_received_data_80x160(const ReceiverBase& receiver) const
 {
     if (!_remote_eui_updated) {
         M5.Lcd.setCursor(0, 20);
@@ -319,8 +319,8 @@ void ScreenM5::update_80x160(const TD_AHRS::data_t& ahrsData, const MotorPairCon
     }
 
     M5.Lcd.setCursor(12, 150);
-    const bool motorsIsOn = motor_pair_controller.getMotorMixer().motorsIsOn();
-    M5.Lcd.print(motorsIsOn ? "ON " : "OFF");
+    const bool motors_is_on = motor_pair_controller.get_motor_mixer().motors_is_on();
+    M5.Lcd.print(motors_is_on ? "ON " : "OFF");
 
     M5.Lcd.setCursor(52, 150);
     //!!M5.Lcd.printf("%2d  ", static_cast<int>(receiver.get_tick_count_delta()));
@@ -363,9 +363,9 @@ void ScreenM5::update_template_135x240(const ReceiverBase& receiver) const
     M5.Lcd.printf("M:");
 }
 
-void ScreenM5::updateReceivedData_135x240(const ReceiverBase& receiver) const
+void ScreenM5::update_received_data_135x240(const ReceiverBase& receiver) const
 {
-    updateReceivedData_80x160(receiver);
+    update_received_data_80x160(receiver);
 }
 
 void ScreenM5::update_135x240(const TD_AHRS::data_t& ahrsData, const MotorPairController& motor_pair_controller) const
@@ -392,8 +392,8 @@ void ScreenM5::update_135x240(const TD_AHRS::data_t& ahrsData, const MotorPairCo
     M5.Lcd.printf("%5.2f", ahrsData.acc.z);
 
     M5.Lcd.setCursor(18, 220);
-    const bool motorsIsOn = motor_pair_controller.getMotorMixer().motorsIsOn();
-    M5.Lcd.printf(motorsIsOn ? "ON " : "OFF");
+    const bool motors_is_on = motor_pair_controller.get_motor_mixer().motors_is_on();
+    M5.Lcd.printf(motors_is_on ? "ON " : "OFF");
 }
 
 void ScreenM5::update_template_320x240(const ReceiverBase& receiver) const
@@ -443,7 +443,7 @@ void ScreenM5::update_template_320x240(const ReceiverBase& receiver) const
     M5.Lcd.printf("Motors:");
 }
 
-void ScreenM5::updateReceivedData_320x240(const ReceiverBase& receiver) const
+void ScreenM5::update_received_data_320x240(const ReceiverBase& receiver) const
 {
     if (!_remote_eui_updated) {
         M5.Lcd.setCursor(0, 20);
@@ -514,8 +514,8 @@ void ScreenM5::update_320x240(const TD_AHRS::data_t& ahrsData, const MotorPairCo
 
     yPos = 220;
     M5.Lcd.setCursor(85, yPos);
-    const bool motorsIsOn = motor_pair_controller.getMotorMixer().motorsIsOn();
-    M5.Lcd.printf("%s", motorsIsOn ? "ON " : "OFF");
+    const bool motors_is_on = motor_pair_controller.get_motor_mixer().motors_is_on();
+    M5.Lcd.printf("%s", motors_is_on ? "ON " : "OFF");
 }
 #pragma GCC diagnostic pop
 
@@ -540,26 +540,26 @@ void ScreenM5::update_template(const ReceiverBase& receiver)
     _template_is_updated = true;
 }
 
-void ScreenM5::updateReceivedData(const ReceiverBase& receiver)
+void ScreenM5::update_received_data(const ReceiverBase& receiver)
 {
     switch (_screenSize) {
     case SIZE_128x128:
-        updateReceivedData_128x128(receiver);
+        update_received_data_128x128(receiver);
         break;
     case SIZE_135x240:
         [[fallthrough]];
     case SIZE_80x160:
-        updateReceivedData_80x160(receiver);
+        update_received_data_80x160(receiver);
         break;
     case SIZE_320x240:
         [[fallthrough]];
     default:
-        updateReceivedData_320x240(receiver);
+        update_received_data_320x240(receiver);
     }
     _remote_eui_updated = true;
 }
 
-void ScreenM5::updateAHRS_Data(const ahrs_data_t& ahrsData, const MotorPairController& motor_pair_controller) const
+void ScreenM5::update_ahrs_data(const ahrs_data_t& ahrsData, const MotorPairController& motor_pair_controller) const
 {
     const Quaternion orientation = ahrsData.orientation;
     const TD_AHRS::data_t tdAhrsData {
@@ -594,18 +594,18 @@ Update the screen with data from the AHRS and the receiver.
 void ScreenM5::update(const AhrsMessageQueue& ahrs_message_queue, const MotorPairController& motor_pair_controller, const ReceiverBase& receiver)
 {
     // update the screen with the AHRS data
-    if (_screenMode != ScreenM5::MODE_QRCODE) {
+    if (_screen_mode != ScreenM5::MODE_QRCODE) {
         // update the screen template if it hasn't been updated
         if (_template_is_updated == false) {
             update_template(receiver);
         }
         ahrs_data_t ahrsData;
         ahrs_message_queue.PEEK_AHRS_DATA(ahrsData);
-        updateAHRS_Data(ahrsData, motor_pair_controller);
+        update_ahrs_data(ahrsData, motor_pair_controller);
         if (is_new_receiver_packet_available()) {
             clearnew_receiver_packet_available();
             // update the screen with data received from the receiver
-            updateReceivedData(receiver);
+            update_received_data(receiver);
         }
     }
 }

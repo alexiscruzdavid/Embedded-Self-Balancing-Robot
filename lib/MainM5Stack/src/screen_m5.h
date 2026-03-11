@@ -32,33 +32,33 @@ public:
     virtual void update(const AhrsMessageQueue& ahrs_message_queue, const MotorPairController& motor_pair_controller, const ReceiverBase& receiver) override;
     virtual void update_template(const ReceiverBase& receiver) override;
 private:
-    void setScreenMode(mode_e screenMode);
-    inline mode_e getScreenMode() const { return _screenMode; }
+    void set_screen_mode(mode_e screen_mode);
+    inline mode_e get_screen_mode() const { return _screen_mode; }
     screen_size_e screenSize();
 
     void update_template_128x128(const ReceiverBase& receiver) const;
-    void updateReceivedData_128x128(const ReceiverBase& receiver) const;
+    void update_received_data_128x128(const ReceiverBase& receiver) const;
     void update_128x128(const TD_AHRS::data_t& ahrsData, const MotorPairController& motor_pair_controller) const; // M5Atom
 
     void update_template_80x160(const ReceiverBase& receiver) const;
-    void updateReceivedData_80x160(const ReceiverBase& receiver) const;
+    void update_received_data_80x160(const ReceiverBase& receiver) const;
     void update_80x160(const TD_AHRS::data_t& ahrsData, const MotorPairController& motor_pair_controller) const; // M5StickC
 
     void update_template_135x240(const ReceiverBase& receiver) const;
-    void updateReceivedData_135x240(const ReceiverBase& receiver) const;
+    void update_received_data_135x240(const ReceiverBase& receiver) const;
     void update_135x240(const TD_AHRS::data_t& ahrsData, const MotorPairController& motor_pair_controller) const; // M5StickC Plus
 
     void update_template_320x240(const ReceiverBase& receiver) const;
-    void updateReceivedData_320x240(const ReceiverBase& receiver) const;
+    void update_received_data_320x240(const ReceiverBase& receiver) const;
     void update_320x240(const TD_AHRS::data_t& ahrsData, const MotorPairController& motor_pair_controller) const; // MCore
 
-    void updateReceivedData(const ReceiverBase& receiver);
-    void updateAHRS_Data(const ahrs_data_t& ahrsData, const MotorPairController& motor_pair_controller) const;
+    void update_received_data(const ReceiverBase& receiver);
+    void update_ahrs_data(const ahrs_data_t& ahrsData, const MotorPairController& motor_pair_controller) const;
 
     static void display_eui(const char* prompt, const ReceiverBase::EUI_48_t& eui);
     static void display_eui_compact(const char* prompt, const ReceiverBase::EUI_48_t& eui);
 private:
     screen_size_e _screenSize {SIZE_320x240};
-    mode_e _screenMode {MODE_NORMAL};
-    int _screenRotationOffset {0};
+    mode_e _screen_mode {MODE_NORMAL};
+    int _screenRotation_offset {0};
 };

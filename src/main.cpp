@@ -6,8 +6,8 @@
 
 int main()
 {
-    static Main mainTask;
-    mainTask.setup();
+    static Main main_task;
+    main_task.setup();
 #if defined(FRAMEWORK_USE_FREERTOS)
     vTaskDelete(nullptr); // Deletes the current task (loop task)
 #endif
@@ -17,8 +17,8 @@ int main()
 
 extern "C" void app_main()
 {
-    static Main mainTask;
-    mainTask.setup();
+    static Main main_task;
+    main_task.setup();
 #if defined(FRAMEWORK_USE_FREERTOS)
     vTaskDelete(nullptr); // Deletes the current task (loop task)
 #endif
@@ -28,8 +28,8 @@ extern "C" void app_main()
 
 int main()
 {
-    static Main mainTask;
-    mainTask.setup();
+    static Main main_task;
+    main_task.setup();
 #if defined(FRAMEWORK_USE_FREERTOS)
     vTaskDelete(nullptr); // Deletes the current task (loop task)
 #endif
@@ -42,8 +42,8 @@ int main(int argc, char **argv)
     (void)argc;
     (void)argv;
 
-    static Main mainTask;
-    mainTask.setup();
+    static Main main_task;
+    main_task.setup();
 #if defined(FRAMEWORK_USE_FREERTOS)
     vTaskDelete(nullptr); // Deletes the current task (loop task)
 #endif
@@ -54,14 +54,14 @@ int main(int argc, char **argv)
 #else // defaults to FRAMEWORK_ARDUINO
 
 namespace { // use anonymous namespace to make items local to this translation unit
-    Main* mainTask;
+    Main* main_task;
 } // end namespace
 
 void setup()// cppcheck-suppress unusedFunction
 {
-    static Main mainTaskStatic;
-    mainTask = &mainTaskStatic;
-    mainTask->setup();
+    static Main main_taskStatic;
+    main_task = &main_taskStatic;
+    main_task->setup();
 #if defined(FRAMEWORK_USE_FREERTOS)
     //vTaskDelete(nullptr); // Deletes the current task (loop task)
 #endif
@@ -70,8 +70,12 @@ void setup()// cppcheck-suppress unusedFunction
 
 void loop()// cppcheck-suppress unusedFunction
 {
+#if defined(FRAMEWORK_USE_FREERTOS)
     static uint32_t previous_wake_time_ticks = xTaskGetTickCount();
     xTaskDelayUntil(&previous_wake_time_ticks, 100);
+#else
+    // delay_ms(100); pico/stdlib.h
+#endif
 }
 
 #endif

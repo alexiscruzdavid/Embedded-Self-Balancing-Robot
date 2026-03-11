@@ -13,7 +13,7 @@ public:
     };
     explicit MotorsGPIO(const pins_t& pins);
 public:
-    virtual void setPower(float leftPower, float rightPower) override;
+    virtual void set_power(float left_power, float right_power) override;
 private:
     static constexpr float MIN_POWER = -127.0F;
     static constexpr float MAX_POWER =  127.0F;

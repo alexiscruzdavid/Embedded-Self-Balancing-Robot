@@ -16,14 +16,14 @@ public:
         uint16_t gyro_lpf1_hz;
     };
 public:
-    ImuFilters(float frequencyCutoff, float deltaT);
+    ImuFilters(float frequencyCutoff, float delta_t);
     ImuFilters();
 public:
-    virtual void filter(xyz_t& gyro_rps, xyz_t& acc, float deltaT, Debug& debug) override;
-    void setFilters(const filters_t& filters, float deltaT);
+    virtual void filter(xyz_t& gyro_rps, xyz_t& acc, float delta_t, Debug& debug) override;
+    void set_filters(const filters_t& filters, float delta_t);
 protected:
-    float _deltaT;
+    float _delta_t;
     filters_t _filters;
-    PowerTransferFilter1T<xyz_t> _gyroLPF {};
-    PowerTransferFilter1T<xyz_t> _accLPF {};
+    PowerTransferFilter1T<xyz_t> _gyro_lpf {};
+    PowerTransferFilter1T<xyz_t> _acc_lpf {};
 };

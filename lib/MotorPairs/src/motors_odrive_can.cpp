@@ -148,10 +148,10 @@ bool Motors_ODriveCAN::setup()
     return true;
 }
 
-void Motors_ODriveCAN::setPower(float leftPower, float rightPower)
+void Motors_ODriveCAN::set_power(float left_power, float right_power)
 {
-    oDrive0.setTorque(leftPower);
-    oDrive1.setTorque(rightPower);
+    oDrive0.setTorque(left_power);
+    oDrive1.setTorque(right_power);
 }
 
 #endif

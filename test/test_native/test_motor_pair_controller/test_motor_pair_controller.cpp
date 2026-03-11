@@ -22,23 +22,24 @@ void tearDown()
 {
 }
 
+// NOLINTBEGIN(misc-const-correctness)
 void test_motor_pair_controller()
 {
     enum { TASK_DENOMINATOR = 2 };
-    MotorPairBase& motors = MotorPairController::allocateMotors(); // NOLINT(misc-const-correctness)
+    MotorPairBase& motors = MotorPairController::allocateMotors();
     MotorPairController mpc(AHRS_TASK_INTERVAL_MICROSECONDS, TASK_DENOMINATOR, motors, nullptr);
-    TEST_ASSERT_FALSE(mpc.motorsIsOn());
+    TEST_ASSERT_FALSE(mpc.motors_is_on());
 
-    mpc.motorsSwitchOn();
-    TEST_ASSERT_FALSE(mpc.motorsIsOn());
+    mpc.motors_switch_on();
+    TEST_ASSERT_FALSE(mpc.motors_is_on());
     mpc.set_sensor_fusion_filter_is_initializing(false);
-    mpc.motorsSwitchOn();
-    TEST_ASSERT_TRUE(mpc.motorsIsOn());
+    mpc.motors_switch_on();
+    TEST_ASSERT_TRUE(mpc.motors_is_on());
 
-    mpc.motorsSwitchOff();
-    TEST_ASSERT_FALSE(mpc.motorsIsOn());
-    mpc.motorsSwitchOn();
-    TEST_ASSERT_TRUE(mpc.motorsIsOn());
+    mpc.motors_switch_off();
+    TEST_ASSERT_FALSE(mpc.motors_is_on());
+    mpc.motors_switch_on();
+    TEST_ASSERT_TRUE(mpc.motors_is_on());
 
     static const std::string pidNameRoll = mpc.get_pid_Name(MotorPairController::ROLL_ANGLE_DEGREES);
     TEST_ASSERT_TRUE(pidNameRoll.compare("ROLL_ANGLE") == 0);
@@ -107,3 +108,4 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char **argv)
 
     UNITY_END();
 }
+// NOLINTEND(misc-const-correctness)

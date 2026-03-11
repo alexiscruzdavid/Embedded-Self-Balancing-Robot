@@ -22,7 +22,7 @@
 
 
 // NOLINTBEGIN(misc-const-correctness)
-ImuBase& Main::createIMU(void* i2cMutex)
+ImuBase& Main::create_imu(void* i2cMutex)
 {
     // Statically allocate the IMU according the the build flags
 #if defined(LIBRARY_SENSORS_IMU_USE_SPI_BUS)
@@ -83,7 +83,7 @@ ImuBase& Main::createIMU(void* i2cMutex)
     return imuSensor;
 }
 
-Ahrs& Main::createAHRS(ImuBase& imuSensor, float AHRS_taskIntervalSeconds)
+Ahrs& Main::create_ahrs(ImuBase& imuSensor, float AHRS_taskIntervalSeconds)
 {
     (void)AHRS_taskIntervalSeconds;
 

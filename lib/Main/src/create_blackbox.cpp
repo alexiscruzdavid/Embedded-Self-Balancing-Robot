@@ -14,7 +14,7 @@
 /*!
 Statically allocate the Blackbox and associated objects.
 */
-Blackbox& Main::createBlackBox(uint32_t task_interval_microseconds)
+Blackbox& Main::create_blackbox(uint32_t task_interval_microseconds)
 {
     static BlackboxCallbacks            blackboxCallbacks;
     static BlackboxSerialDeviceSDCard   blackboxSerialDevice(BlackboxSerialDeviceSDCard::SDCARD_SPI_PINS); // NOLINT(misc-const-correctness) false positive

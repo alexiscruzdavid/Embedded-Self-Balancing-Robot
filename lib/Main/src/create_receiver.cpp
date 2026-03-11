@@ -8,7 +8,7 @@
 #endif
 
 
-ReceiverBase& Main::createReceiver()
+ReceiverBase& Main::create_receiver()
 {
 #if defined(LIBRARY_RECEIVER_USE_ESPNOW)
     // Set WiFi to station mode

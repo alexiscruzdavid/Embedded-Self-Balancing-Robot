@@ -3,32 +3,30 @@
 #include <ahrs.h>
 
 
+// NOLINTBEGIN(cppcoreguidelines-explicit-virtual-functions,hicpp-use-equals-default,hicpp-use-override,modernize-use-equals-default,modernize-use-override,misc-const-correctness)
 class MotorPairTest final : public MotorPairBase {
 public:
     MotorPairTest();
-// NOLINTBEGIN(cppcoreguidelines-explicit-virtual-functions,hicpp-use-override,modernize-use-override)
-    virtual void setPower(float leftPower, float rightPower) override;
-private:
-// NOLINTEND(cppcoreguidelines-explicit-virtual-functions,hicpp-use-override,modernize-use-override)
+    virtual void set_power(float left_power, float right_power) override;
 };
 
-MotorPairTest::MotorPairTest() : // NOLINT(hicpp-use-equals-default, modernize-use-equals-default)
+MotorPairTest::MotorPairTest() :
     MotorPairBase(0, CANNOT_REPORT_SPEED)
     {}
 
-void MotorPairTest::setPower(float leftPower, float rightPower)
+void MotorPairTest::set_power(float left_power, float right_power)
 {
-    (void)leftPower;
-    (void)rightPower;
+    (void)left_power;
+    (void)right_power;
 }
 
 const MotorPairController::vehicle_t gVehicle = {
     .maxMotorRPM                = 200.0F, // this is an estimate of max RPM under load
     .wheelDiameterMM            = 45.0F,
     .wheelTrackMM               = 75.0F,
-    .pitchBalanceAngleDegrees   = -2.5F,
-    .motorSwitchOffAngleDegrees = 70.0F,
-    .encoderStepsPerRevolution  = 420.0F
+    .pitch_balance_angle_degrees   = -2.5F,
+    .motor_switch_off_angle_degrees = 70.0F,
+    .encoder_steps_per_revolution  = 420.0F
 };
 //constexpr pid_constants_t pitchPID_Default                       { 0.0240F,  0.0F,    0.00020F, 0.0F };
 //constexpr pid_constants_t yawRatePID_Default                     { 0.0F,     0.0F,    0.0F,     1.00F };
@@ -57,25 +55,25 @@ constexpr MotorPairController::pidf_array_t gScaleFactors {{
 MotorPairBase& MotorPairController::allocateMotors()
 {
     // Statically allocate the MotorPair object
-    static MotorPairTest motorPair; // NOLINT(misc-const-correctness) false positive
-    return motorPair;
+    static MotorPairTest motor_pair;
+    return motor_pair;
 }
 
 /*!
 Constructor. Sets member data.
 */
-MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t outputToMotorsDenominator, MotorPairBase& motorPair, void* i2cMutex) :
+MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2cMutex) :
     VehicleControllerBase(SELF_BALANCING_ROBOT, PID_COUNT, taskIntervalMicroseconds),
-    _motorMixer(motorPair),
-    _outputToMotorsDenominator(outputToMotorsDenominator),
+    _motor_mixer(motor_pair),
+    _output_to_motors_denominator(output_to_motors_denominator),
     _motor_max_speed_dps(gVehicle.maxMotorRPM * 360 / 60),
     _motor_max_speed_dps_reciprocal(1.0F / _motor_max_speed_dps),
-    _motorPairStepsPerRevolution(motorPair.getStepsPerRevolution()),
-    _pitchBalanceAngleDegrees(gVehicle.pitchBalanceAngleDegrees)
+    _motor_pair_steps_per_revolution(motor_pair.get_steps_per_revolution()),
+    _pitch_balance_angle_degrees(gVehicle.pitch_balance_angle_degrees)
 {
     (void)i2cMutex;
 
-    _motorMixer.setMotorSwitchOffAngleDegrees(gVehicle.motorSwitchOffAngleDegrees);
+    _motor_mixer.set_motor_switch_off_angle_degrees(gVehicle.motor_switch_off_angle_degrees);
 
     for (size_t ii = PID_BEGIN; ii < PID_COUNT; ++ii) {
         _PIDS[ii].set_pid(gDefaultPIDs[ii]);
@@ -90,7 +88,8 @@ MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint
 
     // copy of motor_max_speed_dps for telemetry, so telemetry viewer can scale motor speed
 
-    const float yawRateDPS_AtMaxPower = _motor_max_speed_dps * gVehicle.wheelDiameterMM / gVehicle.wheelTrackMM; // =7200 *45/75 = 4320 DPS, this is insanely fast
+    const float yawRateDPS_AtMax_power = _motor_max_speed_dps * gVehicle.wheelDiameterMM / gVehicle.wheelTrackMM; // =7200 *45/75 = 4320 DPS, this is insanely fast
     static constexpr float maxDesiredYawRateDPS {720.0F};
-    _yawStickMultiplier = maxDesiredYawRateDPS / yawRateDPS_AtMaxPower;
+    _yawStickMultiplier = maxDesiredYawRateDPS / yawRateDPS_AtMax_power;
 }
+// NOLINTEND(cppcoreguidelines-explicit-virtual-functions,hicpp-use-equals-default,hicpp-use-override,modernize-use-equals-default,modernize-use-override,misc-const-correctness)

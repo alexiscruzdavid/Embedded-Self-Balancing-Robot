@@ -7,8 +7,8 @@ class MotorsBala2 final : public MotorPairBase {
 public:
     MotorsBala2(uint8_t SDA_pin, uint8_t SCL_pin);
 public:
-    virtual void readAllEncoders() override;
-    virtual void setPower(float leftPower, float rightPower) override;
+    virtual void read_all_encoders() override;
+    virtual void set_power(float left_power, float right_power) override;
 private:
     static constexpr float MIN_POWER = -1023.0F;
     static constexpr float MAX_POWER =  1023.0F;

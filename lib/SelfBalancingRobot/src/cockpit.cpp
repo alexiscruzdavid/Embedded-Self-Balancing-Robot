@@ -9,7 +9,7 @@ Map a control stick to a parabolic curve to give more control for small values o
 Higher values of alpha increase the effect
     alpha=0 gives a linear response, alpha=1 gives a parabolic (x^2) curve
 */
-float Cockpit::mapStick(float stick, float alpha)
+float Cockpit::map_stick(float stick, float alpha)
 {
     stick *= 1.0F - alpha*(1.0F - (stick < 0.0F ? - stick : stick));
     return stick;
@@ -27,54 +27,54 @@ void Cockpit::update_controls(uint32_t tick_count, const ReceiverBase& receiver,
     _failsafe.tick_count = tick_count;
 
     if (ctx.receiver.get_switch(ReceiverBase::MOTOR_ON_OFF_SWITCH)) {
-        _onOffSwitchPressed = true;
+        _on_off_switch_pressed = true;
     } else {
-        if (_onOffSwitchPressed) {
+        if (_on_off_switch_pressed) {
             // motorOnOff false and _onOffPressed true means the  on/off button is being released, so toggle the motor state
-            if (ctx.motor_pair_controller.motorsIsOn()) {
-                ctx.motor_pair_controller.motorsSwitchOff();
+            if (ctx.motor_pair_controller.motors_is_on()) {
+                ctx.motor_pair_controller.motors_switch_off();
             } else {
-                ctx.motor_pair_controller.motorsSwitchOn();
+                ctx.motor_pair_controller.motors_switch_on();
             }
-            _onOffSwitchPressed = false;
+            _on_off_switch_pressed = false;
         }
     }
 
-    const MotorPairController::control_mode_e controlMode = MotorPairController::CONTROL_MODE_SERIAL_PIDS;
+    const MotorPairController::control_mode_e control_mode = MotorPairController::CONTROL_MODE_SERIAL_PIDS;
     // alpha=0 gives a linear response, alpha=1 gives a parabolic (x^2) curve
     static constexpr float alpha { 0.2F };
     const MotorPairController::controls_t mpcControls = {
-        .tickCount = tick_count,
+        .tick_count = tick_count,
         .throttleStick = controls.throttle,
-        .rollStickDegrees = controls.roll * _rollMaxAngleDegrees,
-        .pitchStickDegrees = controls.pitch * _pitchMaxAngleDegrees,
-        .yawStickDPS = mapStick(controls.yaw, alpha), // map the YAW stick values to give better control at low stick values
-        .controlMode = controlMode
+        .rollStick_degrees = controls.roll * _roll_max_angle_degrees,
+        .pitchStick_degrees = controls.pitch * _pitch_max_angle_degrees,
+        .yawStickDPS = map_stick(controls.yaw, alpha), // map the YAW stick values to give better control at low stick values
+        .control_mode = control_mode
     };
-    ctx.motor_pair_controller.updateSetpoints(mpcControls);
+    ctx.motor_pair_controller.update_setpoints(mpcControls);
 }
 
 void Cockpit::check_failsafe(uint32_t tick_count, receiver_context_t& ctx)
 {
     // _failsafe.phase is initialized FAILSAFE_SWITCH_OFF, so the motors won't turn off if the transmitter hasn't been turned on yet.
-    if ((tick_count - _failsafe.tick_count > _failsafe.tick_countLossDetectedThreshold) && (_failsafe.phase != FAILSAFE_SWITCH_OFF)) {
+    if ((tick_count - _failsafe.tick_count > _failsafe.tick_count_loss_detected_threshold) && (_failsafe.phase != FAILSAFE_SWITCH_OFF)) {
         // We've had 1500 ticks (1.5 seconds) without a packet, so we seem to have lost contact with the transmitter,
-        if ((tick_count - _failsafe.tick_count < _failsafe.tick_countSwitchOffThreshold)) {
+        if ((tick_count - _failsafe.tick_count < _failsafe.tick_count_switch_off_threshold)) {
             // first phase of failsafe: set all controls to zero so the vehicle stops and holds its current position
             _failsafe.phase = FAILSAFE_RX_LOSS_DETECTED;
             const MotorPairController::controls_t controls = {
-                .tickCount = tick_count,
+                .tick_count = tick_count,
                 .throttleStick = 0.0F,
-                .rollStickDegrees = 0.0F,
-                .pitchStickDegrees = 0.0F,
+                .rollStick_degrees = 0.0F,
+                .pitchStick_degrees = 0.0F,
                 .yawStickDPS = 0.0F,
-                .controlMode = MotorPairController::CONTROL_MODE_SERIAL_PIDS
+                .control_mode = MotorPairController::CONTROL_MODE_SERIAL_PIDS
              };
-            ctx.motor_pair_controller.updateSetpoints(controls);
+            ctx.motor_pair_controller.update_setpoints(controls);
         } else {
             // second phase of failsafe, switch the motors off
             _failsafe.phase = FAILSAFE_SWITCH_OFF; // this will allow us to switch the motors on again if we regain a signal
-            ctx.motor_pair_controller.motorsSwitchOff();
+            ctx.motor_pair_controller.motors_switch_off();
         }
     }
 }

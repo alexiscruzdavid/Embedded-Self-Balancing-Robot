@@ -6,12 +6,12 @@
 
 class Motors4EncoderMotor final : public MotorPairBase {
 public:
-    Motors4EncoderMotor(uint8_t SDA_pin, uint8_t SCL_pin, float encoderStepsPerRevolution);
+    Motors4EncoderMotor(uint8_t SDA_pin, uint8_t SCL_pin, float encoder_steps_per_revolution);
 public:
-    virtual void readAllEncoders() override;
-    virtual void setPower(float leftPower, float rightPower) override;
-    float getCurrent() const;
-    float getVoltage() const;
+    virtual void read_all_encoders() override;
+    virtual void set_power(float left_power, float right_power) override;
+    float get_current() const;
+    float get_voltage() const;
 private:
     static constexpr float MIN_POWER = -127.0F;
     static constexpr float MAX_POWER =  127.0F;

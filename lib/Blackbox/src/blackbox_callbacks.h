@@ -9,7 +9,7 @@ class Debug;
 class MotorPairController;
 class GPS;
 class ImuFilters;
-class MotorMixerBase;
+class Motor_mixerBase;
 class RcModes;
 class ReceiverBase;
 

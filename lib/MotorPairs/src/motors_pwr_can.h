@@ -10,8 +10,8 @@ class MotorsPwrCAN final : public MotorPairBase {
 public:
     MotorsPwrCAN();
 public:
-    virtual void readAllEncoders() override;
-    virtual void setPower(float leftPower, float rightPower) override;
+    virtual void read_all_encoders() override;
+    virtual void set_power(float left_power, float right_power) override;
 private:
     enum { ENCODER_STEPS_PER_REVOLUTION = 1024 };
 private:

@@ -23,28 +23,28 @@ const std::string& MotorPairController::get_pid_Name(pid_index_e pid_index) cons
     return PID_NAMES[pid_index];
 }
 
-std::string MotorPairController::getBalanceAngleName() const
+std::string MotorPairController::get_balance_angleName() const
 {
     return "BALANCE_ANGLE";
 }
 
-void MotorPairController::motorsResetAllEncoders()
+void MotorPairController::motors_reset_all_encoders()
 {
-    _motorMixer.resetAllEncoders();
+    _motor_mixer.reset_all_encoders();
 }
 
-void MotorPairController::set_pid_Constants(const pidf_uint16_array_t& pids)
+void MotorPairController::set_pid_constants(const pidf_uint16_array_t& pids)
 {
     for (size_t ii = PID_BEGIN; ii < PID_COUNT; ++ii) {
         const auto pid_index = static_cast<pid_index_e>(ii);
-        set_pid_Constants(pid_index, pids[pid_index]);
+        set_pid_constants(pid_index, pids[pid_index]);
     }
 }
 
 /*!
 Set the P, I, D, F, and S values for the PID with index pid_index.
 */
-void MotorPairController::set_pid_Constants(pid_index_e pid_index, const PIDF_uint16_t& pid16)
+void MotorPairController::set_pid_constants(pid_index_e pid_index, const PIDF_uint16_t& pid16)
 {
     set_pid_P_MSP(pid_index, pid16.kp);
     set_pid_I_MSP(pid_index, pid16.ki);
@@ -55,7 +55,7 @@ void MotorPairController::set_pid_Constants(pid_index_e pid_index, const PIDF_ui
 
 void MotorPairController::set_pid_P_MSP(pid_index_e pid_index, uint16_t kp)
 {
-    _PIDS[pid_index].set_p(kp * _scaleFactors.kp);
+    _PIDS[pid_index].set_p(kp * _scale_factors.kp);
 }
 
 void MotorPairController::set_pid_PD_MSP(pid_index_e pid_index, uint16_t kp)
@@ -68,22 +68,22 @@ void MotorPairController::set_pid_PD_MSP(pid_index_e pid_index, uint16_t kp)
 
 void MotorPairController::set_pid_I_MSP(pid_index_e pid_index, uint16_t ki)
 {
-    _PIDS[pid_index].set_i(ki * _scaleFactors.ki);
+    _PIDS[pid_index].set_i(ki * _scale_factors.ki);
 }
 
 void MotorPairController::set_pid_D_MSP(pid_index_e pid_index, uint16_t kd)
 {
-    _PIDS[pid_index].set_d(kd * _scaleFactors.kd);
+    _PIDS[pid_index].set_d(kd * _scale_factors.kd);
 }
 
 void MotorPairController::set_pid_S_MSP(pid_index_e pid_index, uint16_t ks)
 {
-    _PIDS[pid_index].set_s(ks * _scaleFactors.ks);
+    _PIDS[pid_index].set_s(ks * _scale_factors.ks);
 }
 
 void MotorPairController::set_pid_K_MSP(pid_index_e pid_index, uint16_t kk)
 {
-    _PIDS[pid_index].set_k(kk * _scaleFactors.kk);
+    _PIDS[pid_index].set_k(kk * _scale_factors.kk);
 }
 
 VehicleControllerBase::PIDF_uint16_t MotorPairController::get_pid_msp(size_t index) const
@@ -92,18 +92,18 @@ VehicleControllerBase::PIDF_uint16_t MotorPairController::get_pid_msp(size_t ind
 
     const auto pid_index = static_cast<pid_index_e>(index);
     const PIDF_uint16_t ret = {
-        .kp = static_cast<uint16_t>(_PIDS[pid_index].get_p() / _scaleFactors.kp),
-        .ki = static_cast<uint16_t>(_PIDS[pid_index].get_i() / _scaleFactors.ki),
-        .kd = static_cast<uint16_t>(_PIDS[pid_index].get_d() / _scaleFactors.kd),
-        .ks = static_cast<uint16_t>(_PIDS[pid_index].get_s() / _scaleFactors.ks),
-        .kk = static_cast<uint16_t>(_PIDS[pid_index].get_k() / _scaleFactors.kk),
+        .kp = static_cast<uint16_t>(_PIDS[pid_index].get_p() / _scale_factors.kp),
+        .ki = static_cast<uint16_t>(_PIDS[pid_index].get_i() / _scale_factors.ki),
+        .kd = static_cast<uint16_t>(_PIDS[pid_index].get_d() / _scale_factors.kd),
+        .ks = static_cast<uint16_t>(_PIDS[pid_index].get_s() / _scale_factors.ks),
+        .kk = static_cast<uint16_t>(_PIDS[pid_index].get_k() / _scale_factors.kk),
     };
     return ret;
 }
 
 uint32_t MotorPairController::get_output_power_time_microseconds() const
 {
-    return _motorMixer.get_output_power_time_microseconds();
+    return _motor_mixer.get_output_power_time_microseconds();
 }
 
 /*!
@@ -123,7 +123,7 @@ motor_pair_controller_telemetry_t MotorPairController::getTelemetryData() const
     const pid_error_t pitch_error = _PIDS[PITCH_ANGLE_DEGREES].get_error();
     telemetry.pitch_error = { pitch_error.p, pitch_error.i, pitch_error.d, pitch_error.s, pitch_error.k };
 
-    const pid_error_t speed_error = _PIDS[_controlMode == CONTROL_MODE_SERIAL_PIDS ? SPEED_SERIAL_DPS : SPEED_PARALLEL_DPS].get_error();
+    const pid_error_t speed_error = _PIDS[_control_mode == CONTROL_MODE_SERIAL_PIDS ? SPEED_SERIAL_DPS : SPEED_PARALLEL_DPS].get_error();
     telemetry.speed_error = { speed_error.p, speed_error.i, speed_error.d, speed_error.s, speed_error.k };
 
     const pid_error_t position_error = _PIDS[POSITION_DEGREES].get_error();
@@ -134,8 +134,8 @@ motor_pair_controller_telemetry_t MotorPairController::getTelemetryData() const
     telemetry.position_output = _outputs[OUTPUT_POSITION_DEGREES];
     telemetry.yaw_rate_output = _outputs[OUTPUT_YAW_RATE_DPS];
 
-    telemetry.power_left = _motorMixer.getMotorOutput(MOTOR_LEFT);
-    telemetry.power_right = _motorMixer.getMotorOutput(MOTOR_RIGHT);
+    telemetry.power_left = _motor_mixer.get_motor_output(MOTOR_LEFT);
+    telemetry.power_right = _motor_mixer.get_motor_output(MOTOR_RIGHT);
 
     telemetry.encoder_left = _encoder_left;
     telemetry.encoder_right = _encoder_right;
@@ -144,34 +144,34 @@ motor_pair_controller_telemetry_t MotorPairController::getTelemetryData() const
 
     telemetry.speed_left_dps = _speed_left_dps;
     telemetry.speed_right_dps = _speed_right_dps;
-    telemetry.speed_dps_Filtered = _speedDPS;
+    telemetry.speed_dps_Filtered = _speed_dps;
     // copy of motor_max_speed_dps, so telemetry viewer can scale motor speed
     telemetry.motor_max_speed_dps = _motor_max_speed_dps;
 
     return telemetry;
 }
 
-bool MotorPairController::motorsIsOn() const
+bool MotorPairController::motors_is_on() const
 {
-    return _motorMixer.motorsIsOn();
+    return _motor_mixer.motors_is_on();
 }
 
-void MotorPairController::motorsSwitchOff()
+void MotorPairController::motors_switch_off()
 {
-    _motorMixer.motorsSwitchOff();
+    _motor_mixer.motors_switch_off();
     // Switch of PID integration when the motors are switched off, so we don't get integral windup.
     for (auto pid : _PIDS) {
         pid.switch_integration_off();
     }
 }
 
-void MotorPairController::motorsSwitchOn()
+void MotorPairController::motors_switch_on()
 {
     // reset the PID integrals when we switch the motors on, so they don't start with residual I-term windup
-    resetIntegrals();
+    reset_integrals();
     // don't allow motors to be switched on if the sensor fusion has not initialized
     if (!_sensor_fusion_filter_is_initializing) {
-        _motorMixer.motorsSwitchOn();
+        _motor_mixer.motors_switch_on();
         // and switch PID integration back on
         for (auto pid : _PIDS) {
             pid.switch_integration_on();
@@ -179,24 +179,24 @@ void MotorPairController::motorsSwitchOn()
     }
 }
 
-void MotorPairController::setControlMode(control_mode_e controlMode)
+void MotorPairController::set_control_mode(control_mode_e control_mode)
 {
-    _controlMode = controlMode; resetIntegrals();
+    _control_mode = control_mode; reset_integrals();
 }
 
 /*!
 Use the new joystick values from the receiver to update the PID setpoints
 using the ENU (East-North-Up) coordinate convention.
 
-NOTE: this function is called form `updateControlValues` in the ReceiverTask loop() function,
+NOTE: this function is called form `updateControlValues` in the Receiver_task loop() function,
  as a result of receiving new values from the receiver.
 How often it is called depends on the type of transmitter and receiver the user has,
 but is typically at intervals of between 5 milliseconds and 40 milliseconds (ie 200Hz to 25Hz).
 In particular it runs much less frequently than `update_outputs_using_pids` which typically runs at 1000Hz to 8000Hz.
 */
-void MotorPairController::updateSetpoints(const controls_t& controls)
+void MotorPairController::update_setpoints(const controls_t& controls)
 {
-    setControlMode(controls.controlMode);
+    set_control_mode(controls.control_mode);
 
     _throttleStick = controls.throttleStick;
 
@@ -209,12 +209,12 @@ void MotorPairController::updateSetpoints(const controls_t& controls)
     // Pushing the ROLL stick to the right gives a positive value of rollStick and we want this to be left side up.
     // For ENU left side up is positive roll, so sign of setpoint is same sign as rollStick.
     // So sign of _rollStick is left unchanged.
-    _PIDS[ROLL_ANGLE_DEGREES].set_setpoint(controls.rollStickDegrees);
+    _PIDS[ROLL_ANGLE_DEGREES].set_setpoint(controls.rollStick_degrees);
 
     // Pushing the PITCH stick forward gives a positive value of pitchStick and we want this to be nose down.
     // For ENU nose down is positive pitch, so sign of setpoint is same sign as pitchStick.
     // So sign of _pitchStick is left unchanged.
-    _PIDS[PITCH_ANGLE_DEGREES].set_setpoint(controls.pitchStickDegrees);
+    _PIDS[PITCH_ANGLE_DEGREES].set_setpoint(controls.pitchStick_degrees);
 
     // Pushing the YAW stick to the right gives a positive value of yawStick and we want this to be nose right.
     // For ENU nose left is positive yaw, so sign of setpoint is same as sign of yawStick.
@@ -225,52 +225,52 @@ void MotorPairController::updateSetpoints(const controls_t& controls)
 /*!
 If new stick values are available then update the setpoint using the stick values, using the ENU coordinate convention.
 */
-void MotorPairController::updateMotorSpeedEstimates(float deltaT)
+void MotorPairController::update_motor_speed_estimates(float delta_t)
 {
 #if defined(MOTORS_HAVE_ENCODERS)
-    _motorMixer.readAllEncoders();
+    _motor_mixer.read_all_encoders();
 
-    _encoder_left = _motorMixer.getEncoder(MOTOR_LEFT);
-    _encoder_left_delta = _encoder_left - _encoder_leftPrevious;
-    _encoder_leftPrevious = _encoder_left;
+    _encoder_left = _motor_mixer.get_encoder(MOTOR_LEFT);
+    _encoder_left_delta = _encoder_left - _encoder_left_previous;
+    _encoder_left_previous = _encoder_left;
 
-    _encoder_right = _motorMixer.getEncoder(MOTOR_RIGHT);
-    _encoder_right_delta = _encoder_right - _encoder_rightPrevious;
-    _encoder_rightPrevious = _encoder_right;
+    _encoder_right = _motor_mixer.get_encoder(MOTOR_RIGHT);
+    _encoder_right_delta = _encoder_right - _encoder_right_previous;
+    _encoder_right_previous = _encoder_right;
 
-    if (_motorMixer.canReportSpeed()) {
-        _speed_left_dps = _motorMixer.getMotorSpeedDPS(MOTOR_LEFT);
-        _speed_right_dps = _motorMixer.getMotorSpeedDPS(MOTOR_RIGHT);
-        _speedDPS = (_speed_left_dps + _speed_right_dps) * 0.5F;
+    if (_motor_mixer.can_report_speed()) {
+        _speed_left_dps = _motor_mixer.get_motor_speed_dps(MOTOR_LEFT);
+        _speed_right_dps = _motor_mixer.get_motor_speed_dps(MOTOR_RIGHT);
+        _speed_dps = (_speed_left_dps + _speed_right_dps) * 0.5F;
     } else {
         // The motor mixer cannot report speed directly, so estimate it using the encoder values.
         // For reference, at 420 steps per revolution, with a 100Hz (10ms) update rate,
         // 1 step per update gives a speed of (360 * 1/420) * 100 = 85 DPS (degrees per second)
         // With a 200Hz (5ms) update rate that is 170 DPS.
-        const float speedMultiplier = 360.0F / (_motorPairStepsPerRevolution * deltaT);
+        const float speedMultiplier = 360.0F / (_motor_pair_steps_per_revolution * delta_t);
         _speed_left_dps = static_cast<float>(_encoder_left_delta) * speedMultiplier;
         _speed_right_dps = static_cast<float>(_encoder_right_delta) * speedMultiplier;
-        float speedDPS = (_speed_left_dps + _speed_right_dps) * 0.5F; // NOLINT(misc-const-correctness) false positive
+        float speed_dps = (_speed_left_dps + _speed_right_dps) * 0.5F; // NOLINT(misc-const-correctness) false positive
 
-        // Encoders have discrete output and so are subject to digital noise
+        // _encoders have discrete output and so are subject to digital noise
         // At a speed of 60rpm or 1rps with a 420 steps per revolution we have 420 steps per second,
         // If the MPC task is running at 100Hz, that is four steps per iteration, so an error of 1 step is 25%
         // If the MPC task is running at 200Hz, that is two steps per iteration, so an error of 1 step is 50%
         // So we average over 4 iterations to reduce this digital noise.
-        speedDPS = _speedMovingAverageFilter.filter(speedDPS);
+        speed_dps = _speed_moving_average_filter.filter(speed_dps);
         // Additionally apply IIR filter.
-        _speedDPS = _speedFilter.filter(speedDPS);
+        _speed_dps = _speed_filter.filter(speed_dps);
 
-        //static float motorSpeed {0.0F};
-        //static constexpr float motorSpeedWeighting {0.8F};
-        //motorSpeed = motorSpeedWeighting * _motorSpeed + (1.0F - motorSpeedWeighting) * (_encoder_left_delta + _encoder_right_delta);
-        //motorSpeed = motorSpeedWeighting * motorSpeed + (1.0F - motorSpeedWeighting) * speedDPS;
-        //_speedDPS = motorSpeed;
+        //static float motor_speed {0.0F};
+        //static constexpr float motor_speedWeighting {0.8F};
+        //motor_speed = motor_speedWeighting * _motor_speed + (1.0F - motor_speedWeighting) * (_encoder_left_delta + _encoder_right_delta);
+        //motor_speed = motor_speedWeighting * motor_speed + (1.0F - motor_speedWeighting) * speed_dps;
+        //_speed_dps = motor_speed;
     }
 #else
-    (void)deltaT;
+    (void)delta_t;
     // no encoders, so estimate speed from power output
-    _speedDPS =  _motor_max_speed_dps * MotorPairBase::clip((_motorMixer.getMotorOutput(MOTOR_LEFT) + _motorMixer.getMotorOutput(MOTOR_LEFT)) * 0.5F, -1.0F, 1.0F);
+    _speed_dps =  _motor_max_speed_dps * MotorPairBase::clip((_motor_mixer.get_motor_output(MOTOR_LEFT) + _motor_mixer.get_motor_output(MOTOR_LEFT)) * 0.5F, -1.0F, 1.0F);
 #endif
 }
 
@@ -295,29 +295,29 @@ void MotorPairController::update_outputs_using_pids(const ahrs_data_t& ahrsData,
 
     ahrs_message_queue.SEND_AHRS_DATA(ahrsData);
     // AHRS orientation assumes (as is conventional) that pitch is around the X-axis, so convert.
-    const float pitchAngleDegreesRaw = -ahrsData.orientation.calculate_roll_degrees();
-    _motorMixer.setPitchAngleDegreesRaw(pitchAngleDegreesRaw); // the mixer will switch off the motors if the pitch angle exceeds the maximum pitch angle
+    const float pitch_angle_degrees_raw = -ahrsData.orientation.calculate_roll_degrees();
+    _motor_mixer.set_pitch_angle_degrees_raw(pitch_angle_degrees_raw); // the mixer will switch off the motors if the pitch angle exceeds the maximum pitch angle
 
     // calculate _outputs[OUTPUT_SPEED_DPS] and setpoints according to the control mode.
-    // _speedDPS * _motor_max_speed_dps_reciprocal is in range [-1.0, 1.0]
-    if (_controlMode == CONTROL_MODE_PARALLEL_PIDS) {
-        _outputs[OUTPUT_SPEED_DPS] = -_PIDS[SPEED_PARALLEL_DPS].update(_speedDPS * _motor_max_speed_dps_reciprocal, ahrsData.delta_t);
-    } else if (_controlMode == CONTROL_MODE_SERIAL_PIDS) {
-        const float speedOutput = _PIDS[SPEED_SERIAL_DPS].update(_speedDPS * _motor_max_speed_dps_reciprocal, ahrsData.delta_t);
-        // feed the speed update back into the pitchAngle PID and set _outputs[OUTPUT_SPEED_DPS] to zero
+    // _speed_dps * _motor_max_speed_dps_reciprocal is in range [-1.0, 1.0]
+    if (_control_mode == CONTROL_MODE_PARALLEL_PIDS) {
+        _outputs[OUTPUT_SPEED_DPS] = -_PIDS[SPEED_PARALLEL_DPS].update(_speed_dps * _motor_max_speed_dps_reciprocal, ahrsData.delta_t);
+    } else if (_control_mode == CONTROL_MODE_SERIAL_PIDS) {
+        const float speedOutput = _PIDS[SPEED_SERIAL_DPS].update(_speed_dps * _motor_max_speed_dps_reciprocal, ahrsData.delta_t);
+        // feed the speed update back into the pitch_angle PID and set _outputs[OUTPUT_SPEED_DPS] to zero
         _PIDS[PITCH_ANGLE_DEGREES].set_setpoint(speedOutput);
         _outputs[OUTPUT_SPEED_DPS] = 0.0F;
-    } else if (_controlMode == CONTROL_MODE_POSITION) {
-        updatePositionOutputs(ahrsData.delta_t);
+    } else if (_control_mode == CONTROL_MODE_POSITION) {
+        update_position_outputs(ahrsData.delta_t);
     }
 
     // calculate _outputs[PITCH_ANGLE_DEGREES]
-    const float pitchAngleDegrees = pitchAngleDegreesRaw - _pitchBalanceAngleDegrees;
-    const float pitchAngleDegreesDelta = pitchAngleDegrees - _PIDS[PITCH_ANGLE_DEGREES].get_previous_measurement();
-    // Use the filtered value of pitchAngleDegreesDelta as input into the PID update.
+    const float pitch_angle_degrees = pitch_angle_degrees_raw - _pitch_balance_angle_degrees;
+    const float pitch_angle_degreesDelta = pitch_angle_degrees - _PIDS[PITCH_ANGLE_DEGREES].get_previous_measurement();
+    // Use the filtered value of pitch_angle_degreesDelta as input into the PID update.
     // This is beneficial because the DTerm is especially susceptible to noise (since it is the derivative of a noisy value).
-    const float pitchAngleFilteredDTerm = _pitchAngleDTermFilter.filter(pitchAngleDegreesDelta);
-    _outputs[PITCH_ANGLE_DEGREES] = -_PIDS[PITCH_ANGLE_DEGREES].update_delta(pitchAngleDegrees, pitchAngleFilteredDTerm, ahrsData.delta_t);
+    const float pitch_angleFilteredDTerm = _pitch_angle_dterm_filter.filter(pitch_angle_degreesDelta);
+    _outputs[PITCH_ANGLE_DEGREES] = -_PIDS[PITCH_ANGLE_DEGREES].update_delta(pitch_angle_degrees, pitch_angleFilteredDTerm, ahrsData.delta_t);
 
     // calculate _outputs[YAW_RATE_DPS]
     const float yawRateDPS = -ahrsData.acc_gyro_rps.gyro_rps.z * Quaternion::RADIANS_TO_DEGREES;
@@ -335,51 +335,51 @@ void MotorPairController::update_outputs_using_pids(const ahrs_data_t& ahrsData,
 /*!
 Calculate _outputs[SPEED_DPS] using a position PID controller.
 */
-void MotorPairController::updatePositionOutputs(float deltaT)
+void MotorPairController::update_position_outputs(float delta_t)
 {
     // NOTE: THIS IS EXPERIMENTAL AND NOT YET FULLY IMPLEMENTED
 #if defined(MOTORS_HAVE_ENCODERS)
-    _positionDegrees = static_cast<float>(_encoder_left + _encoder_right) * 360.0F / (2.0F * _motorPairStepsPerRevolution);
+    _position_degrees = static_cast<float>(_encoder_left + _encoder_right) * 360.0F / (2.0F * _motor_pair_steps_per_revolution);
 #if false
     // experimental calculation of position using complementary filter of position from encoders and position estimated from integrating power output
-    const float distanceDegrees = _positionDegrees - _positionDegreesPrevious;
-    _positionDegreesPrevious = _positionDegrees;
+    const float distance_degrees = _position_degrees - _position_degrees_previous;
+    _position_degrees_previous = _position_degrees;
     static constexpr float alpha = 0.9F;
-    const float speedEstimate = MotorPairBase::clip((_motorMixer.getPowerLeft() + _motorMixer.getPowerRight()) * 0.5F, -1.0F, 1.0F) * _motor_max_speed_dps;
-    _positionDegrees += alpha*distanceDegrees + (1.0F - alpha)*speedEstimate*deltaT;
+    const float speedEstimate = MotorPairBase::clip((_motor_mixer.get_powerLeft() + _motor_mixer.get_powerRight()) * 0.5F, -1.0F, 1.0F) * _motor_max_speed_dps;
+    _position_degrees += alpha*distance_degrees + (1.0F - alpha)*speedEstimate*delta_t;
 #endif
 #else
-    _positionDegrees += _speedDPS * deltaT;
+    _position_degrees += _speed_dps * delta_t;
 #endif
     // scale the throttleStick value to get desired speed
-    const float desiredSpeedDPS = _throttleStick * _motor_max_speed_dps;
-    _positionSetpointDegrees += desiredSpeedDPS * deltaT;
-    _PIDS[POSITION_DEGREES].set_setpoint(_positionSetpointDegrees);
-    const float updatePositionDegreesPrevious = _outputs[OUTPUT_POSITION_DEGREES];
-    _outputs[OUTPUT_POSITION_DEGREES] = _PIDS[POSITION_DEGREES].update(_positionDegrees, deltaT);
-    _outputs[OUTPUT_SPEED_DPS] = (_outputs[OUTPUT_POSITION_DEGREES] - updatePositionDegreesPrevious) / deltaT;
+    const float desired_speed_dps = _throttleStick * _motor_max_speed_dps;
+    _positionSetpoint_degrees += desired_speed_dps * delta_t;
+    _PIDS[POSITION_DEGREES].set_setpoint(_positionSetpoint_degrees);
+    const float updatePosition_degrees_previous = _outputs[OUTPUT_POSITION_DEGREES];
+    _outputs[OUTPUT_POSITION_DEGREES] = _PIDS[POSITION_DEGREES].update(_position_degrees, delta_t);
+    _outputs[OUTPUT_SPEED_DPS] = (_outputs[OUTPUT_POSITION_DEGREES] - updatePosition_degrees_previous) / delta_t;
 }
 
 /*!
-Task loop for the MotorPairController. Uses PID controllers to update the motor pair.
+_task loop for the MotorPairController. Uses PID controllers to update the motor pair.
 
 Setpoints are provided by the receiver(joystick), and inputs(process variables) come from the AHRS and the motor encoders.
 
 There are three PIDs, a pitch PID, a speed PID, and a yawRate PID.
 */
 /*!
-Called from within the VehicleControllerTask when signalled that output data is available.
+Called from within the VehicleController_task when signalled that output data is available.
 */
 #if false
-void MotorPairController::output_to_mixer(float deltaT, uint32_t tickCount, const VehicleControllerMessageQueue::queue_item_t& queueItem)
+void MotorPairController::output_to_mixer(float delta_t, uint32_t tick_count, const VehicleControllerMessageQueue::queue_item_t& queueItem)
 {
-    ++_taskSignalledCount;
-    if (_taskSignalledCount < _outputToMotorsDenominator) {
+    ++_task_signalled_count;
+    if (_task_signalled_count < _output_to_motors_denominator) {
         return;
     }
-    _taskSignalledCount = 0;
+    _task_signalled_count = 0;
 
-    updateMotorSpeedEstimates(deltaT);
+    update_motor_speed_estimates(delta_t);
     MotorPairMixer::commands_t commands = { // NOLINT(misc-const-correctness)
         .throttle = queueItem.throttle,
         .roll   = queueItem.roll,
@@ -387,6 +387,6 @@ void MotorPairController::output_to_mixer(float deltaT, uint32_t tickCount, cons
         .yaw    = queueItem.yaw
     };
 
-    _motorMixer.outputToMotors(commands, deltaT, tickCount);
+    _motor_mixer.output_to_motors(commands, delta_t, tick_count);
 }
 #endif

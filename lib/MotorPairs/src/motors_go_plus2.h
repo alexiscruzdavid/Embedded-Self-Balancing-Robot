@@ -7,7 +7,7 @@ class MotorsGoPlus2 final : public MotorPairBase {
 public:
     MotorsGoPlus2(uint8_t SDA_pin, uint8_t SCL_pin);
 public:
-    virtual void setPower(float leftPower, float rightPower) override;
+    virtual void set_power(float left_power, float right_power) override;
 private:
     static constexpr float MIN_POWER = -127.0F;
     static constexpr float MAX_POWER =  127.0F;

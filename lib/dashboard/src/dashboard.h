@@ -5,7 +5,7 @@
 class AhrsMessageQueue;
 class ButtonsBase;
 class MotorPairController;
-class MotorMixerBase;
+class Motor_mixerBase;
 class ReceiverBase;
 class ScreenBase;
 
@@ -26,7 +26,7 @@ private:
     Dashboard(Dashboard&&) = delete;
     Dashboard& operator=(Dashboard&&) = delete;
 public:
-    void update_dashboard(uint32_t tick_count, dashboard_context_t& ctx); //!< Dashboard Task function, called by Task
+    void update_dashboard(uint32_t tick_count, dashboard_context_t& ctx); //!< Dashboard _task function, called by _task
 private:
     ScreenBase* _screen {nullptr};
     ButtonsBase* _buttons {nullptr};

@@ -8,7 +8,7 @@
 
 
 #if defined(BACKCHANNEL_MAC_ADDRESS) && defined(LIBRARY_RECEIVER_USE_ESPNOW)
-BackchannelBase& Main::createBackchannel(ReceiverBase& receiver)
+BackchannelBase& Main::create_backchannel(ReceiverBase& receiver)
 {
     // statically allocate an MSP object
     // static MSP_ProtoFlight mspProtoFlightBackchannel(features, ahrs, flightController, cockpit, receiver);

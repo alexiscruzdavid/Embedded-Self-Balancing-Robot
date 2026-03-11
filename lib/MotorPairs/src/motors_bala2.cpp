@@ -15,26 +15,26 @@ MotorsBala2::MotorsBala2(uint8_t SDA_pin, uint8_t SCL_pin) :
     (void)SCL_pin;
 }
 
-void MotorsBala2::readAllEncoders()
+void MotorsBala2::read_all_encoders()
 {
     std::array<uint8_t, 8> data {};
 
-    i2cSemaphoreTake();
+    i2c_semaphore_take();
 #if defined(M5_UNIFIED)
     M5.In_I2C.readRegister(I2C_ADDRESS, REGISTER_ENCODER, &data[0], sizeof(data), I2C_FREQUENCY);
 #elif defined(M5_STACK)
     M5.I2C.readBytes(I2C_ADDRESS, REGISTER_ENCODER, 8, &data[0]);
 #endif
-    i2cSemaphoreGive();
+    i2c_semaphore_give();
 
-    _leftEncoder = (data[0] << 24U) | (data[1] << 16U) | (data[2] << 8U) | data[3];
-    _rightEncoder = (data[4] << 24U) | (data[5] << 16U) | (data[6] << 8U) | data[7];
+    _left_encoder = (data[0] << 24U) | (data[1] << 16U) | (data[2] << 8U) | data[3];
+    _right_encoder = (data[4] << 24U) | (data[5] << 16U) | (data[6] << 8U) | data[7];
 }
 
-void MotorsBala2::setPower(float leftPower, float rightPower)
+void MotorsBala2::set_power(float left_power, float right_power)
 {
-    const float leftClipped = clip(leftPower, -1.0F, 1.0F);
-    const float rightClipped = clip(rightPower, -1.0F, 1.0F);
+    const float leftClipped = clip(left_power, -1.0F, 1.0F);
+    const float rightClipped = clip(right_power, -1.0F, 1.0F);
     // set signs so positive power moves motor in a forward direction
     const auto left = static_cast<int16_t>(-roundf(leftClipped * MAX_POWER));
     const auto right = static_cast<int16_t>(-roundf(rightClipped * MAX_POWER));
@@ -52,7 +52,7 @@ void MotorsBala2::setPower(float leftPower, float rightPower)
     };
     // NOLINTEND(hicpp-signed-bitwise)
 
-    i2cSemaphoreTake();
+    i2c_semaphore_take();
 #if defined(M5_UNIFIED)
     M5.In_I2C.writeRegister(I2C_ADDRESS, REGISTER_SPEED, &data[0], sizeof(data), I2C_FREQUENCY);
 #elif defined(M5_STACK)
@@ -60,5 +60,5 @@ void MotorsBala2::setPower(float leftPower, float rightPower)
 #else
     (void)data;
 #endif
-    i2cSemaphoreGive();
+    i2c_semaphore_give();
 }

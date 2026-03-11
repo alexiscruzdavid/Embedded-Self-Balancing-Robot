@@ -23,43 +23,43 @@ void MotorPairMixer::output_to_motors(const motor_mixer_message_queue_item_t& qu
         .pitch  = queue_item.pitch_dps,
         .yaw    = queue_item.yaw_dps
     };
-    outputToMotors(commands, delta_t, tick_count);
+    output_to_motors(commands, delta_t, tick_count);
 }
 
-void MotorPairMixer::outputToMotors(const motor_mixer_commands_t& commands, float deltaT, uint32_t tickCount)
+void MotorPairMixer::output_to_motors(const motor_mixer_commands_t& commands, float delta_t, uint32_t tick_count)
 {
-    (void)deltaT;
-    _throttleCommand = commands.throttle;
+    (void)delta_t;
+    _throttle_command = commands.throttle;
 
-    // Disable the motors if the pitchAngle exceeds the switchOffAngle.
+    // Disable the motors if the pitch_angle exceeds the switchOffAngle.
     // Don't switch on again for at least 2 seconds after robot falls over (ie don't switch on if it falls over and bounces back up again).
     static constexpr uint32_t robotDebounceIntervalMs = 2000;
-    _motorsIsDisabled = (fabsf(_pitchAngleDegreesRaw) >= _motorSwitchOffAngleDegrees) || ((tickCount - _motorSwitchOffTickCount) < robotDebounceIntervalMs);
+    _motors_is_disabled = (fabsf(_pitch_angle_degrees_raw) >= _motor_switch_off_angle_degrees) || ((tick_count - _motor_switch_off_tick_count) < robotDebounceIntervalMs);
 
-    if (_motorsIsOn && !_motorsIsDisabled) {
-        _motorSwitchOffTickCount = 0; // reset the bounce prevention tickcount
+    if (_motors_is_on && !_motors_is_disabled) {
+        _motor_switch_off_tick_count = 0; // reset the bounce prevention tickcount
 
         _power_left  = commands.pitch + commands.throttle - commands.yaw;
         _power_right = commands.pitch + commands.throttle + commands.yaw;
 
         // filter the power input into the motors so they run more smoothly.
-        const float power_leftFiltered = _power_leftFilter.filter(_power_left);
-        const float power_rightFiltered = _power_rightFilter.filter(_power_right);
+        const float power_left_filtered = _power_left_filter.filter(_power_left);
+        const float power_right_filtered = _power_right_filter.filter(_power_right);
         const time_us32_t timeMicroseconds0 = time_us();
-        _motorPair.setPower(power_leftFiltered, power_rightFiltered);
-        _outputPowerTimeMicroseconds = time_us() - timeMicroseconds0; // for instrumentation
+        _motor_pair.set_power(power_left_filtered, power_right_filtered);
+        _output_power_time_microseconds = time_us() - timeMicroseconds0; // for instrumentation
     } else {
-        if (_motorSwitchOffTickCount == 0) { // the motors haven't already been switched off
-            // Record the current tickCount so we can stop the motors turning back on if the robot bounces back up after it falls over.
-            _motorSwitchOffTickCount = tickCount;
+        if (_motor_switch_off_tick_count == 0) { // the motors haven't already been switched off
+            // Record the current tick_count so we can stop the motors turning back on if the robot bounces back up after it falls over.
+            _motor_switch_off_tick_count = tick_count;
         }
         // Motors switched off, so set everything to zero, ready for motors to be switched on again.
-        _motorPair.setPower(0.0F, 0.0F);
-        _outputPowerTimeMicroseconds = 0;
+        _motor_pair.set_power(0.0F, 0.0F);
+        _output_power_time_microseconds = 0;
         _power_left  = 0.0F;
         _power_right = 0.0F;
-        _power_leftFilter.reset();
-        _power_rightFilter.reset();
+        _power_left_filter.reset();
+        _power_right_filter.reset();
     }
 #if defined(SERIAL_OUTPUT)
     static int loopCount {0};
@@ -70,71 +70,71 @@ void MotorPairMixer::outputToMotors(const motor_mixer_commands_t& commands, floa
     //Serial.printf(">pitchPidErrorP:%8.2f, pidErrorI:%8.2f, pidErrorD:%8.2f, update:%8.2f\r\n",
     //    _pitchPID.get_error().P, _pitchPID.get_error().I, _pitchPID.get_error().D, _commands[PITCH_ANGLE_DEGREES]);
 
-    //Serial.printf(">pitchSetpoint:%7.2f, pitchAngleDegrees:%6.2f, pitchOutput:%8.4f, speedSetpoint:%7.2f, speedOutput:%7.3f, speed_error:%7.3f\r\n",
-    //   _pitchPID.get_setpoint(), _pitchAngleDegreesRaw, _commands[PITCH_ANGLE_DEGREES], _PIDS[SPEED_DPS].get_setpoint(), _commands[SPEED_DPS], _PIDS[SPEED_DPS].get_error().P/_PIDS[SPEED_DPS].getP());
+    //Serial.printf(">pitchSetpoint:%7.2f, pitch_angle_degrees:%6.2f, pitchOutput:%8.4f, speedSetpoint:%7.2f, speedOutput:%7.3f, speed_error:%7.3f\r\n",
+    //   _pitchPID.get_setpoint(), _pitch_angle_degrees_raw, _commands[PITCH_ANGLE_DEGREES], _PIDS[SPEED_DPS].get_setpoint(), _commands[SPEED_DPS], _PIDS[SPEED_DPS].get_error().P/_PIDS[SPEED_DPS].getP());
 
-    //Serial.printf(">pitchSetpoint:%7.2f, pitchAngleDegrees:%6.2f, pitchOutput:%8.4f, speedSetpoint:%7.2f, speedOutput:%7.3f\r\n",
-    //   _pitchPID.get_setpoint(), _pitchAngleDegreesRaw, _commands[PITCH_ANGLE_DEGREES], _PIDS[SPEED_DPS].get_setpoint(), _commands[SPEED_DPS]);
+    //Serial.printf(">pitchSetpoint:%7.2f, pitch_angle_degrees:%6.2f, pitchOutput:%8.4f, speedSetpoint:%7.2f, speedOutput:%7.3f\r\n",
+    //   _pitchPID.get_setpoint(), _pitch_angle_degrees_raw, _commands[PITCH_ANGLE_DEGREES], _PIDS[SPEED_DPS].get_setpoint(), _commands[SPEED_DPS]);
 
-    //Serial.printf(">pitchAngleDegrees:%6.2f, pitchOutput:%6.3f, speedDPS:%5.0F, speedOutput:%8.5f\r\n",
-    //    _pitchAngleDegreesRaw, _commands[PITCH_ANGLE_DEGREES], _speedDPS, _commands[SPEED_DPS]);
+    //Serial.printf(">pitch_angle_degrees:%6.2f, pitchOutput:%6.3f, speed_dps:%5.0F, speedOutput:%8.5f\r\n",
+    //    _pitch_angle_degrees_raw, _commands[PITCH_ANGLE_DEGREES], _speed_dps, _commands[SPEED_DPS]);
 
     Serial.printf(">speed:%8.2f, setpoint:%8.2f, pidErrorP:%8.2f, update:%8.2f, eL:%d, eR:%d\r\n",
-        _speedDPS, _PIDS[SPEED_DPS].get_setpoint(), _PIDS[SPEED_DPS].get_error().P, _commands[SPEED_DPS], _encoder_left_delta, _encoder_right_delta);
+        _speed_dps, _PIDS[SPEED_DPS].get_setpoint(), _PIDS[SPEED_DPS].get_error().P, _commands[SPEED_DPS], _encoder_left_delta, _encoder_right_delta);
     }
 #endif
 }
 
-float MotorPairMixer::getMotorOutput(size_t motorIndex) const
+float MotorPairMixer::get_motor_output(size_t motor_index) const
 {
-    return motorIndex == 0 ? _power_left : _power_right;
+    return motor_index == 0 ? _power_left : _power_right;
 }
 
-bool MotorPairMixer::canReportPosition(size_t motorIndex) const
+bool MotorPairMixer::can_report_position(size_t motor_index) const
 {
-    (void)motorIndex;
-    return _motorPair.canReportPosition();
+    (void)motor_index;
+    return _motor_pair.can_report_position();
 }
 
-void MotorPairMixer::readAllEncoders()
+void MotorPairMixer::read_all_encoders()
 {
-    _motorPair.readAllEncoders();
+    _motor_pair.read_all_encoders();
 }
 
-void MotorPairMixer::readEncoder(size_t motorIndex)
+void MotorPairMixer::read_encoder(size_t motor_index)
 {
-    (void)motorIndex;
-    _motorPair.readAllEncoders();
+    (void)motor_index;
+    _motor_pair.read_all_encoders();
 }
 
-int32_t MotorPairMixer::getEncoder(size_t motorIndex) const
+int32_t MotorPairMixer::get_encoder(size_t motor_index) const
 {
-    return motorIndex == 0 ? _motorPair.getLeftEncoder() : _motorPair.getRightEncoder();
+    return motor_index == 0 ? _motor_pair.get_left_encoder() : _motor_pair.get_right_encoder();
 }
 
-float MotorPairMixer::getStepsPerRevolution(size_t motorIndex) const
+float MotorPairMixer::get_steps_per_revolution(size_t motor_index) const
 {
-    (void)motorIndex;
-    return _motorPair.getStepsPerRevolution();
+    (void)motor_index;
+    return _motor_pair.get_steps_per_revolution();
 }
 
-void MotorPairMixer::resetAllEncoders()
+void MotorPairMixer::reset_all_encoders()
 {
-    _motorPair.resetAllEncoders();
+    _motor_pair.reset_all_encoders();
 }
 
-bool MotorPairMixer::canReportSpeed(size_t motorIndex) const
+bool MotorPairMixer::can_report_speed(size_t motor_index) const
 {
-    (void)motorIndex;
-    return _motorPair.canReportSpeed();
+    (void)motor_index;
+    return _motor_pair.can_report_speed();
 }
 
-int32_t MotorPairMixer::getMotorRPM(size_t motorIndex) const
+int32_t MotorPairMixer::get_motor_rpm(size_t motor_index) const
 {
-    return static_cast<int32_t>(DPStoRPM*getMotorSpeedDPS(motorIndex));
+    return static_cast<int32_t>(DPS_TO_RPM*get_motor_speed_dps(motor_index));
 }
 
-float MotorPairMixer::getMotorSpeedDPS(size_t motorIndex) const
+float MotorPairMixer::get_motor_speed_dps(size_t motor_index) const
 {
-    return motorIndex == 0 ? _motorPair.getLeftSpeed() : _motorPair.getRightSpeed();
+    return motor_index == 0 ? _motor_pair.get_Left_speed() : _motor_pair.get_right_speed();
 }

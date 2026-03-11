@@ -18,7 +18,7 @@
 
 
 /*!
-Task function for the AHRS. Sets up and runs the task loop() function.
+_task function for the AHRS. Sets up and runs the task loop() function.
 */
 [[noreturn]] void DashboardTask::task()
 {
@@ -46,7 +46,7 @@ Task function for the AHRS. Sets up and runs the task loop() function.
 }
 
 /*!
-Wrapper function for AHRS::Task with the correct signature to be used in xTaskCreate.
+Wrapper function for AHRS::_task with the correct signature to be used in xTaskCreate.
 */
 [[noreturn]] void DashboardTask::task_static(void* arg)
 {

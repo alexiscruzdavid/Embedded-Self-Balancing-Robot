@@ -58,15 +58,15 @@ MotorsGPIO::MotorsGPIO(const pins_t& pins) :
 #endif
 }
 
-void MotorsGPIO::setPower(float leftPower, float rightPower)
+void MotorsGPIO::set_power(float left_power, float right_power)
 {
 #if defined(FRAMEWORK_ARDUINO_ESP32)
-    leftPower = scalePower(leftPower) * MAX_POWER;
-    rightPower = scalePower(rightPower) * MAX_POWER;
+    left_power = scale_power(left_power) * MAX_POWER;
+    right_power = scale_power(right_power) * MAX_POWER;
 
     // set signs so positive power moves motor in a forward direction
-    const auto leftOutput =  static_cast<int8_t>( roundf(leftPower)); // NOLINT(hicpp-use-auto,modernize-use-auto)
-    const auto rightOutput = static_cast<int8_t>(-roundf(rightPower));
+    const auto leftOutput =  static_cast<int8_t>( roundf(left_power)); // NOLINT(hicpp-use-auto,modernize-use-auto)
+    const auto rightOutput = static_cast<int8_t>(-roundf(right_power));
 #if defined(FRAMEWORK_ARDUINO_ESP32_V2)
     ledcWrite(0,  leftOutput);
     ledcWrite(1, rightOutput);
@@ -75,7 +75,7 @@ void MotorsGPIO::setPower(float leftPower, float rightPower)
     ledcWrite(_pins.motorRight, rightOutput);
 #endif
 #else
-    (void)leftPower;
-    (void)rightPower;
+    (void)left_power;
+    (void)right_power;
 #endif
 }

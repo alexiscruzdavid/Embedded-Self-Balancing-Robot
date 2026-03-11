@@ -28,62 +28,62 @@ public:
     enum can_report_speed_e { CANNOT_REPORT_SPEED = 0,  CAN_REPORT_SPEED = 1};
 public:
     virtual ~MotorPairBase() = default;
-    MotorPairBase(float stepsPerRevolution, can_report_speed_e canReportSpeed, float deadbandPower) :
-        _stepsPerRevolution(stepsPerRevolution),
-        _canReportSpeed(canReportSpeed),
-        _deadbandPower(deadbandPower)
+    MotorPairBase(float steps_per_revolution, can_report_speed_e can_report_speed, float deadband_power) :
+        _steps_per_revolution(steps_per_revolution),
+        _can_report_speed(can_report_speed),
+        _deadband_power(deadband_power)
         {}
-    MotorPairBase(float stepsPerRevolution, can_report_speed_e canReportSpeed) :
-        MotorPairBase(stepsPerRevolution, canReportSpeed, 0.0F)
+    MotorPairBase(float steps_per_revolution, can_report_speed_e can_report_speed) :
+        MotorPairBase(steps_per_revolution, can_report_speed, 0.0F)
         {}
 public:
 #if defined(FRAMEWORK_USE_FREERTOS)
     void setMutex(SemaphoreHandle_t i2cMutex) { _i2cMutex = i2cMutex; }
 #endif
-    bool canReportPosition() const { return _stepsPerRevolution == 0 ? false : true; }
-    int32_t getLeftEncoder() const { return _leftEncoder - _leftEncoderOffset; }
-    int32_t getRightEncoder() const { return _rightEncoder - _rightEncoderOffset; }
-    float getStepsPerRevolution() const { return _stepsPerRevolution; }
-    void resetAllEncoders() { _leftEncoderOffset = _leftEncoder; _rightEncoderOffset = _rightEncoder; }
-    bool canReportSpeed() const { return _canReportSpeed; }
-    float getLeftSpeed() const { return _leftSpeed; }
-    float getRightSpeed() const { return _rightSpeed; }
-    float scalePower(float power) const;
-    float getDeadbandPower() const { return _deadbandPower; }
-    void setDeadbandPower(float deadbandPower) { _deadbandPower = deadbandPower; }
+    bool can_report_position() const { return _steps_per_revolution == 0 ? false : true; }
+    int32_t get_left_encoder() const { return _left_encoder - _left_encoder_offset; }
+    int32_t get_right_encoder() const { return _right_encoder - _right_encoder_offset; }
+    float get_steps_per_revolution() const { return _steps_per_revolution; }
+    void reset_all_encoders() { _left_encoder_offset = _left_encoder; _right_encoder_offset = _right_encoder; }
+    bool can_report_speed() const { return _can_report_speed; }
+    float get_Left_speed() const { return _left_speed; }
+    float get_right_speed() const { return _right_speed; }
+    float scale_power(float power) const;
+    float get_deadband_power() const { return _deadband_power; }
+    void set_deadband_power(float deadband_power) { _deadband_power = deadband_power; }
 public:
-    virtual void readAllEncoders() {};
-    virtual void setPower(float leftPower, float rightPower) = 0;
+    virtual void read_all_encoders() {};
+    virtual void set_power(float left_power, float right_power) = 0;
 public:
     static float clip(float value, float min, float max) { return value < min ? min : value > max ? max : value; }
 protected:
 #if defined(FRAMEWORK_USE_FREERTOS)
-    inline void i2cSemaphoreTake() const { if (_i2cMutex) { xSemaphoreTake(_i2cMutex, portMAX_DELAY); } }
-    inline void i2cSemaphoreGive() const { if (_i2cMutex) { xSemaphoreGive(_i2cMutex); } }
+    inline void i2c_semaphore_take() const { if (_i2cMutex) { xSemaphoreTake(_i2cMutex, portMAX_DELAY); } }
+    inline void i2c_semaphore_give() const { if (_i2cMutex) { xSemaphoreGive(_i2cMutex); } }
     SemaphoreHandle_t _i2cMutex {nullptr};
 #else
-    inline void i2cSemaphoreTake() const {}
-    inline void i2cSemaphoreGive() const {}
+    inline void i2c_semaphore_take() const {}
+    inline void i2c_semaphore_give() const {}
 #endif
 protected:
-    const float _stepsPerRevolution;
-    const int _canReportSpeed;
-    float _deadbandPower;
-    int32_t _leftEncoder {0};
-    int32_t _rightEncoder {0};
-    int32_t _leftEncoderOffset {0};
-    int32_t _rightEncoderOffset {0};
-    float _leftSpeed  {0.0F}; // revolutions/second
-    float _rightSpeed {0.0F};
+    const float _steps_per_revolution;
+    const int _can_report_speed;
+    float _deadband_power;
+    int32_t _left_encoder {0};
+    int32_t _right_encoder {0};
+    int32_t _left_encoder_offset {0};
+    int32_t _right_encoder_offset {0};
+    float _left_speed  {0.0F}; // revolutions/second
+    float _right_speed {0.0F};
 };
 
-inline float MotorPairBase::scalePower(float power) const
+inline float MotorPairBase::scale_power(float power) const
 {
     power = clip(power, -1.0F, 1.0F);
     if (power < 0.0F) {
-        power = -_deadbandPower + power * (1.0F - _deadbandPower);
+        power = -_deadband_power + power * (1.0F - _deadband_power);
     } else if (power > 0.0F) {
-        power = _deadbandPower + power * (1.0F - _deadbandPower);
+        power = _deadband_power + power * (1.0F - _deadband_power);
     }
     return power;
 }

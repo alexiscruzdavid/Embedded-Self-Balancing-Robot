@@ -5,8 +5,8 @@
 #include <cmath>
 
 
-MotorsBalaC::MotorsBalaC(float deadbandPower) :
-    MotorPairBase(0, CANNOT_REPORT_SPEED, deadbandPower)
+MotorsBalaC::MotorsBalaC(float deadband_power) :
+    MotorPairBase(0, CANNOT_REPORT_SPEED, deadband_power)
 {
     enum { SDA_PIN = 0, SCL_PIN = 26 };
 #if defined(M5_UNIFIED)
@@ -14,16 +14,16 @@ MotorsBalaC::MotorsBalaC(float deadbandPower) :
 #endif
 }
 
-void MotorsBalaC::setPower(float leftPower, float rightPower)
+void MotorsBalaC::set_power(float left_power, float right_power)
 {
-    leftPower = scalePower(leftPower) * MAX_POWER;
-    rightPower = scalePower(rightPower) * MAX_POWER;
+    left_power = scale_power(left_power) * MAX_POWER;
+    right_power = scale_power(right_power) * MAX_POWER;
 
     // set signs so positive power moves motor in a forward direction
-    const auto leftOutput =  static_cast<int8_t>( std::roundf(leftPower));
-    const auto rightOutput = static_cast<int8_t>(-std::roundf(rightPower));
+    const auto leftOutput =  static_cast<int8_t>( std::roundf(left_power));
+    const auto rightOutput = static_cast<int8_t>(-std::roundf(right_power));
 
-    i2cSemaphoreTake();
+    i2c_semaphore_take();
 
 #if defined(M5_UNIFIED)
     Wire.beginTransmission(I2C_ADDRESS);
@@ -40,5 +40,5 @@ void MotorsBalaC::setPower(float leftPower, float rightPower)
     (void)rightOutput;
 #endif
 
-    i2cSemaphoreGive();
+    i2c_semaphore_give();
 }

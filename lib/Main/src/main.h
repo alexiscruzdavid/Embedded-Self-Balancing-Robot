@@ -119,25 +119,25 @@ public:
     void setup();
 private:
     void checkStackUsage();
-    static ImuBase& createIMU(void* i2cMutex);
-    static Ahrs& createAHRS(ImuBase& imuSensor, float AHRS_taskIntervalSeconds);
-    static ReceiverBase& createReceiver();
-    static BackchannelBase& createBackchannel(ReceiverBase& receiver);
-    static Blackbox& createBlackBox(uint32_t task_interval_microseconds);
+    static ImuBase& create_imu(void* i2cMutex);
+    static Ahrs& create_ahrs(ImuBase& imuSensor, float AHRS_taskIntervalSeconds);
+    static ReceiverBase& create_receiver();
+    static BackchannelBase& create_backchannel(ReceiverBase& receiver);
+    static Blackbox& create_blackbox(uint32_t task_interval_microseconds);
     static void checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, ImuBase& imu);
     static void calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, ImuBase& imu, uint8_t calibrationType);
     //static void calibrateIMU(NonVolatileStorage& nonVolatileStorage, Ahrs& ahrs, calibration_type_e calibrationType);
-    static void clearSettings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motorPairController, Ahrs& ahrs);
-    static void loadSettings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motorPairController);
-    static void reportDashboardTask();
-    static void printTaskInfo(TaskBase::task_info_t& task_info);
+    static void clear_settings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motor_pairController, Ahrs& ahrs);
+    static void load_settings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motor_pairController);
+    static void report_dashboard_task();
+    static void print_task_info(TaskBase::task_info_t& task_info);
 
     struct tasks_t {
-        DashboardTask* dashboardTask;
-        AhrsTask* ahrsTask;
-        MotorMixerTask* motorMixerTask;
-        ReceiverTask* receiverTask;
-        BackchannelTask* backchannelTask;
+        DashboardTask* dashboard_task;
+        AhrsTask* ahrs_task;
+        MotorMixerTask* motor_mixer_task;
+        ReceiverTask* receiver_task;
+        BackchannelTask* backchannel_task;
         BlackboxTask* blackboxTask;
    };
 private:

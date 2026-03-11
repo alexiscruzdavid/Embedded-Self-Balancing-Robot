@@ -26,9 +26,9 @@ positive yaw is nose right
 class MotorPairController : public VehicleControllerBase {
 public:
     virtual ~MotorPairController() = default;
-    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t outputToMotorsDenominator, MotorPairBase& motorPair, void* i2cMutex);
-    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t outputToMotorsDenominator, MotorPairBase& motorPair) :
-        MotorPairController(taskIntervalMicroseconds, outputToMotorsDenominator, motorPair, nullptr) {}
+    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2cMutex);
+    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair) :
+        MotorPairController(taskIntervalMicroseconds, output_to_motors_denominator, motor_pair, nullptr) {}
 private:
     // MotorPairController is not copyable or moveable
     MotorPairController(const MotorPairController&) = delete;
@@ -62,45 +62,45 @@ public:
         OUTPUT_BEGIN=0
     };
     struct controls_t {
-        uint32_t tickCount;
+        uint32_t tick_count;
         float throttleStick;
-        float rollStickDegrees;
-        float pitchStickDegrees;
+        float rollStick_degrees;
+        float pitchStick_degrees;
         float yawStickDPS;
-        control_mode_e controlMode;
+        control_mode_e control_mode;
     };
     struct vehicle_t {
         float maxMotorRPM;
         float wheelDiameterMM;
         float wheelTrackMM;
-        float pitchBalanceAngleDegrees;
-        float motorSwitchOffAngleDegrees;
-        float encoderStepsPerRevolution;
+        float pitch_balance_angle_degrees;
+        float motor_switch_off_angle_degrees;
+        float encoder_steps_per_revolution;
     };
     typedef std::array<pid_constants_t, PID_COUNT> pidf_array_t;
     typedef std::array<PIDF_uint16_t, PID_COUNT> pidf_uint16_array_t;
 private:
-    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t outputToMotorsDenominator, MotorPairBase& motorPair, void* i2cMutex, const vehicle_t& vehicle);
+    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2cMutex, const vehicle_t& vehicle);
 public:
     static MotorPairBase& allocateMotors();
 
-    bool motorsIsOn() const;
-    void motorsSwitchOff();
-    void motorsSwitchOn();
+    bool motors_is_on() const;
+    void motors_switch_off();
+    void motors_switch_on();
 
     virtual uint32_t get_output_power_time_microseconds() const override;
 
-    inline control_mode_e getControlMode() const { return _controlMode; }
-    void setControlMode(control_mode_e controlMode);
+    inline control_mode_e get_control_mode() const { return _control_mode; }
+    void set_control_mode(control_mode_e control_mode);
 
     const std::string& get_pid_Name(pid_index_e pid_index) const;
 
     inline const PidController& get_pid(pid_index_e pid_index) const { return _PIDS[pid_index]; }
-    inline const pid_constants_t get_pid_Constants(pid_index_e pid_index) const { return _PIDS[pid_index].get_pid(); }
+    inline const pid_constants_t get_pid_constants(pid_index_e pid_index) const { return _PIDS[pid_index].get_pid(); }
 
-    void set_pid_Constants(const pidf_uint16_array_t& pids);
-    inline void set_pid_Constants(pid_index_e pid_index, const pid_constants_t& pid) { _PIDS[pid_index].set_pid(pid); }
-    void set_pid_Constants(pid_index_e pid_index, const PIDF_uint16_t& pid16);
+    void set_pid_constants(const pidf_uint16_array_t& pids);
+    inline void set_pid_constants(pid_index_e pid_index, const pid_constants_t& pid) { _PIDS[pid_index].set_pid(pid); }
+    void set_pid_constants(pid_index_e pid_index, const PIDF_uint16_t& pid16);
 
     virtual PIDF_uint16_t get_pid_msp(size_t index) const override;
     void set_pid_P_MSP(pid_index_e pid_index, uint16_t kp);
@@ -113,28 +113,28 @@ public:
     float get_pid_setpoint(size_t pid_index) const override { return _PIDS[pid_index].get_setpoint(); }
     void set_pid_setpoint(size_t pid_index, float setpoint) { _PIDS[pid_index].set_setpoint(setpoint); }
 
-    void resetIntegrals() { for (auto& pid : _PIDS) { pid.reset_integral(); } }
+    void reset_integrals() { for (auto& pid : _PIDS) { pid.reset_integral(); } }
 
-    std::string getBalanceAngleName() const;
-    inline float getPitchBalanceAngleDegrees() const { return _pitchBalanceAngleDegrees; }
-    inline void setPitchBalanceAngleDegrees(float pitchBalanceAngleDegrees) { _pitchBalanceAngleDegrees = pitchBalanceAngleDegrees; }
+    std::string get_balance_angleName() const;
+    inline float getPitch_balance_angle_degrees() const { return _pitch_balance_angle_degrees; }
+    inline void setPitch_balance_angle_degrees(float pitch_balance_angle_degrees) { _pitch_balance_angle_degrees = pitch_balance_angle_degrees; }
 
     motor_pair_controller_telemetry_t getTelemetryData() const;
-    const MotorPairMixer& getMotorMixer() const { return _motorMixer; }
-    MotorPairMixer& getMotorMixerMutable() { return _motorMixer; }
+    const MotorPairMixer& get_motor_mixer() const { return _motor_mixer; }
+    MotorPairMixer& get_motor_mixer_mutable() { return _motor_mixer; }
 
-    void motorsResetAllEncoders();
+    void motors_reset_all_encoders();
 public:
-    void updateSetpoints(const controls_t& controls);
-    void updateMotorSpeedEstimates(float deltaT);
+    void update_setpoints(const controls_t& controls);
+    void update_motor_speed_estimates(float delta_t);
     virtual void update_outputs_using_pids(const ahrs_data_t& ahrsData, AhrsMessageQueue& ahrs_message_queue, MotorMixerMessageQueue& motor_mixer_message_queue, Debug& debug) override;
 private:
-    void updatePositionOutputs(float deltaT);
+    void update_position_outputs(float delta_t);
 private:
-    MotorPairMixer _motorMixer;
-    const uint32_t _outputToMotorsDenominator;
-    uint32_t _taskSignalledCount {0};
-    control_mode_e _controlMode {CONTROL_MODE_SERIAL_PIDS};
+    MotorPairMixer _motor_mixer;
+    const uint32_t _output_to_motors_denominator;
+    uint32_t _task_signalled_count {0};
+    control_mode_e _control_mode {CONTROL_MODE_SERIAL_PIDS};
 
     // throttle stick scaled to the range [-1,0, 1.0]
     float _throttleStick {0};
@@ -142,29 +142,29 @@ private:
 
     int32_t _encoder_left {0}; //!< value read from left motor encoder, raw
     int32_t _encoder_right {0}; //!< value read from right motor encoder, raw
-    int32_t _encoder_leftPrevious {0};
-    int32_t _encoder_rightPrevious {0};
+    int32_t _encoder_left_previous {0};
+    int32_t _encoder_right_previous {0};
     int32_t _encoder_left_delta {0}; //!< difference between current left motor encoder value and previous value, raw
     int32_t _encoder_right_delta {0}; //!< difference between current right motor encoder value and previous value, raw
 
     float _speed_left_dps {0.0F}; //!< rotation speed of left motor, degrees per second
     float _speed_right_dps {0.0F}; //!< rotation speed of right motor, degrees per second
-    float _speedDPS {0.0F}; //<!< filtered average of left and right motor speeds
-    FilterMovingAverage<4> _speedMovingAverageFilter;
-    PowerTransferFilter1 _speedFilter;
+    float _speed_dps {0.0F}; //<!< filtered average of left and right motor speeds
+    FilterMovingAverage<4> _speed_moving_average_filter;
+    PowerTransferFilter1 _speed_filter;
 
     const float _motor_max_speed_dps;
     const float _motor_max_speed_dps_reciprocal;
-    const float _motorPairStepsPerRevolution; //!< Local copy of the value of _motors->getStepsPerRevolution().
+    const float _motor_pair_steps_per_revolution; //!< Local copy of the value of _motors->get_steps_per_revolution().
 
-    float _positionSetpointDegrees {0.0F}; //!< Position setpoint for CONTROL_MODE_POSITION
-    float _positionDegrees {0.0F}; //!< Position for CONTROL_MODE_POSITION
-    float _positionDegreesPrevious {0.0F}; //!< Previous position for CONTROL_MODE_POSITION
+    float _positionSetpoint_degrees {0.0F}; //!< Position setpoint for CONTROL_MODE_POSITION
+    float _position_degrees {0.0F}; //!< Position for CONTROL_MODE_POSITION
+    float _position_degrees_previous {0.0F}; //!< _previous position for CONTROL_MODE_POSITION
 
-    float _pitchBalanceAngleDegrees {0.0F};
-    PowerTransferFilter2  _pitchAngleDTermFilter {};
+    float _pitch_balance_angle_degrees {0.0F};
+    PowerTransferFilter2  _pitch_angle_dterm_filter {};
 
     std::array<float, OUTPUT_COUNT> _outputs {};
     std::array<PidController, PID_COUNT> _PIDS {};
-    static constexpr pid_constants_t _scaleFactors = { 0.0003F, 0.025F, 0.000005F, 0.01F, 0.01F };
+    static constexpr pid_constants_t _scale_factors = { 0.0003F, 0.025F, 0.000005F, 0.01F, 0.01F };
 };

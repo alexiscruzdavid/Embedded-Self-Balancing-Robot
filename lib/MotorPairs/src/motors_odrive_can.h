@@ -4,7 +4,7 @@
 
 class Motors_ODriveCAN final : public Motors_ODrive {
 public:
-    explicit Motors_ODriveCAN(float stepsPerRevolution) : Motors_ODrive(stepsPerRevolution) {}
+    explicit Motors_ODriveCAN(float steps_per_revolution) : Motors_ODrive(steps_per_revolution) {}
     bool setup();
-    virtual void setPower(float leftPower, float rightPower) override;
+    virtual void set_power(float left_power, float right_power) override;
 };

@@ -8,18 +8,18 @@ MotorsGoPlus2::MotorsGoPlus2(uint8_t SDA_pin, uint8_t SCL_pin) :
 {
 }
 
-void MotorsGoPlus2::setPower(float leftPower, float rightPower)
+void MotorsGoPlus2::set_power(float left_power, float right_power)
 {
-    const float leftClipped = clip(leftPower, -1.0F, 1.0F);
-    const float rightClipped = clip(rightPower, -1.0F, 1.0F);
+    const float leftClipped = clip(left_power, -1.0F, 1.0F);
+    const float rightClipped = clip(right_power, -1.0F, 1.0F);
     // set signs so positive power moves motor in a forward direction
     const auto left = static_cast<int8_t>(-std::roundf(leftClipped * MAX_POWER));
     const auto right = static_cast<int8_t>(-std::roundf(rightClipped * MAX_POWER));
 
-    i2cSemaphoreTake();
+    i2c_semaphore_take();
 
     _I2C.write_register(MOTOR_LEFT, left);
     _I2C.write_register(MOTOR_RIGHT, right);
 
-    i2cSemaphoreGive();
+    i2c_semaphore_give();
 }

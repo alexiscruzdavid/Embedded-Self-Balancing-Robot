@@ -1,36 +1,36 @@
 #include "imu_filters.h"
 
 
-ImuFilters::ImuFilters(float frequencyCutoff, float deltaT) :
-    _deltaT(deltaT),
+ImuFilters::ImuFilters(float frequencyCutoff, float delta_t) :
+    _delta_t(delta_t),
     _filters { .gyro_lpf1_hz = static_cast<uint16_t>(frequencyCutoff) },
-    _gyroLPF(frequencyCutoff, deltaT),
-    _accLPF(frequencyCutoff, deltaT)
+    _gyro_lpf(frequencyCutoff, delta_t),
+    _acc_lpf(frequencyCutoff, delta_t)
 {
 }
 
 ImuFilters::ImuFilters() :
-    _deltaT(1.0F),
+    _delta_t(1.0F),
     _filters { .gyro_lpf1_hz = 0 }
 {
-    _gyroLPF.set_to_passthrough();
-    _accLPF.set_to_passthrough();
+    _gyro_lpf.set_to_passthrough();
+    _acc_lpf.set_to_passthrough();
 }
 
-void ImuFilters::filter(xyz_t& gyro_rps, xyz_t& acc, float deltaT, Debug& debug) // cppcheck-suppress constParameterReference; false positive
+void ImuFilters::filter(xyz_t& gyro_rps, xyz_t& acc, float delta_t, Debug& debug) // cppcheck-suppress constParameterReference; false positive
 {
-    (void)deltaT;
+    (void)delta_t;
     (void)debug;
-    gyro_rps = _gyroLPF.filter(gyro_rps);
-    acc = _accLPF.filter(acc);
+    gyro_rps = _gyro_lpf.filter(gyro_rps);
+    acc = _acc_lpf.filter(acc);
 }
 
-void ImuFilters::setFilters(const filters_t& filters, float deltaT)
+void ImuFilters::set_filters(const filters_t& filters, float delta_t)
 {
     _filters = filters;
-    if (filters.gyro_lpf1_hz == 0) { // NOLINT(bugprone-branch-clone)
-        _gyroLPF.set_to_passthrough();
+    if (filters.gyro_lpf1_hz == 0) {
+        _gyro_lpf.set_to_passthrough();
     } else {
-        _gyroLPF.set_cutoff_frequency_and_reset(filters.gyro_lpf1_hz, deltaT);
+        _gyro_lpf.set_cutoff_frequency_and_reset(filters.gyro_lpf1_hz, delta_t);
     }
 }

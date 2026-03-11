@@ -7,8 +7,8 @@
 #include <HardwareSerial.h>
 #endif
 
-#include <ahrs_message_queue.h>
 #include <ahrs.h>
+#include <ahrs_message_queue.h>
 #include <backchannel_transceiver_base.h>
 #include <debug.h>
 #include <receiver_base.h>
@@ -82,23 +82,23 @@ bool BackchannelSBR::packet_control(backchannel_context_t& ctx, const CommandPac
     //Serial.printf("    packetControl type:%d, len:%d, value:%d\r\n", packet.type, packet.len, packet.value);
     switch (packet.control) {
     case CommandPacketControl::MOTORS_SWITCH_OFF:
-        ctx.motor_pair_controller.motorsSwitchOff();
+        ctx.motor_pair_controller.motors_switch_off();
         return true;
     case CommandPacketControl::MOTORS_SWITCH_ON:
-        ctx.motor_pair_controller.motorsSwitchOn();
+        ctx.motor_pair_controller.motors_switch_on();
         return true;
     case CommandPacketControl::RESET:
-        ctx.motor_pair_controller.motorsResetAllEncoders();
+        ctx.motor_pair_controller.motors_reset_all_encoders();
         return true;
     case CommandPacketControl::SET_MODE:
-        ctx.motor_pair_controller.setControlMode(static_cast<MotorPairController::control_mode_e>(packet.value));
+        ctx.motor_pair_controller.set_control_mode(static_cast<MotorPairController::control_mode_e>(packet.value));
         return true;
     case CommandPacketControl::SET_PID_PROFILE:
         return false; // not implemented
     case CommandPacketControl::SET_RATES_PROFILE:
         return false; // not implemented
     case CommandPacketControl::SET_DEBUG_MODE:
-        ctx.debug.set_mode(static_cast<debug_mode_e>(packet.value));
+        ctx.debug.set_mode(packet.value);
         return true;
     default:
         // do nothing
@@ -146,7 +146,7 @@ bool BackchannelSBR::packet_set_pid(backchannel_context_t& ctx, const CommandPac
         break;
     case CommandPacketSetPid::SET_PITCH_BALANCE_ANGLE:
         // Set the balance angle, the value of packet.pid_index is ignored.
-        ctx.motor_pair_controller.setPitchBalanceAngleDegrees(packet.f0);
+        ctx.motor_pair_controller.setPitch_balance_angle_degrees(packet.f0);
         transmit = true;
         break;
     case CommandPacketSetPid::SAVE_P: // NOLINT(bugprone-branch-clone)
@@ -160,8 +160,8 @@ bool BackchannelSBR::packet_set_pid(backchannel_context_t& ctx, const CommandPac
     case CommandPacketSetPid::SAVE_K:
         //Serial.printf("Saved PID packetType:%d pid_index:%d set_type:%d\r\n", packet.type, packet.pid_index, packet.set_type);
         // Currently we don't save individual PID constants: if any save request is received we save all the PID constants.
-        //!!_preferences.putPID(ctx.motor_pair_controller.get_pid_Name(pid_index), ctx.motor_pair_controller.get_pid_Constants(pid_index));
-        ctx.nvs.storePID(ctx.motor_pair_controller.get_pid_msp(pid_index), pid_index);
+        //!!_preferences.putPID(ctx.motor_pair_controller.get_pid_Name(pid_index), ctx.motor_pair_controller.get_pid_constants(pid_index));
+        ctx.nvs.store_pid(ctx.motor_pair_controller.get_pid_msp(pid_index), pid_index);
         return true;
     case CommandPacketSetPid::RESET_PID:
         //!!_preferences.putPID(ctx.motor_pair_controller.get_pid_Name(pid_index), pid_constants_t { SV_Preferences::NOT_SET, SV_Preferences::NOT_SET, SV_Preferences::NOT_SET, SV_Preferences::NOT_SET, SV_Preferences::NOT_SET });
@@ -169,8 +169,8 @@ bool BackchannelSBR::packet_set_pid(backchannel_context_t& ctx, const CommandPac
         return true;
     case CommandPacketSetPid::SAVE_PITCH_BALANCE_ANGLE:
         // Save the balance angel, the value of packet.pid_index is ignored.
-        //!!_preferences.putFloat(ctx.motor_pair_controller.getBalanceAngleName(), ctx.motor_pair_controller.getPitchBalanceAngleDegrees());
-        ctx.nvs.storeBalanceAngle(ctx.motor_pair_controller.getPitchBalanceAngleDegrees());
+        //!!_preferences.putFloat(ctx.motor_pair_controller.get_balance_angleName(), ctx.motor_pair_controller.getPitch_balance_angle_degrees());
+        ctx.nvs.store_balance_angle(ctx.motor_pair_controller.getPitch_balance_angle_degrees());
         return true;
     default:
         //Serial.printf("Backchannel::packetSet_pid invalid set_type:%d\r\n", packet.pid_index);
@@ -185,8 +185,8 @@ bool BackchannelSBR::packet_set_pid(backchannel_context_t& ctx, const CommandPac
             _sequence_number,
             ctx.motor_pair_controller,
             0, // PID profile
-            ctx.motor_pair_controller.getControlMode(),
-            ctx.motor_pair_controller.getPitchBalanceAngleDegrees(),
+            ctx.motor_pair_controller.get_control_mode(),
+            ctx.motor_pair_controller.getPitch_balance_angle_degrees(),
             0.0F
         );
         send_data(_transmit_data_buffer_ptr, len);
@@ -277,11 +277,11 @@ bool BackchannelSBR::send_packet(backchannel_context_t& ctx, uint8_t sub_command
             _sequence_number,
             ctx.motor_pair_controller,
             0, // PID profile
-            ctx.motor_pair_controller.getControlMode(),
-            ctx.motor_pair_controller.getPitchBalanceAngleDegrees(),
+            ctx.motor_pair_controller.get_control_mode(),
+            ctx.motor_pair_controller.getPitch_balance_angle_degrees(),
             0.0F
         );
-        //Serial.printf("KP: %d, %f, sc:%f\r\n", td->data.pids[MotorPairController::PITCH_ANGLE_DEGREES].kp, motorPairController.get_pid_Constants(MotorPairController::PITCH_ANGLE_DEGREES).kp, motorPairController.getScaleFactors()[MotorPairController::PITCH_ANGLE_DEGREES].kp);
+        //Serial.printf("KP: %d, %f, sc:%f\r\n", td->data.pids[MotorPairController::PITCH_ANGLE_DEGREES].kp, motor_pairController.get_pid_constants(MotorPairController::PITCH_ANGLE_DEGREES).kp, motor_pairController.getScaleFactors()[MotorPairController::PITCH_ANGLE_DEGREES].kp);
         //Serial.printf("pidLen:%d\r\n", len);
         send_data(_transmit_data_buffer_ptr, len);
         _request_type = CommandPacketRequestData::NO_REQUEST; // reset _request_type to NO_REQUEST, since REQUEST_PID_DATA is a one shot, as response to keypress
@@ -294,7 +294,7 @@ bool BackchannelSBR::send_packet(backchannel_context_t& ctx, uint8_t sub_command
             _sequence_number,
             ctx.motor_pair_controller,
             0, //ctx.nvs.get_current_pid_profile_index(),
-            ctx.motor_pair_controller.getControlMode()
+            ctx.motor_pair_controller.get_control_mode()
         );
         //Serial.printf("vcLen:%d\r\n", len);
         send_data(_transmit_data_buffer_ptr, len);

@@ -4,4 +4,4 @@
 
 
 size_t pack_telemetry_data_mpc(uint8_t* telemetryDataPtr, uint32_t id, uint32_t sequence_number,
-    const MotorPairController& motorPairController); // NOLINT(readability-avoid-const-params-in-decls) false positive
+    const MotorPairController& motor_pairController); // NOLINT(readability-avoid-const-params-in-decls) false positive
