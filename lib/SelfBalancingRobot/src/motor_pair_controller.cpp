@@ -33,7 +33,7 @@ void MotorPairController::motors_reset_all_encoders()
     _motor_mixer.reset_all_encoders();
 }
 
-void MotorPairController::set_pid_constants(const pidf_uint16_array_t& pids)
+void MotorPairController::set_pid_constants(const pid_constants_array_t& pids)
 {
     for (size_t ii = PID_BEGIN; ii < PID_COUNT; ++ii) {
         const auto pid_index = static_cast<pid_index_e>(ii);
@@ -44,7 +44,7 @@ void MotorPairController::set_pid_constants(const pidf_uint16_array_t& pids)
 /*!
 Set the P, I, D, F, and S values for the PID with index pid_index.
 */
-void MotorPairController::set_pid_constants(pid_index_e pid_index, const PIDF_uint16_t& pid16)
+void MotorPairController::set_pid_constants(pid_index_e pid_index, const pid_constants_uint16_t& pid16)
 {
     set_pid_P_MSP(pid_index, pid16.kp);
     set_pid_I_MSP(pid_index, pid16.ki);
@@ -86,12 +86,12 @@ void MotorPairController::set_pid_K_MSP(pid_index_e pid_index, uint16_t kk)
     _PIDS[pid_index].set_k(kk * _scale_factors.kk);
 }
 
-VehicleControllerBase::PIDF_uint16_t MotorPairController::get_pid_msp(size_t index) const
+pid_constants_uint16_t MotorPairController::get_pid_msp(size_t index) const
 {
     assert(index < PID_COUNT);
 
     const auto pid_index = static_cast<pid_index_e>(index);
-    const PIDF_uint16_t ret = {
+    const pid_constants_uint16_t ret = {
         .kp = static_cast<uint16_t>(_PIDS[pid_index].get_p() / _scale_factors.kp),
         .ki = static_cast<uint16_t>(_PIDS[pid_index].get_i() / _scale_factors.ki),
         .kd = static_cast<uint16_t>(_PIDS[pid_index].get_d() / _scale_factors.kd),
@@ -144,7 +144,7 @@ motor_pair_controller_telemetry_t MotorPairController::getTelemetryData() const
 
     telemetry.speed_left_dps = _speed_left_dps;
     telemetry.speed_right_dps = _speed_right_dps;
-    telemetry.speed_dps_Filtered = _speed_dps;
+    telemetry.speed_dps_filtered = _speed_dps;
     // copy of motor_max_speed_dps, so telemetry viewer can scale motor speed
     telemetry.motor_max_speed_dps = _motor_max_speed_dps;
 

@@ -503,7 +503,7 @@ void ScreenM5::update_320x240(const TD_AHRS::data_t& ahrsData, const MotorPairCo
     M5.Lcd.setCursor(208, yPos);
     M5.Lcd.printf("%8.0f", static_cast<double>(mpcTelemetry.speed_right_dps));
     M5.Lcd.setCursor(208, yPos + 20);
-    M5.Lcd.printf("%8.0f", static_cast<double>(std::roundf(mpcTelemetry.speed_dps_Filtered*(1.0F/6.0F))));
+    M5.Lcd.printf("%8.0f", static_cast<double>(std::roundf(mpcTelemetry.speed_dps_filtered*(1.0F/6.0F))));
 #else
     yPos = 190;
     M5.Lcd.setCursor(48, yPos);

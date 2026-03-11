@@ -264,17 +264,17 @@ int32_t NonVolatileStorage::store_gyro_offset(const xyz_t& offset)
 
 float NonVolatileStorage::load_balance_angle() const
 {
-    float balanceAngle {}; // NOLINT(misc-const-correctness)
-    if (load_item(BALANCE_ANGLE_KEY, &balanceAngle, sizeof(balanceAngle))) { // cppcheck-suppress knownConditionTrueFalse
-        return balanceAngle;
+    float balance_angle {}; // NOLINT(misc-const-correctness)
+    if (load_item(BALANCE_ANGLE_KEY, &balance_angle, sizeof(balance_angle))) { // cppcheck-suppress knownConditionTrueFalse
+        return balance_angle;
     }
-    return DEFAULTS::balanceAngle;
+    return DEFAULTS::BALANCE_ANGLE;
 }
 
-int32_t NonVolatileStorage::store_balance_angle(float balanceAngle)
+int32_t NonVolatileStorage::store_balance_angle(float balance_angle)
 {
-    const float default_balance_angle = DEFAULTS::balanceAngle;
-    return store_item(BALANCE_ANGLE_KEY, &balanceAngle, sizeof(balanceAngle), &default_balance_angle);
+    const float default_balance_angle = DEFAULTS::BALANCE_ANGLE;
+    return store_item(BALANCE_ANGLE_KEY, &balance_angle, sizeof(balance_angle), &default_balance_angle);
 }
 
 failsafe_config_t NonVolatileStorage::load_failsafe_config() // NOLINT(readability-make-member-function-const)
@@ -290,17 +290,17 @@ int32_t NonVolatileStorage::store_failsafe_config(const failsafe_config_t& confi
     return store_item(FAILSAFE_CONFIG_KEY, &config, sizeof(config), &DEFAULTS::FAILSAFE_CONFIG);
 }
 
-VehicleControllerBase::PIDF_uint16_t NonVolatileStorage::load_pid(uint8_t pid_index) const
+pid_constants_uint16_t NonVolatileStorage::load_pid(uint8_t pid_index) const
 {
     assert(pid_index <= MotorPairController::PID_COUNT);
-    {VehicleControllerBase::PIDF_uint16_t pid {};
+    {pid_constants_uint16_t pid {};
     if (load_item(PID_KEYS[pid_index], &pid, sizeof(pid))) { // cppcheck-suppress knownConditionTrueFalse
         return pid;
     }}
     return DEFAULTS::MOTOR_PAIR_CONTROLLER_PIDS[pid_index];
 }
 
-int32_t NonVolatileStorage::store_pid(const VehicleControllerBase::PIDF_uint16_t& pid, uint8_t pid_index)
+int32_t NonVolatileStorage::store_pid(const pid_constants_uint16_t& pid, uint8_t pid_index)
 {
     assert(pid_index <= MotorPairController::PID_COUNT);
     return store_item(PID_KEYS[pid_index], &pid, sizeof(pid), &DEFAULTS::MOTOR_PAIR_CONTROLLER_PIDS[pid_index]);

@@ -6,7 +6,7 @@
 class ButtonsM5 : public ButtonsBase {
 public:
     ButtonsM5(const ScreenBase* screen);
-    virtual void update(MotorPairController& motor_pairController, const ReceiverBase& receiver, ScreenBase* screen) override;
+    virtual void update(MotorPairController& motor_pair_controller, const ReceiverBase& receiver, ScreenBase* screen) override;
 private:
     // ButtonsM5 is not copyable or moveable
     ButtonsM5(const ButtonsM5&) = delete;

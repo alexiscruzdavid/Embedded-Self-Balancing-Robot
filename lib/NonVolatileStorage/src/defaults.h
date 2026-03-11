@@ -7,14 +7,14 @@
 namespace DEFAULTS {
 
 #if defined(TARGET_M5STACK_FIRE_BALA2)
-static const float balanceAngle = 2.5F;
+static constexpr float BALANCE_ANGLE = 2.5F;
 #elif defined(TARGET_M5STACK_STICKC_BALAC)
-static const float balanceAngle = 13.0F;
+static constexpr float BALANCE_ANGLE = 13.0F;
 #else
-static const float balanceAngle = 0.0F;
+static constexpr float BALANCE_ANGLE = 0.0F;
 #endif
 
-static constexpr MotorPairController::pidf_uint16_array_t MOTOR_PAIR_CONTROLLER_PIDS = {{
+static constexpr MotorPairController::pid_constants_array16_t MOTOR_PAIR_CONTROLLER_PIDS = {{
     {   0,   0,   0,   0,   0 }, // roll angle degrees
     {  80,   0,   0,   0,   0 }, // pitch angle degrees
     {   0,   0,   0, 100,   0 }, // yaw rate dps

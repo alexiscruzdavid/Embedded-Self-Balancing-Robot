@@ -77,10 +77,10 @@ public:
 
 
     float load_balance_angle() const;
-    int32_t store_balance_angle(float balanceAngle);
+    int32_t store_balance_angle(float balance_angle);
 
-    VehicleControllerBase::PIDF_uint16_t load_pid(uint8_t pid_index) const;
-    int32_t store_pid(const VehicleControllerBase::PIDF_uint16_t& pid, uint8_t pid_index);
+    pid_constants_uint16_t load_pid(uint8_t pid_index) const;
+    int32_t store_pid(const pid_constants_uint16_t& pid, uint8_t pid_index);
     void reset_pid(uint8_t pid_index);
 
 

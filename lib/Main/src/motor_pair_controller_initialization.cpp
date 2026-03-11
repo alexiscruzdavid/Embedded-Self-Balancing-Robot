@@ -29,7 +29,7 @@
 /*!
 Statically allocate the motors according to the build flags.
 */
-MotorPairBase& MotorPairController::allocateMotors()
+MotorPairBase& MotorPairController::allocate_motors()
 {
     // Statically allocate the MotorPair object as defined by the build flags.
 #if defined(MOTORS_BALA_2)

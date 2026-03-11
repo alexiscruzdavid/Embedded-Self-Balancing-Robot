@@ -281,7 +281,7 @@ bool BackchannelSBR::send_packet(backchannel_context_t& ctx, uint8_t sub_command
             ctx.motor_pair_controller.getPitch_balance_angle_degrees(),
             0.0F
         );
-        //Serial.printf("KP: %d, %f, sc:%f\r\n", td->data.pids[MotorPairController::PITCH_ANGLE_DEGREES].kp, motor_pairController.get_pid_constants(MotorPairController::PITCH_ANGLE_DEGREES).kp, motor_pairController.getScaleFactors()[MotorPairController::PITCH_ANGLE_DEGREES].kp);
+        //Serial.printf("KP: %d, %f, sc:%f\r\n", td->data.pids[MotorPairController::PITCH_ANGLE_DEGREES].kp, motor_pair_controller.get_pid_constants(MotorPairController::PITCH_ANGLE_DEGREES).kp, motor_pair_controller.getScaleFactors()[MotorPairController::PITCH_ANGLE_DEGREES].kp);
         //Serial.printf("pidLen:%d\r\n", len);
         send_data(_transmit_data_buffer_ptr, len);
         _request_type = CommandPacketRequestData::NO_REQUEST; // reset _request_type to NO_REQUEST, since REQUEST_PID_DATA is a one shot, as response to keypress

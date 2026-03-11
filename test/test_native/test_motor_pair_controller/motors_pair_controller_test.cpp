@@ -33,7 +33,7 @@ const MotorPairController::vehicle_t gVehicle = {
 //constexpr pid_constants_t speedPID_DefaultSerial                 { 0.020F,   0.0F,    0.0F,     0.0F };
 //constexpr pid_constants_t speedPID_DefaultParallel               { 0.010F,   0.0F,    0.0F,     0.0F };
 
-constexpr MotorPairController::pidf_array_t gDefaultPIDs {{
+constexpr MotorPairController::pid_constants_array_t gDefaultPIDs {{
     { 0.0F,     0.0F,   0.0F,       0.1F, 0.0F },     // ROLL_ANGLE_DEGREES=0,
     { 0.0300F,  0.0F,   0.00020F,   0.1F, 0.0F },     // PITCH_ANGLE_DEGREES
     { 0.0F,     0.0F,   0.0F,       1.0F, 0.0F },     // YAW_RATE_DPS
@@ -42,7 +42,7 @@ constexpr MotorPairController::pidf_array_t gDefaultPIDs {{
     { 0.0F,     0.0F,   0.0F,       0.0F, 0.0F }      // POSITION_DEGREES
 }};
 
-constexpr MotorPairController::pidf_array_t gScaleFactors {{
+constexpr MotorPairController::pid_constants_array_t gScaleFactors {{
     { 0.0001F,  0.001F, 0.000002F,  0.01F, 0.01F },    // ROLL_ANGLE_DEGREES=0,
     { 0.0002F,  0.001F, 0.000002F,  0.01F, 0.01F },    // PITCH_ANGLE_DEGREES
     { 0.01F,    0.01F,  0.01F,      0.01F, 0.01F },    // YAW_RATE_DPS
@@ -52,7 +52,7 @@ constexpr MotorPairController::pidf_array_t gScaleFactors {{
 }};
 
 
-MotorPairBase& MotorPairController::allocateMotors()
+MotorPairBase& MotorPairController::allocate_motors()
 {
     // Statically allocate the MotorPair object
     static MotorPairTest motor_pair;

@@ -25,15 +25,15 @@ Handle any button presses.
 2. BtnB initiates binding (pairing).
 3. BtcC cycles through the different screen modes.
 */
-void ButtonsM5::update(MotorPairController& motor_pairController, const ReceiverBase& receiver, ScreenBase* screen)
+void ButtonsM5::update(MotorPairController& motor_pair_controller, const ReceiverBase& receiver, ScreenBase* screen)
 {
     M5.update();
     if (M5.BtnA.wasPressed()) {
         // BtnA turns the motors on or off
-        if (motor_pairController.motors_is_on()) {
-            motor_pairController.motors_switch_off();
+        if (motor_pair_controller.motors_is_on()) {
+            motor_pair_controller.motors_switch_off();
         } else {
-            motor_pairController.motors_switch_on();
+            motor_pair_controller.motors_switch_on();
         }
         M5.Lcd.setCursor(_drawPosX, _drawPosY);
         M5.Lcd.print('A');

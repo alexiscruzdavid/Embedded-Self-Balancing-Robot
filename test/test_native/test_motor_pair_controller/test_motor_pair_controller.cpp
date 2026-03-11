@@ -26,7 +26,7 @@ void tearDown()
 void test_motor_pair_controller()
 {
     enum { TASK_DENOMINATOR = 2 };
-    MotorPairBase& motors = MotorPairController::allocateMotors();
+    MotorPairBase& motors = MotorPairController::allocate_motors();
     MotorPairController mpc(AHRS_TASK_INTERVAL_MICROSECONDS, TASK_DENOMINATOR, motors, nullptr);
     TEST_ASSERT_FALSE(mpc.motors_is_on());
 

@@ -127,8 +127,8 @@ private:
     static void checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, ImuBase& imu);
     static void calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, ImuBase& imu, uint8_t calibrationType);
     //static void calibrateIMU(NonVolatileStorage& nonVolatileStorage, Ahrs& ahrs, calibration_type_e calibrationType);
-    static void clear_settings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motor_pairController, Ahrs& ahrs);
-    static void load_settings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motor_pairController);
+    static void clear_settings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motor_pair_controller, Ahrs& ahrs);
+    static void load_settings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motor_pair_controller);
     static void report_dashboard_task();
     static void print_task_info(TaskBase::task_info_t& task_info);
 

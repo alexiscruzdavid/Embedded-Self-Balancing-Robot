@@ -77,12 +77,12 @@ public:
         float motor_switch_off_angle_degrees;
         float encoder_steps_per_revolution;
     };
-    typedef std::array<pid_constants_t, PID_COUNT> pidf_array_t;
-    typedef std::array<PIDF_uint16_t, PID_COUNT> pidf_uint16_array_t;
+    typedef std::array<pid_constants_t, PID_COUNT> pid_constants_array_t;
+    typedef std::array<pid_constants_uint16_t, PID_COUNT> pid_constants_array16_t;
 private:
     MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2cMutex, const vehicle_t& vehicle);
 public:
-    static MotorPairBase& allocateMotors();
+    static MotorPairBase& allocate_motors();
 
     bool motors_is_on() const;
     void motors_switch_off();
@@ -98,17 +98,19 @@ public:
     inline const PidController& get_pid(pid_index_e pid_index) const { return _PIDS[pid_index]; }
     inline const pid_constants_t get_pid_constants(pid_index_e pid_index) const { return _PIDS[pid_index].get_pid(); }
 
-    void set_pid_constants(const pidf_uint16_array_t& pids);
+    void set_pid_constants(const pid_constants_array_t& pids);
     inline void set_pid_constants(pid_index_e pid_index, const pid_constants_t& pid) { _PIDS[pid_index].set_pid(pid); }
-    void set_pid_constants(pid_index_e pid_index, const PIDF_uint16_t& pid16);
+    void set_pid_constants(pid_index_e pid_index, const pid_constants_uint16_t& pid16);
 
-    virtual PIDF_uint16_t get_pid_msp(size_t index) const override;
+    virtual pid_constants_uint16_t get_pid_msp(size_t index) const override;
     void set_pid_P_MSP(pid_index_e pid_index, uint16_t kp);
     void set_pid_PD_MSP(pid_index_e pid_index, uint16_t kp); // Set P and change D to preserve P/D ratio
     void set_pid_I_MSP(pid_index_e pid_index, uint16_t ki);
     void set_pid_D_MSP(pid_index_e pid_index, uint16_t kd);
     void set_pid_S_MSP(pid_index_e pid_index, uint16_t ks);
     void set_pid_K_MSP(pid_index_e pid_index, uint16_t kk);
+
+    virtual pid_error_t get_pid_error(size_t index) const override { (void)index; return pid_error_t{}; }
 
     float get_pid_setpoint(size_t pid_index) const override { return _PIDS[pid_index].get_setpoint(); }
     void set_pid_setpoint(size_t pid_index, float setpoint) { _PIDS[pid_index].set_setpoint(setpoint); }
