@@ -53,7 +53,7 @@ The AHRS_TASK and the VEHICLE_CONTROLLER_TASK are deliberately chosen to run on 
 that a context switch between the AHRS_TASK and the VEHICLE_CONTROLLER_TASK does not require saving the FPU(Floating Point Unit) registers
 (see https://docs.espressif.com/projects/esp-idf/en/v4.4.3/esp32/api-guides/freertos-smp.html#floating-point-usage).
 
-The Atom JoyStick transmits a packet every 10ms.
+The Atom Joy_stick transmits a packet every 10ms.
 Updating the screen takes approximately 50 ticks.
 */
 

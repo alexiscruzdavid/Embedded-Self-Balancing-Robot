@@ -21,7 +21,7 @@ size_t pack_telemetry_data_mpc(uint8_t* telemetryDataPtr, uint32_t id, uint32_t 
     td->motors = motor_pair_controller.motors_is_on();
     td->control_mode = static_cast<uint8_t>(motor_pair_controller.get_control_mode());
 
-    td->data = motor_pair_controller.getTelemetryData();
+    td->data = motor_pair_controller.get_telemetry_data();
 
     return td->len;
 };

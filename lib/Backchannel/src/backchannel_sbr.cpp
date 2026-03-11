@@ -18,7 +18,7 @@
 #include <task_base.h>
 
 
-BackchannelSBR::BackchannelSBR(BackchannelTransceiverBase& backchannelTransceiver, const uint8_t* backchannel_mac_address, const uint8_t* my_mac_address) : 
+BackchannelSBR::BackchannelSBR(BackchannelTransceiverBase& backchannelTransceiver, const uint8_t* backchannel_mac_address, const uint8_t* my_mac_address) :
     BackchannelBase(backchannelTransceiver, backchannel_mac_address, my_mac_address)
 {
 #if !defined(ESP_NOW_MAX_DATA_LEN)
@@ -169,7 +169,7 @@ bool BackchannelSBR::packet_set_pid(backchannel_context_t& ctx, const CommandPac
         return true;
     case CommandPacketSetPid::SAVE_PITCH_BALANCE_ANGLE:
         // Save the balance angel, the value of packet.pid_index is ignored.
-        //!!_preferences.putFloat(ctx.motor_pair_controller.get_balance_angleName(), ctx.motor_pair_controller.getPitch_balance_angle_degrees());
+        //!!_preferences.putFloat(ctx.motor_pair_controller.get_balance_angle_name(), ctx.motor_pair_controller.getPitch_balance_angle_degrees());
         ctx.nvs.store_balance_angle(ctx.motor_pair_controller.getPitch_balance_angle_degrees());
         return true;
     default:

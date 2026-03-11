@@ -21,9 +21,9 @@ void MotorPairTest::set_power(float left_power, float right_power)
 }
 
 const MotorPairController::vehicle_t gVehicle = {
-    .maxMotorRPM                = 200.0F, // this is an estimate of max RPM under load
-    .wheelDiameterMM            = 45.0F,
-    .wheelTrackMM               = 75.0F,
+    .max_motor_rpm                = 200.0F, // this is an estimate of max _rpm under load
+    .wheel_diameter_mm            = 45.0F,
+    .wheel_track_mm               = 75.0F,
     .pitch_balance_angle_degrees   = -2.5F,
     .motor_switch_off_angle_degrees = 70.0F,
     .encoder_steps_per_revolution  = 420.0F
@@ -62,11 +62,11 @@ MotorPairBase& MotorPairController::allocate_motors()
 /*!
 Constructor. Sets member data.
 */
-MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex) :
-    VehicleControllerBase(SELF_BALANCING_ROBOT, PID_COUNT, taskIntervalMicroseconds),
+MotorPairController::MotorPairController(uint32_t task_interval_microseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex) :
+    VehicleControllerBase(SELF_BALANCING_ROBOT, PID_COUNT, task_interval_microseconds),
     _motor_mixer(motor_pair),
     _output_to_motors_denominator(output_to_motors_denominator),
-    _motor_max_speed_dps(gVehicle.maxMotorRPM * 360 / 60),
+    _motor_max_speed_dps(gVehicle.max_motor_rpm * 360 / 60),
     _motor_max_speed_dps_reciprocal(1.0F / _motor_max_speed_dps),
     _motor_pair_steps_per_revolution(motor_pair.get_steps_per_revolution()),
     _pitch_balance_angle_degrees(gVehicle.pitch_balance_angle_degrees)
@@ -88,8 +88,8 @@ MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint
 
     // copy of motor_max_speed_dps for telemetry, so telemetry viewer can scale motor speed
 
-    const float yawRateDPS_AtMax_power = _motor_max_speed_dps * gVehicle.wheelDiameterMM / gVehicle.wheelTrackMM; // =7200 *45/75 = 4320 DPS, this is insanely fast
+    const float yawRateDPS_AtMax_power = _motor_max_speed_dps * gVehicle.wheel_diameter_mm / gVehicle.wheel_track_mm; // =7200 *45/75 = 4320 DPS, this is insanely fast
     static constexpr float maxDesiredYawRateDPS {720.0F};
-    _yawStickMultiplier = maxDesiredYawRateDPS / yawRateDPS_AtMax_power;
+    _yaw_stick_multiplier = maxDesiredYawRateDPS / yawRateDPS_AtMax_power;
 }
 // NOLINTEND(cppcoreguidelines-explicit-virtual-functions,hicpp-use-equals-default,hicpp-use-override,modernize-use-equals-default,modernize-use-override,misc-const-correctness)

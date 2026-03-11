@@ -84,14 +84,14 @@ void BlackboxCallbacks::load_main_state(blackbox_main_state_t& main_state, uint3
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index)
 
     static constexpr float RADIANS_TO_DEGREES {180.0F / static_cast<float>(M_PI)};
-    static constexpr float gyroScale {RADIANS_TO_DEGREES * 10.0F};
+    static constexpr float GYRO_SCALE {RADIANS_TO_DEGREES * 10.0F};
 
-    main_state.gyro_adc[0] = static_cast<int16_t>(std::lroundf(ahrs_data.acc_gyro_rps.gyro_rps.x * gyroScale));
-    main_state.gyro_adc[1] = static_cast<int16_t>(std::lroundf(ahrs_data.acc_gyro_rps.gyro_rps.y * gyroScale));
-    main_state.gyro_adc[2] = static_cast<int16_t>(std::lroundf(ahrs_data.acc_gyro_rps.gyro_rps.z * gyroScale));
-    main_state.gyro_unfiltered[0] = static_cast<int16_t>(std::lroundf(ahrs_data.gyro_rps_unfiltered.x * gyroScale));
-    main_state.gyro_unfiltered[1] = static_cast<int16_t>(std::lroundf(ahrs_data.gyro_rps_unfiltered.y * gyroScale));
-    main_state.gyro_unfiltered[2] = static_cast<int16_t>(std::lroundf(ahrs_data.gyro_rps_unfiltered.z * gyroScale));
+    main_state.gyro_adc[0] = static_cast<int16_t>(std::lroundf(ahrs_data.acc_gyro_rps.gyro_rps.x * GYRO_SCALE));
+    main_state.gyro_adc[1] = static_cast<int16_t>(std::lroundf(ahrs_data.acc_gyro_rps.gyro_rps.y * GYRO_SCALE));
+    main_state.gyro_adc[2] = static_cast<int16_t>(std::lroundf(ahrs_data.acc_gyro_rps.gyro_rps.z * GYRO_SCALE));
+    main_state.gyro_unfiltered[0] = static_cast<int16_t>(std::lroundf(ahrs_data.gyro_rps_unfiltered.x * GYRO_SCALE));
+    main_state.gyro_unfiltered[1] = static_cast<int16_t>(std::lroundf(ahrs_data.gyro_rps_unfiltered.y * GYRO_SCALE));
+    main_state.gyro_unfiltered[2] = static_cast<int16_t>(std::lroundf(ahrs_data.gyro_rps_unfiltered.z * GYRO_SCALE));
     // just truncate for acc
     main_state.acc_adc[0] = static_cast<int16_t>(ahrs_data.acc_gyro_rps.acc.x * 4096);
     main_state.acc_adc[1] = static_cast<int16_t>(ahrs_data.acc_gyro_rps.acc.y * 4096);
@@ -125,13 +125,13 @@ void BlackboxCallbacks::load_main_state(blackbox_main_state_t& main_state, uint3
     for (int ii = 0; ii < blackbox_main_state_t::DEBUG_VALUE_COUNT; ++ii) {
         main_state.debug[ii] = static_cast<uint16_t>(ctx.ahrs.get_time_checks_microseconds(ii));
     }
-    const motor_pair_controller_telemetry_t telemetry = ctx.motor_pair_controller.getTelemetryData();
+    const motor_pair_controller_telemetry_t telemetry = ctx.motor_pair_controller.get_telemetry_data();
     main_state.motor[0] = static_cast<int16_t>(std::lroundf(telemetry.power_left));
     main_state.motor[1] = static_cast<int16_t>(telemetry.power_right);
 
-    constexpr float DPS_to_RPM = 60.0F / 360.0F;
-    main_state.erpm[0] = static_cast<int16_t>(std::lroundf(telemetry.speed_left_dps * DPS_to_RPM));
-    main_state.erpm[1] = static_cast<int16_t>(std::lroundf(telemetry.speed_right_dps * DPS_to_RPM));
+    constexpr float DPS_TO_RPM = 60.0F / 360.0F;
+    main_state.erpm[0] = static_cast<int16_t>(std::lroundf(telemetry.speed_left_dps * DPS_TO_RPM));
+    main_state.erpm[1] = static_cast<int16_t>(std::lroundf(telemetry.speed_right_dps * DPS_TO_RPM));
 
     main_state.vbat_latest = 0; //getBatteryVoltageLatest();
     main_state.amperage_latest = 0; //getAmperageLatest();

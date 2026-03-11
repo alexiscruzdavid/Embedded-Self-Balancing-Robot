@@ -14,8 +14,8 @@ BackchannelBase& Main::create_backchannel(ReceiverBase& receiver)
     // static MSP_ProtoFlight mspProtoFlightBackchannel(features, ahrs, flightController, cockpit, receiver);
     // Statically allocate the backchannel.
     static constexpr uint8_t backchannelMacAddress[ESP_NOW_ETH_ALEN] BACKCHANNEL_MAC_ADDRESS;
-    auto& receiverAtomJoyStick = static_cast<ReceiverAtomJoystick&>(receiver); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-    static BackchannelTransceiverEspnow backchannelTransceiverEspnow(receiverAtomJoyStick.get_espnow_transceiver(), &backchannelMacAddress[0]);
+    auto& receiverAtomJoy_stick = static_cast<ReceiverAtomJoystick&>(receiver); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
+    static BackchannelTransceiverEspnow backchannelTransceiverEspnow(receiverAtomJoy_stick.get_espnow_transceiver(), &backchannelMacAddress[0]);
 
     const ReceiverBase::EUI_48_t myEUI = receiver.get_my_eui();
     const std::array<uint8_t, 6> myMacAddress = {

@@ -91,11 +91,11 @@ void Main::setup()
 
     ImuBase& imuSensor = create_imu(i2c_mutex); // NOLINT(misc-const-correctness)
     const uint32_t imuSampleRateHz = imuSensor.get_gyro_sample_rate_hz();
-    const auto AHRS_taskIntervalMicroseconds = static_cast<uint32_t>(1000000.0F / static_cast<float>(imuSampleRateHz));
+    const auto AHRS_task_interval_microseconds = static_cast<uint32_t>(1000000.0F / static_cast<float>(imuSampleRateHz));
     const float ahrs_task_interval_seconds = 1.0F / static_cast<float>(imuSampleRateHz);
 
     static AhrsMessageQueue ahrs_message_queue; // NOLINT(misc-const-correctness)
-    static MotorPairController motor_pair_controller(AHRS_taskIntervalMicroseconds, OUTPUT_TO_MOTORS_DENOMINATOR, MotorPairController::allocate_motors(), i2c_mutex);
+    static MotorPairController motor_pair_controller(AHRS_task_interval_microseconds, OUTPUT_TO_MOTORS_DENOMINATOR, MotorPairController::allocate_motors(), i2c_mutex);
 
     // statically allocate the ImuFilters
     static constexpr float cutoffFrequency = 100.0F;
@@ -169,7 +169,7 @@ void Main::setup()
         .motor_mixer_message_queue = motor_mixer_message_queue,
         .debug = debug
     };
-    _tasks.ahrs_task = AhrsTask::create_task(task_info, ahrs_context, AHRS_TASK_PRIORITY, AHRS_TASK_CORE, AHRS_taskIntervalMicroseconds);
+    _tasks.ahrs_task = AhrsTask::create_task(task_info, ahrs_context, AHRS_TASK_PRIORITY, AHRS_TASK_CORE, AHRS_task_interval_microseconds);
     print_task_info(task_info);
     //_tasks.vehicleController_task = VehicleControllerTask::create_task(_tasks.vehicleController_taskInfo, motor_pair_controller, MPC_TASK_PRIORITY, MPC_TASK_CORE);
 

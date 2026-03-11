@@ -1,11 +1,11 @@
 #include "imu_filters.h"
 
 
-ImuFilters::ImuFilters(float frequencyCutoff, float delta_t) :
+ImuFilters::ImuFilters(float frequency_cutoff, float delta_t) :
     _delta_t(delta_t),
-    _filters { .gyro_lpf1_hz = static_cast<uint16_t>(frequencyCutoff) },
-    _gyro_lpf(frequencyCutoff, delta_t),
-    _acc_lpf(frequencyCutoff, delta_t)
+    _filters { .gyro_lpf1_hz = static_cast<uint16_t>(frequency_cutoff) },
+    _gyro_lpf(frequency_cutoff, delta_t),
+    _acc_lpf(frequency_cutoff, delta_t)
 {
 }
 

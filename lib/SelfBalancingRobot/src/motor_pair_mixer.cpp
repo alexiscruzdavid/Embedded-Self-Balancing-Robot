@@ -131,7 +131,7 @@ bool MotorPairMixer::can_report_speed(size_t motor_index) const
 
 int32_t MotorPairMixer::get_motor_rpm(size_t motor_index) const
 {
-    return static_cast<int32_t>(DPS_TO_RPM*get_motor_speed_dps(motor_index));
+    return static_cast<int32_t>(DPS_TO__rpm*get_motor_speed_dps(motor_index));
 }
 
 float MotorPairMixer::get_motor_speed_dps(size_t motor_index) const

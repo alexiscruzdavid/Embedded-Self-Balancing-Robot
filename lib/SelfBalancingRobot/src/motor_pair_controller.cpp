@@ -23,7 +23,7 @@ const std::string& MotorPairController::get_pid_Name(pid_index_e pid_index) cons
     return PID_NAMES[pid_index];
 }
 
-std::string MotorPairController::get_balance_angleName() const
+std::string MotorPairController::get_balance_angle_name() const
 {
     return "BALANCE_ANGLE";
 }
@@ -116,7 +116,7 @@ This is because:
    all the member data are continuous, and so a partially updated object is still meaningful to display.
 3. The overhead of a mutex is thus avoided.
 */
-motor_pair_controller_telemetry_t MotorPairController::getTelemetryData() const
+motor_pair_controller_telemetry_t MotorPairController::get_telemetry_data() const
 {
     motor_pair_controller_telemetry_t telemetry;
 
@@ -198,28 +198,28 @@ void MotorPairController::update_setpoints(const controls_t& controls)
 {
     set_control_mode(controls.control_mode);
 
-    _throttleStick = controls.throttleStick;
+    _throttle_stick = controls.throttle_stick;
 
     // Set the SPEED PIDs from the THROTTLE stick
-    _PIDS[SPEED_SERIAL_DPS].set_setpoint(controls.throttleStick);
-    _PIDS[SPEED_PARALLEL_DPS].set_setpoint(controls.throttleStick);
+    _PIDS[SPEED_SERIAL_DPS].set_setpoint(controls.throttle_stick);
+    _PIDS[SPEED_PARALLEL_DPS].set_setpoint(controls.throttle_stick);
 
     // MotorPairController uses ENU coordinate convention
 
-    // Pushing the ROLL stick to the right gives a positive value of rollStick and we want this to be left side up.
-    // For ENU left side up is positive roll, so sign of setpoint is same sign as rollStick.
-    // So sign of _rollStick is left unchanged.
-    _PIDS[ROLL_ANGLE_DEGREES].set_setpoint(controls.rollStick_degrees);
+    // Pushing the ROLL stick to the right gives a positive value of roll_stick and we want this to be left side up.
+    // For ENU left side up is positive roll, so sign of setpoint is same sign as roll_stick.
+    // So sign of _roll_stick is left unchanged.
+    _PIDS[ROLL_ANGLE_DEGREES].set_setpoint(controls.roll_stick_degrees);
 
-    // Pushing the PITCH stick forward gives a positive value of pitchStick and we want this to be nose down.
-    // For ENU nose down is positive pitch, so sign of setpoint is same sign as pitchStick.
-    // So sign of _pitchStick is left unchanged.
-    _PIDS[PITCH_ANGLE_DEGREES].set_setpoint(controls.pitchStick_degrees);
+    // Pushing the PITCH stick forward gives a positive value of pitch_stick and we want this to be nose down.
+    // For ENU nose down is positive pitch, so sign of setpoint is same sign as pitch_stick.
+    // So sign of _pitch_stick is left unchanged.
+    _PIDS[PITCH_ANGLE_DEGREES].set_setpoint(controls.pitch_stick_degrees);
 
-    // Pushing the YAW stick to the right gives a positive value of yawStick and we want this to be nose right.
-    // For ENU nose left is positive yaw, so sign of setpoint is same as sign of yawStick.
-    // So sign of _yawStick is negated
-    _PIDS[YAW_RATE_DPS].set_setpoint(-controls.yawStickDPS * _yawStickMultiplier); // limit yaw rate to sensible range.
+    // Pushing the YAW stick to the right gives a positive value of yaw_stick and we want this to be nose right.
+    // For ENU nose left is positive yaw, so sign of setpoint is same as sign of yaw_stick.
+    // So sign of _yaw_stick is negated
+    _PIDS[YAW_RATE_DPS].set_setpoint(-controls.yaw_stickDPS * _yaw_stick_multiplier); // limit yaw rate to sensible range.
 }
 
 /*!
@@ -252,7 +252,7 @@ void MotorPairController::update_motor_speed_estimates(float delta_t)
         _speed_right_dps = static_cast<float>(_encoder_right_delta) * speedMultiplier;
         float speed_dps = (_speed_left_dps + _speed_right_dps) * 0.5F; // NOLINT(misc-const-correctness) false positive
 
-        // _encoders have discrete output and so are subject to digital noise
+        // Encoders have discrete output and so are subject to digital noise
         // At a speed of 60rpm or 1rps with a 420 steps per revolution we have 420 steps per second,
         // If the MPC task is running at 100Hz, that is four steps per iteration, so an error of 1 step is 25%
         // If the MPC task is running at 200Hz, that is two steps per iteration, so an error of 1 step is 50%
@@ -351,8 +351,8 @@ void MotorPairController::update_position_outputs(float delta_t)
 #else
     _position_degrees += _speed_dps * delta_t;
 #endif
-    // scale the throttleStick value to get desired speed
-    const float desired_speed_dps = _throttleStick * _motor_max_speed_dps;
+    // scale the throttle_stick value to get desired speed
+    const float desired_speed_dps = _throttle_stick * _motor_max_speed_dps;
     _positionSetpoint_degrees += desired_speed_dps * delta_t;
     _PIDS[POSITION_DEGREES].set_setpoint(_positionSetpoint_degrees);
     const float updatePosition_degrees_previous = _outputs[OUTPUT_POSITION_DEGREES];

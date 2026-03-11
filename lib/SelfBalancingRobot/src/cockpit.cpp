@@ -45,10 +45,10 @@ void Cockpit::update_controls(uint32_t tick_count, const ReceiverBase& receiver,
     static constexpr float alpha { 0.2F };
     const MotorPairController::controls_t mpcControls = {
         .tick_count = tick_count,
-        .throttleStick = controls.throttle,
-        .rollStick_degrees = controls.roll * _roll_max_angle_degrees,
-        .pitchStick_degrees = controls.pitch * _pitch_max_angle_degrees,
-        .yawStickDPS = map_stick(controls.yaw, alpha), // map the YAW stick values to give better control at low stick values
+        .throttle_stick = controls.throttle,
+        .roll_stick_degrees = controls.roll * _roll_max_angle_degrees,
+        .pitch_stick_degrees = controls.pitch * _pitch_max_angle_degrees,
+        .yaw_stickDPS = map_stick(controls.yaw, alpha), // map the YAW stick values to give better control at low stick values
         .control_mode = control_mode
     };
     ctx.motor_pair_controller.update_setpoints(mpcControls);
@@ -64,10 +64,10 @@ void Cockpit::check_failsafe(uint32_t tick_count, receiver_context_t& ctx)
             _failsafe.phase = FAILSAFE_RX_LOSS_DETECTED;
             const MotorPairController::controls_t controls = {
                 .tick_count = tick_count,
-                .throttleStick = 0.0F,
-                .rollStick_degrees = 0.0F,
-                .pitchStick_degrees = 0.0F,
-                .yawStickDPS = 0.0F,
+                .throttle_stick = 0.0F,
+                .roll_stick_degrees = 0.0F,
+                .pitch_stick_degrees = 0.0F,
+                .yaw_stickDPS = 0.0F,
                 .control_mode = MotorPairController::CONTROL_MODE_SERIAL_PIDS
              };
             ctx.motor_pair_controller.update_setpoints(controls);

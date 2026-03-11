@@ -154,7 +154,7 @@ bool NonVolatileStorage::load_item(uint16_t key, void* item, size_t length) cons
 
 bool NonVolatileStorage::load_item(uint16_t key, uint8_t pid_profile_index, void* item, size_t length) const
 {
-    if (pid_profile_index >= PID_PROFILE_COUNT) { 
+    if (pid_profile_index >= PID_PROFILE_COUNT) {
         return false;
     }
     return load_item(key + pid_profile_index, item, length);

@@ -38,7 +38,7 @@ public:
         {}
 public:
 #if defined(FRAMEWORK_USE_FREERTOS)
-    void setMutex(SemaphoreHandle_t i2c_mutex) { _i2c_mutex = i2c_mutex; }
+    void set_mutex(SemaphoreHandle_t i2c_mutex) { _i2c_mutex = i2c_mutex; }
 #endif
     bool can_report_position() const { return _steps_per_revolution == 0 ? false : true; }
     int32_t get_left_encoder() const { return _left_encoder - _left_encoder_offset; }

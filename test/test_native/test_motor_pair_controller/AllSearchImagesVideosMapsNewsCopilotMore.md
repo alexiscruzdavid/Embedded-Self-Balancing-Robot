@@ -10,12 +10,12 @@ Overview
 Movies
 Music
 Early Life
- 
+
 
 
 John Carpenter: Skeleton and Unclean Spirit released on Sacred Bones
 American filmmaker, composer, and actor
-John Carpenter (born January 16, 1948) is an American filmmaker, composer, and actor, widely recognized as a master of the horror genre. He is known for his influential work in horror, action, and science fiction films, particularly during the 1970s and 1980s, with cult classics such as Halloween (1978) and The Thing (1982). Carpenter often writes, produces, and scores the films he directs, contributing significantly to the low-budget horror film landscape. 
+John Carpenter (born January 16, 1948) is an American filmmaker, composer, and actor, widely recognized as a master of the horror genre. He is known for his influential work in horror, action, and science fiction films, particularly during the 1970s and 1980s, with cult classics such as Halloween (1978) and The Thing (1982). Carpenter often writes, produces, and scores the films he directs, contributing significantly to the low-budget horror film landscape.
 Wikipedia
 +2
 
@@ -26,7 +26,7 @@ Britannica
 John Carpenter | Biography, Movies, Albums, & Facts | Britannica
 
 View all
- 
+
 Global web icon
 Wikipedia
 https://en.wikipedia.org › wiki › John_Carpenter
@@ -40,7 +40,7 @@ John Howard Carpenter was born in Carthage, New York, on January 16, 1948, the s
 Career
 Early career: 1960s - 1970sIn a beginning film course at USC Cinema during 1969, Carpenter wrote and directed an eight-minute short film, Captain Voyeur. The film was rediscovered in the USC archives in 2011 and proved interesting …
 
- 
+
 Wikipedia text under CC-BY-SA licence
 
 Global web icon
@@ -174,7 +174,7 @@ is john carpenter alive
 john carpenter appearances
 john carpenter facts
 john carpenter wikipedia
- 
+
 Content was generated with AI. Learn more
 who was john carpenter
 can you name some popular song that use lyrics to paint a picture, for example "penny lane" or "waterloo sunset"

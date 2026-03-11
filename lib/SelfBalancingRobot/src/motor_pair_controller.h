@@ -26,9 +26,9 @@ positive yaw is nose right
 class MotorPairController : public VehicleControllerBase {
 public:
     virtual ~MotorPairController() = default;
-    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex);
-    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair) :
-        MotorPairController(taskIntervalMicroseconds, output_to_motors_denominator, motor_pair, nullptr) {}
+    MotorPairController(uint32_t task_interval_microseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex);
+    MotorPairController(uint32_t task_interval_microseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair) :
+        MotorPairController(task_interval_microseconds, output_to_motors_denominator, motor_pair, nullptr) {}
 private:
     // MotorPairController is not copyable or moveable
     MotorPairController(const MotorPairController&) = delete;
@@ -63,16 +63,16 @@ public:
     };
     struct controls_t {
         uint32_t tick_count;
-        float throttleStick;
-        float rollStick_degrees;
-        float pitchStick_degrees;
-        float yawStickDPS;
+        float throttle_stick;
+        float roll_stick_degrees;
+        float pitch_stick_degrees;
+        float yaw_stickDPS;
         control_mode_e control_mode;
     };
     struct vehicle_t {
-        float maxMotorRPM;
-        float wheelDiameterMM;
-        float wheelTrackMM;
+        float max_motor_rpm;
+        float wheel_diameter_mm;
+        float wheel_track_mm;
         float pitch_balance_angle_degrees;
         float motor_switch_off_angle_degrees;
         float encoder_steps_per_revolution;
@@ -80,7 +80,7 @@ public:
     typedef std::array<pid_constants_t, PID_COUNT> pid_constants_array_t;
     typedef std::array<pid_constants_uint16_t, PID_COUNT> pid_constants_array16_t;
 private:
-    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex, const vehicle_t& vehicle);
+    MotorPairController(uint32_t task_interval_microseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex, const vehicle_t& vehicle);
 public:
     static MotorPairBase& allocate_motors();
 
@@ -117,11 +117,11 @@ public:
 
     void reset_integrals() { for (auto& pid : _PIDS) { pid.reset_integral(); } }
 
-    std::string get_balance_angleName() const;
+    std::string get_balance_angle_name() const;
     inline float getPitch_balance_angle_degrees() const { return _pitch_balance_angle_degrees; }
     inline void setPitch_balance_angle_degrees(float pitch_balance_angle_degrees) { _pitch_balance_angle_degrees = pitch_balance_angle_degrees; }
 
-    motor_pair_controller_telemetry_t getTelemetryData() const;
+    motor_pair_controller_telemetry_t get_telemetry_data() const;
     const MotorPairMixer& get_motor_mixer() const { return _motor_mixer; }
     MotorPairMixer& get_motor_mixer_mutable() { return _motor_mixer; }
 
@@ -139,8 +139,8 @@ private:
     control_mode_e _control_mode {CONTROL_MODE_SERIAL_PIDS};
 
     // throttle stick scaled to the range [-1,0, 1.0]
-    float _throttleStick {0};
-    float _yawStickMultiplier {1.0F};
+    float _throttle_stick {0};
+    float _yaw_stick_multiplier {1.0F};
 
     int32_t _encoder_left {0}; //!< value read from left motor encoder, raw
     int32_t _encoder_right {0}; //!< value read from right motor encoder, raw
@@ -164,7 +164,7 @@ private:
     float _position_degrees_previous {0.0F}; //!< _previous position for CONTROL_MODE_POSITION
 
     float _pitch_balance_angle_degrees {0.0F};
-    PowerTransferFilter2  _pitch_angle_dterm_filter {};
+    PowerTransferFilter2 _pitch_angle_dterm_filter {};
 
     std::array<float, OUTPUT_COUNT> _outputs {};
     std::array<PidController, PID_COUNT> _PIDS {};

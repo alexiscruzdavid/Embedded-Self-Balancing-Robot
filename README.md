@@ -26,9 +26,9 @@ don't have enough torque, so I've ordered new motors (same motors with lower gea
 ![Lego version](pictures/Lego_300.JPG)
 ![JGA25_370 motor version](pictures/JGA_300.JPG)
 
-These are controlled with the [M5Stack AtomJoyStick](https://shop.m5stack.com/products/atom-joystick-with-m5atoms3).
+These are controlled with the [M5Stack AtomJoy_stick](https://shop.m5stack.com/products/atom-joystick-with-m5atoms3).
 
-![M5Stack AtomJoyStick](pictures/AtomJoyStick_25pc.png)
+![M5Stack AtomJoy_stick](pictures/AtomJoy_stick_25pc.png)
 
 Telemetry and PID tuning is using the [M5Stack Cardputer](https://docs.m5stack.com/en/core/Cardputer)
 
@@ -127,7 +127,7 @@ classDiagram
         <<abstract>>
         WAIT_FOR_DATA_RECEIVED() int32_t *
         update() bool *
-        getStickValues() *
+        get_stickValues() *
         getAuxiliaryChannel() uint32_t *
     }
     link ReceiverBase "https://github.com/martinbudden/Library-Receiver/blob/main/src/ReceiverBase.h"
@@ -184,7 +184,7 @@ This is deliberate.
 ```mermaid
 classDiagram
     class TaskBase {
-        uint32_t _taskIntervalMicroseconds
+        uint32_t _task_interval_microseconds
     }
     link TaskBase "https://github.com/martinbudden/Library-TaskBase/blob/main/src/task_base.h"
 
@@ -204,7 +204,7 @@ classDiagram
         <<abstract>>
         WAIT_FOR_DATA_RECEIVED() int32_t *
         update() bool *
-        getStickValues() *
+        get_stickValues() *
         getAuxiliaryChannel() uint32_t *
     }
 
@@ -223,7 +223,7 @@ classDiagram
         new_receiver_packet_available() *
     }
     ReceiverTask o-- ReceiverWatcher : calls new_receiver_packet_available
-    ReceiverTask o-- ReceiverBase : calls WAIT_FOR_DATA_RECEIVED update getStickValues
+    ReceiverTask o-- ReceiverBase : calls WAIT_FOR_DATA_RECEIVED update get_stickValues
     ReceiverWatcher <|-- ScreenBase
     ReceiverTask o-- CockpitBase : calls updateControls checkFailsafe
 
@@ -278,8 +278,8 @@ availability of time and hardware:
 4. Tiny version using Carl Bugeja's [Microbots CodeCell](https://microbots.io/products/codecell) and two
 [Microbots DriveCell](https://microbots.io/products/drivecell) - how small can I make it?
 5. Raspberry Pi Pico version. In particular I'd like to try and port the D-Shot ESC Protocol to the Raspberry Pi Pico Programmable I/O and use the Pico to control
-   the motors. Since D-Shot is a bidirectional protocol it will be possible to obtain the motors' RPM and use that as part of the motor control loop. As I understand
-   it, D-Shot only provides reliable motor RPM values for high RPM, but it might still be possible to use the values provided instead of using encoders. Something
+   the motors. Since D-Shot is a bidirectional protocol it will be possible to obtain the motors' _rpm and use that as part of the motor control loop. As I understand
+   it, D-Shot only provides reliable motor _rpm values for high _rpm, but it might still be possible to use the values provided instead of using encoders. Something
    at least worth investigating.
 6. Port to Raspberry Pi and use Raspberry Pi Lego hat to make a Lego version using PoweredUp motors (which have encoders built in).
 7. Addition of wheels to the feet of Dan's [Modular Biped Robot](https://github.com/makerforgetech/modular-biped/wiki). The idea is they would be a bit like Heelys

@@ -16,7 +16,7 @@ public:
         uint16_t gyro_lpf1_hz;
     };
 public:
-    ImuFilters(float frequencyCutoff, float delta_t);
+    ImuFilters(float frequency_cutoff, float delta_t);
     ImuFilters();
 public:
     virtual void filter(xyz_t& gyro_rps, xyz_t& acc, float delta_t, Debug& debug) override;

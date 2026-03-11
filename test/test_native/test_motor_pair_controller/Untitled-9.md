@@ -5,13 +5,13 @@ Images
 Videos
 The term “oooh-laaa” in singing is not derived from a specific language but is a vocalization or non-lexical vocable used for expressive or melodic purposes in music.
 Non-Lexical Vocables in Music
-In vocal music, singers often use sounds that do not carry semantic meaning but serve musical functions, including melody, harmony, and emotional expression. These include “oooh,” “ahhh,” “laaa,” and similar syllables. Such vocalizations are common in genres ranging from classical choral music, Gregorian chant, and opera, to modern pop, ambient, or new-age music 
+In vocal music, singers often use sounds that do not carry semantic meaning but serve musical functions, including melody, harmony, and emotional expression. These include “oooh,” “ahhh,” “laaa,” and similar syllables. Such vocalizations are common in genres ranging from classical choral music, Gregorian chant, and opera, to modern pop, ambient, or new-age music
 Reddit
 . The phrasing “oooh-laaa” fits into this tradition as a tonal embellishment rather than a linguistic term with a fixed cultural origin.
 Examples in Popular Music
 Internet sources document the usage of “oooh-laaa” in songs for aesthetic effect. In the 1990s, female singers in ambient or new-age styles (similar to Enya) often included sequences like “oooh war oooh, laaa da da da daaa” in their recordings to create an ethereal, atmospheric sound
 Reddit
- . Similarly, casual social or anecdotal references show “oooh-laaa” used playfully in informal contexts without relation to a foreign language or cultural tradition 
+ . Similarly, casual social or anecdotal references show “oooh-laaa” used playfully in informal contexts without relation to a foreign language or cultural tradition
 gillianwalsh.co.uk
 .
 Conclusion

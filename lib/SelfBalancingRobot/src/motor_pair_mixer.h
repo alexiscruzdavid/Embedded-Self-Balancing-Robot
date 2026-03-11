@@ -14,8 +14,8 @@ The Motor_mixer takes the outputs from the MotorPairController and "mixes" the v
 */
 class MotorMixerBase : public MotorMixerInterface {
 public:
-    static constexpr float RPM_TO_DPS { 360.0F / 60.0F };
-    static constexpr float DPS_TO_RPM { 60.0F / 360.0F };
+    static constexpr float _rpm_TO_DPS { 360.0F / 60.0F };
+    static constexpr float DPS_TO__rpm { 60.0F / 360.0F };
 public:
     bool motors_is_on() const { return _motors_is_on; }
     void motors_switch_on() { _motors_is_on = true; }

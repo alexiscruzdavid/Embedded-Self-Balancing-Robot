@@ -6,9 +6,9 @@
 
 // MOTORS_BALA_2
 const MotorPairController::vehicle_t VEHICLE_BALA2 = {
-    .maxMotorRPM                =  200.0F, // this is an estimate of max RPM under load
-    .wheelDiameterMM            =  45.0F,
-    .wheelTrackMM               =  75.0F,
+    .max_motor_rpm                =  200.0F, // this is an estimate of max _rpm under load
+    .wheel_diameter_mm            =  45.0F,
+    .wheel_track_mm               =  75.0F,
     .pitch_balance_angle_degrees   =  -2.5F,
     .motor_switch_off_angle_degrees =  70.0F,
     .encoder_steps_per_revolution  = 420.0F
@@ -16,9 +16,9 @@ const MotorPairController::vehicle_t VEHICLE_BALA2 = {
 
 // MOTORS_BALA_C
 const MotorPairController::vehicle_t VEHICLE_BALA_C = {
-    .maxMotorRPM                = 80.0F,
-    .wheelDiameterMM            = 66.5F,
-    .wheelTrackMM               = 70.0F,
+    .max_motor_rpm                = 80.0F,
+    .wheel_diameter_mm            = 66.5F,
+    .wheel_track_mm               = 70.0F,
     .pitch_balance_angle_degrees   = 13.0F,
     .motor_switch_off_angle_degrees = 70.0F,
     .encoder_steps_per_revolution  =  0.0F
@@ -26,9 +26,9 @@ const MotorPairController::vehicle_t VEHICLE_BALA_C = {
 
 // MOTORS_4_ENCODER_MOTOR
 const MotorPairController::vehicle_t VEHICLE_4EncoderMotor = {
-    .maxMotorRPM                = 170.0F,
-    .wheelDiameterMM            =  68.0F,
-    .wheelTrackMM               = 180.0F,
+    .max_motor_rpm                = 170.0F,
+    .wheel_diameter_mm            =  68.0F,
+    .wheel_track_mm               = 180.0F,
     .pitch_balance_angle_degrees   =  -0.5F,
     .motor_switch_off_angle_degrees =  65.0F,
     .encoder_steps_per_revolution  = 750.0F
@@ -36,9 +36,9 @@ const MotorPairController::vehicle_t VEHICLE_4EncoderMotor = {
 
 // MOTORS_GO_PLUS_2 and MOTORS_ATOMIC_MOTION_BASE
 const MotorPairController::vehicle_t VEHICLE_GO_PLUS2 = {
-    .maxMotorRPM                 = 100.0F,
-    .wheelDiameterMM             =  56.0F,
-    .wheelTrackMM                = 155.0F,
+    .max_motor_rpm                 = 100.0F,
+    .wheel_diameter_mm             =  56.0F,
+    .wheel_track_mm                = 155.0F,
     .pitch_balance_angle_degrees    =   0.0F,
     .motor_switch_off_angle_degrees  =  70.0F,
     .encoder_steps_per_revolution   =   0.0F
@@ -46,9 +46,9 @@ const MotorPairController::vehicle_t VEHICLE_GO_PLUS2 = {
 
 // OTHER
 const MotorPairController::vehicle_t VEHICLE_OTHER = {
-    .maxMotorRPM                 =  100.0F,
-    .wheelDiameterMM             =   68.0F,
-    .wheelTrackMM                =  170.0F,
+    .max_motor_rpm                 =  100.0F,
+    .wheel_diameter_mm             =   68.0F,
+    .wheel_track_mm                =  170.0F,
     .pitch_balance_angle_degrees    =    0.0F,
     .motor_switch_off_angle_degrees  =   70.0F,
     .encoder_steps_per_revolution   = 1000.0F

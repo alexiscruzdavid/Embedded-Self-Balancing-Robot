@@ -62,8 +62,8 @@ MotorPairBase& MotorPairController::allocate_motors()
     return motors;
 }
 
-MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex) :
-    MotorPairController(taskIntervalMicroseconds, output_to_motors_denominator, motor_pair, i2c_mutex, gVehicle)
+MotorPairController::MotorPairController(uint32_t task_interval_microseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex) :
+    MotorPairController(task_interval_microseconds, output_to_motors_denominator, motor_pair, i2c_mutex, gVehicle)
 {
 }
 
@@ -71,25 +71,25 @@ MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint
 /*!
 Constructor. Sets member data.
 */
-MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex, const vehicle_t& vehicle) :
-    VehicleControllerBase(SELF_BALANCING_ROBOT, PID_COUNT, taskIntervalMicroseconds),
+MotorPairController::MotorPairController(uint32_t task_interval_microseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex, const vehicle_t& vehicle) :
+    VehicleControllerBase(SELF_BALANCING_ROBOT, PID_COUNT, task_interval_microseconds),
     _motor_mixer(motor_pair),
     _output_to_motors_denominator(output_to_motors_denominator),
-    _motor_max_speed_dps(vehicle.maxMotorRPM * 360 / 60),
+    _motor_max_speed_dps(vehicle.max_motor_rpm * 360 / 60),
     _motor_max_speed_dps_reciprocal(1.0F / _motor_max_speed_dps),
     _motor_pair_steps_per_revolution(motor_pair.get_steps_per_revolution()),
     _pitch_balance_angle_degrees(vehicle.pitch_balance_angle_degrees)
 {
 
 #if defined(I2C_MUTEX_REQUIRED)
-    motor_pair.setMutex(static_cast<SemaphoreHandle_t>(i2c_mutex));
+    motor_pair.set_mutex(static_cast<SemaphoreHandle_t>(i2c_mutex));
 #else
     (void)i2c_mutex;
 #endif
 
     _motor_mixer.set_motor_switch_off_angle_degrees(vehicle.motor_switch_off_angle_degrees);
 
-    const float delta_t = static_cast<float>(taskIntervalMicroseconds) / 1000000.0F;
+    const float delta_t = static_cast<float>(task_interval_microseconds) / 1000000.0F;
     _pitch_angle_dterm_filter.set_cutoff_frequency(50.0F, delta_t);
 /*
 gain20=0.493995
@@ -104,7 +104,7 @@ gain100=0.829970
     _speed_filter.init(0.8F);
     //_PIDS[SPEED_DPS].set_integral_max(1.0F);
 
-    const float yawRateDPS_AtMax_power = _motor_max_speed_dps * vehicle.wheelDiameterMM / vehicle.wheelTrackMM; // =7200 *45/75 = 4320 DPS, this is insanely fast
+    const float yawRateDPS_AtMax_power = _motor_max_speed_dps * vehicle.wheel_diameter_mm / vehicle.wheel_track_mm; // =7200 *45/75 = 4320 DPS, this is insanely fast
     static constexpr float maxDesiredYawRateDPS {720.0F};
-    _yawStickMultiplier = maxDesiredYawRateDPS / yawRateDPS_AtMax_power;
+    _yaw_stick_multiplier = maxDesiredYawRateDPS / yawRateDPS_AtMax_power;
 }

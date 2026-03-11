@@ -489,7 +489,7 @@ void ScreenM5::update_320x240(const TD_AHRS::data_t& ahrsData, const MotorPairCo
     M5.Lcd.setCursor(0, yPos);
     M5.Lcd.printf("ax:%5.2f ay:%5.2f az:%5.2f", ahrsData.acc.x, ahrsData.acc.y, ahrsData.acc.z);
 
-    const motor_pair_controller_telemetry_t mpcTelemetry = motor_pair_controller.getTelemetryData();
+    const motor_pair_controller_telemetry_t mpcTelemetry = motor_pair_controller.get_telemetry_data();
 #if defined(MOTORS_HAVE_ENCODERS)
     yPos = 180;
     M5.Lcd.setCursor(48, yPos);

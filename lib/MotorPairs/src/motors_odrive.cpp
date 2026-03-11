@@ -24,7 +24,7 @@ see also https://github.com/handmade0octopus/ESP32-TWAI-CAN/blob/master/src/ESP3
 /*
 M5Stack CAN Modules:
 
-**Module COMMU** has an MCP2515 CAN controller, connected via SPI, using pins: CS-GPIO12, INT-GPIO15, SCK-GPIO18, MISO-GPIO19 MOSI-GPIO23.
+**Module CO_mmU** has an MCP2515 CAN controller, connected via SPI, using pins: CS-GPIO12, INT-GPIO15, SCK-GPIO18, MISO-GPIO19 MOSI-GPIO23.
 The MCP2515 CAN controller is subsequently connected to a TJA1051T/3 CAN transceiver.
 
 **PwrCAN Module 13.2** connects directly to a CA-IS3050G isolated CAN transceiver. The GPIO pins for this connection are selectable via DIP switches.
