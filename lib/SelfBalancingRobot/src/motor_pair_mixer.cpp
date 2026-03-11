@@ -45,9 +45,9 @@ void MotorPairMixer::output_to_motors(const motor_mixer_commands_t& commands, fl
         // filter the power input into the motors so they run more smoothly.
         const float power_left_filtered = _power_left_filter.filter(_power_left);
         const float power_right_filtered = _power_right_filter.filter(_power_right);
-        const time_us32_t timeMicroseconds0 = time_us();
+        const time_us32_t time_microseconds_0 = time_us();
         _motor_pair.set_power(power_left_filtered, power_right_filtered);
-        _output_power_time_microseconds = time_us() - timeMicroseconds0; // for instrumentation
+        _output_power_time_microseconds = time_us() - time_microseconds_0; // for instrumentation
     } else {
         if (_motor_switch_off_tick_count == 0) { // the motors haven't already been switched off
             // Record the current tick_count so we can stop the motors turning back on if the robot bounces back up after it falls over.

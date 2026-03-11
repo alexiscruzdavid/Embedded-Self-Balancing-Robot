@@ -26,7 +26,7 @@ positive yaw is nose right
 class MotorPairController : public VehicleControllerBase {
 public:
     virtual ~MotorPairController() = default;
-    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2cMutex);
+    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex);
     MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair) :
         MotorPairController(taskIntervalMicroseconds, output_to_motors_denominator, motor_pair, nullptr) {}
 private:
@@ -80,7 +80,7 @@ public:
     typedef std::array<pid_constants_t, PID_COUNT> pid_constants_array_t;
     typedef std::array<pid_constants_uint16_t, PID_COUNT> pid_constants_array16_t;
 private:
-    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2cMutex, const vehicle_t& vehicle);
+    MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex, const vehicle_t& vehicle);
 public:
     static MotorPairBase& allocate_motors();
 

@@ -62,8 +62,8 @@ MotorPairBase& MotorPairController::allocate_motors()
     return motors;
 }
 
-MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2cMutex) :
-    MotorPairController(taskIntervalMicroseconds, output_to_motors_denominator, motor_pair, i2cMutex, gVehicle)
+MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex) :
+    MotorPairController(taskIntervalMicroseconds, output_to_motors_denominator, motor_pair, i2c_mutex, gVehicle)
 {
 }
 
@@ -71,7 +71,7 @@ MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint
 /*!
 Constructor. Sets member data.
 */
-MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2cMutex, const vehicle_t& vehicle) :
+MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex, const vehicle_t& vehicle) :
     VehicleControllerBase(SELF_BALANCING_ROBOT, PID_COUNT, taskIntervalMicroseconds),
     _motor_mixer(motor_pair),
     _output_to_motors_denominator(output_to_motors_denominator),
@@ -82,9 +82,9 @@ MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint
 {
 
 #if defined(I2C_MUTEX_REQUIRED)
-    motor_pair.setMutex(static_cast<SemaphoreHandle_t>(i2cMutex));
+    motor_pair.setMutex(static_cast<SemaphoreHandle_t>(i2c_mutex));
 #else
-    (void)i2cMutex;
+    (void)i2c_mutex;
 #endif
 
     _motor_mixer.set_motor_switch_off_angle_degrees(vehicle.motor_switch_off_angle_degrees);

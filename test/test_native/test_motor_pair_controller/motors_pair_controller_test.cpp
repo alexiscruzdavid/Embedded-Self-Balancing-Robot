@@ -62,7 +62,7 @@ MotorPairBase& MotorPairController::allocate_motors()
 /*!
 Constructor. Sets member data.
 */
-MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2cMutex) :
+MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint32_t output_to_motors_denominator, MotorPairBase& motor_pair, void* i2c_mutex) :
     VehicleControllerBase(SELF_BALANCING_ROBOT, PID_COUNT, taskIntervalMicroseconds),
     _motor_mixer(motor_pair),
     _output_to_motors_denominator(output_to_motors_denominator),
@@ -71,7 +71,7 @@ MotorPairController::MotorPairController(uint32_t taskIntervalMicroseconds, uint
     _motor_pair_steps_per_revolution(motor_pair.get_steps_per_revolution()),
     _pitch_balance_angle_degrees(gVehicle.pitch_balance_angle_degrees)
 {
-    (void)i2cMutex;
+    (void)i2c_mutex;
 
     _motor_mixer.set_motor_switch_off_angle_degrees(gVehicle.motor_switch_off_angle_degrees);
 

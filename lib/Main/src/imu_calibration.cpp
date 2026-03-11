@@ -14,7 +14,7 @@
 #include "non_volatile_storage.h"
 
 
-void Main::calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, ImuBase& imu, uint8_t calibrationType)
+void Main::calibrateIMUandSave(NonVolatileStorage& non_volatile_storage, ImuBase& imu, uint8_t calibration_type)
 {
 #if defined(M5_STACK) || defined(M5_UNIFIED)
     if (M5.Lcd.width() > 300) {
@@ -35,9 +35,9 @@ void Main::calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, ImuBase& 
 
 #if defined(USE_IMU_M5_UNIFIED)
 
-    (void)nonVolatileStorage;
+    (void)non_volatile_storage;
     (void)imu;
-    (void)calibrationType;
+    (void)calibration_type;
     // Strength of the calibration operation;
     // 0: disables calibration.
     // 1 is weakest and 255 is strongest.
@@ -57,14 +57,14 @@ void Main::calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, ImuBase& 
 #else
 
     enum { CALIBRATION_COUNT = 5000 };
-    imu.calibrate(calibrationType, CALIBRATION_COUNT);
+    imu.calibrate(calibration_type, CALIBRATION_COUNT);
     const xyz_t gyro_offset = imu.get_gyro_offset();
     const xyz_t acc_offset = imu.get_acc_offset();
-    nonVolatileStorage.store_gyro_offset(gyro_offset);
-    nonVolatileStorage.store_gyro_calibration_state(NonVolatileStorage::CALIBRATED);
-    if (calibrationType == ImuBase::CALIBRATE_ACC_AND_GYRO) {
-        nonVolatileStorage.store_acc_offset(acc_offset);
-        nonVolatileStorage.store_acc_calibration_state(NonVolatileStorage::CALIBRATED);
+    non_volatile_storage.store_gyro_offset(gyro_offset);
+    non_volatile_storage.store_gyro_calibration_state(NonVolatileStorage::CALIBRATED);
+    if (calibration_type == ImuBase::CALIBRATE_ACC_AND_GYRO) {
+        non_volatile_storage.store_acc_offset(acc_offset);
+        non_volatile_storage.store_acc_calibration_state(NonVolatileStorage::CALIBRATED);
     }
 #if defined(M5_STACK)
     if (M5.Lcd.width() > 300) {

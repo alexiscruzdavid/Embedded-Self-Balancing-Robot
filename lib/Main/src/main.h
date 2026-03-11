@@ -119,16 +119,16 @@ public:
     void setup();
 private:
     void checkStackUsage();
-    static ImuBase& create_imu(void* i2cMutex);
-    static Ahrs& create_ahrs(ImuBase& imuSensor, float AHRS_taskIntervalSeconds);
+    static ImuBase& create_imu(void* i2c_mutex);
+    static Ahrs& create_ahrs(ImuBase& imuSensor, float ahrs_task_interval_seconds);
     static ReceiverBase& create_receiver();
     static BackchannelBase& create_backchannel(ReceiverBase& receiver);
     static Blackbox& create_blackbox(uint32_t task_interval_microseconds);
-    static void checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, ImuBase& imu);
-    static void calibrateIMUandSave(NonVolatileStorage& nonVolatileStorage, ImuBase& imu, uint8_t calibrationType);
-    //static void calibrateIMU(NonVolatileStorage& nonVolatileStorage, Ahrs& ahrs, calibration_type_e calibrationType);
-    static void clear_settings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motor_pair_controller, Ahrs& ahrs);
-    static void load_settings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motor_pair_controller);
+    static void checkIMU_Calibration(NonVolatileStorage& non_volatile_storage, ImuBase& imu);
+    static void calibrateIMUandSave(NonVolatileStorage& non_volatile_storage, ImuBase& imu, uint8_t calibration_type);
+    //static void calibrateIMU(NonVolatileStorage& non_volatile_storage, Ahrs& ahrs, calibration_type_e calibration_type);
+    static void clear_settings(NonVolatileStorage& non_volatile_storage, MotorPairController& motor_pair_controller, Ahrs& ahrs);
+    static void load_settings(NonVolatileStorage& non_volatile_storage, MotorPairController& motor_pair_controller);
     static void report_dashboard_task();
     static void print_task_info(TaskBase::task_info_t& task_info);
 

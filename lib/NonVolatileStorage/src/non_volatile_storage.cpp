@@ -40,7 +40,7 @@ static const std::array<uint16_t, MotorPairController::PID_COUNT> PID_KEYS = {
 };
 
 #if defined(USE_ARDUINO_ESP32_PREFERENCES)
-static const char* nonVolatileStorageNamespace {"SBRB"}; // Self Balancing RoBot
+static const char* non_volatile_storageNamespace {"SBRB"}; // Self Balancing RoBot
 #endif
 
 
@@ -65,7 +65,7 @@ void NonVolatileStorage::init()
 {
 #if defined(USE_FLASH_KLV)
 #elif defined(USE_ARDUINO_ESP32_PREFERENCES)
-    if (_preferences.begin(nonVolatileStorageNamespace, READ_WRITE)) {
+    if (_preferences.begin(non_volatile_storageNamespace, READ_WRITE)) {
         if (!_preferences.getBool("init")) {
             _preferences.putBool("init", true);
         }
@@ -79,7 +79,7 @@ int32_t NonVolatileStorage::clear()
 #if defined(USE_FLASH_KLV)
     return OK;
 #elif defined(USE_ARDUINO_ESP32_PREFERENCES)
-    if (_preferences.begin(nonVolatileStorageNamespace, READ_WRITE)) {
+    if (_preferences.begin(non_volatile_storageNamespace, READ_WRITE)) {
         _preferences.clear();
         _preferences.end();
         return OK;
@@ -113,7 +113,7 @@ int32_t NonVolatileStorage::remove(uint16_t key)
 #if defined(USE_FLASH_KLV)
     return _flashKLV.remove(key);
 #elif defined(USE_ARDUINO_ESP32_PREFERENCES)
-    if (_preferences.begin(nonVolatileStorageNamespace, READ_WRITE)) {
+    if (_preferences.begin(non_volatile_storageNamespace, READ_WRITE)) {
         std::array<char, 8> keyS;
         toHexChars(&keyS[0], key);
         _preferences.remove(&keyS[0]);
@@ -134,7 +134,7 @@ bool NonVolatileStorage::load_item(uint16_t key, void* item, size_t length) cons
         return true;
     }
 #elif defined(USE_ARDUINO_ESP32_PREFERENCES)
-    if (_preferences.begin(nonVolatileStorageNamespace, READ_ONLY)) {
+    if (_preferences.begin(non_volatile_storageNamespace, READ_ONLY)) {
         std::array<char, 8> keyS;
         toHexChars(&keyS[0], key);
         if (_preferences.isKey(&keyS[0])) {
@@ -170,7 +170,7 @@ int32_t NonVolatileStorage::store_item(uint16_t key, const void* item, size_t le
     }
     return _flashKLV.write(key, length, item);
 #elif defined(USE_ARDUINO_ESP32_PREFERENCES)
-    if (_preferences.begin(nonVolatileStorageNamespace, READ_WRITE)) {
+    if (_preferences.begin(non_volatile_storageNamespace, READ_WRITE)) {
         std::array<char, 8> keyS;
         toHexChars(&keyS[0], key);
         if (!memcmp(defaults, item, length)) {
@@ -317,7 +317,7 @@ void NonVolatileStorage::load_mac_address(uint8_t* mac_address) const // NOLINT(
 #if defined(USE_FLASH_KLV)
     (void)mac_address;
 #elif defined(USE_ARDUINO_ESP32_PREFERENCES)
-    if (_preferences.begin(nonVolatileStorageNamespace, READ_ONLY)) {
+    if (_preferences.begin(non_volatile_storageNamespace, READ_ONLY)) {
         std::array<char, 8> keyS;
         toHexChars(&keyS[0], MAC_ADDRESS_KEY);
         _preferences.getBytes(&keyS[0], mac_address, MAC_ADDRESS_LEN);
@@ -334,7 +334,7 @@ int32_t NonVolatileStorage::store_mac_address(const uint8_t* mac_address)
     (void)mac_address;
     return OK;
 #elif defined(USE_ARDUINO_ESP32_PREFERENCES)
-    if (_preferences.begin(nonVolatileStorageNamespace, READ_WRITE)) {
+    if (_preferences.begin(non_volatile_storageNamespace, READ_WRITE)) {
         std::array<char, 8> keyS;
         toHexChars(&keyS[0], MAC_ADDRESS_KEY);
         _preferences.putBytes(&keyS[0], mac_address, MAC_ADDRESS_LEN);

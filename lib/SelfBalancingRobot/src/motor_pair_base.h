@@ -38,7 +38,7 @@ public:
         {}
 public:
 #if defined(FRAMEWORK_USE_FREERTOS)
-    void setMutex(SemaphoreHandle_t i2cMutex) { _i2cMutex = i2cMutex; }
+    void setMutex(SemaphoreHandle_t i2c_mutex) { _i2c_mutex = i2c_mutex; }
 #endif
     bool can_report_position() const { return _steps_per_revolution == 0 ? false : true; }
     int32_t get_left_encoder() const { return _left_encoder - _left_encoder_offset; }
@@ -58,9 +58,9 @@ public:
     static float clip(float value, float min, float max) { return value < min ? min : value > max ? max : value; }
 protected:
 #if defined(FRAMEWORK_USE_FREERTOS)
-    inline void i2c_semaphore_take() const { if (_i2cMutex) { xSemaphoreTake(_i2cMutex, portMAX_DELAY); } }
-    inline void i2c_semaphore_give() const { if (_i2cMutex) { xSemaphoreGive(_i2cMutex); } }
-    SemaphoreHandle_t _i2cMutex {nullptr};
+    inline void i2c_semaphore_take() const { if (_i2c_mutex) { xSemaphoreTake(_i2c_mutex, portMAX_DELAY); } }
+    inline void i2c_semaphore_give() const { if (_i2c_mutex) { xSemaphoreGive(_i2c_mutex); } }
+    SemaphoreHandle_t _i2c_mutex {nullptr};
 #else
     inline void i2c_semaphore_take() const {}
     inline void i2c_semaphore_give() const {}

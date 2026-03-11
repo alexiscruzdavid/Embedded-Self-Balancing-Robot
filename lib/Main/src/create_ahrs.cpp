@@ -22,7 +22,7 @@
 
 
 // NOLINTBEGIN(misc-const-correctness)
-ImuBase& Main::create_imu(void* i2cMutex)
+ImuBase& Main::create_imu(void* i2c_mutex)
 {
     // Statically allocate the IMU according the the build flags
 #if defined(LIBRARY_SENSORS_IMU_USE_SPI_BUS)
@@ -67,7 +67,7 @@ ImuBase& Main::create_imu(void* i2cMutex)
 #elif defined(USE_IMU_M5_UNIFIED)
     static ImuM5Unified imuSensor(IMU_AXIS_ORDER);
 #elif defined(FRAMEWORK_TEST)
-    (void)i2cMutex;
+    (void)i2c_mutex;
     static ImuNull imuSensor;
 #else
     static_assert(false && "IMU type not specified");
@@ -76,16 +76,16 @@ ImuBase& Main::create_imu(void* i2cMutex)
 #endif
 
 #if !defined(FRAMEWORK_TEST)
-    //static_cast<imu_Base&>(imuSensor).init(1000000 / AHRS_TASK_INTERVAL_MICROSECONDS, i2cMutex);
-    static_cast<ImuBase&>(imuSensor).init(i2cMutex);
+    //static_cast<imu_Base&>(imuSensor).init(1000000 / AHRS_TASK_INTERVAL_MICROSECONDS, i2c_mutex);
+    static_cast<ImuBase&>(imuSensor).init(i2c_mutex);
 #endif
 
     return imuSensor;
 }
 
-Ahrs& Main::create_ahrs(ImuBase& imuSensor, float AHRS_taskIntervalSeconds)
+Ahrs& Main::create_ahrs(ImuBase& imuSensor, float ahrs_task_interval_seconds)
 {
-    (void)AHRS_taskIntervalSeconds;
+    (void)ahrs_task_interval_seconds;
 
     // Statically allocate the Sensor Fusion Filter
     // Timings are for 240MHz ESP32-S3
@@ -96,9 +96,9 @@ Ahrs& Main::create_ahrs(ImuBase& imuSensor, float AHRS_taskIntervalSeconds)
     // approx 10 microseconds per update
     static MahonyFilter sensorFusionFilter;
 #elif defined(USE_VQF)
-    static VQF sensorFusionFilter(AHRS_taskIntervalSeconds, AHRS_taskIntervalSeconds, AHRS_taskIntervalSeconds, true, false, false);
+    static VQF sensorFusionFilter(ahrs_task_interval_seconds, ahrs_task_interval_seconds, ahrs_task_interval_seconds, true, false, false);
 #elif defined(USE_VQF_BASIC)
-    static BasicVQF sensorFusionFilter(static_cast<float>(AHRS_taskIntervalSeconds);
+    static BasicVQF sensorFusionFilter(static_cast<float>(ahrs_task_interval_seconds);
 #else
     // approx 16 microseconds per update
     static MadgwickFilter sensorFusionFilter;

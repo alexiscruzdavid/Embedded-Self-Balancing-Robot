@@ -83,24 +83,24 @@ void Main::setup()
     // If the motors and the AHRS are on separate busses (for example the motors were on a CAN bus, or the AHRS was on an SPI bus),
     // then the mutex is not required and may be set to nullptr.
 #if defined(I2C_MUTEX_REQUIRED)
-    static StaticSemaphore_t i2cMutexBuffer;
-    SemaphoreHandle_t i2cMutex = xSemaphoreCreateMutexStatic(&i2cMutexBuffer);
+    static StaticSemaphore_t i2c_mutexBuffer;
+    SemaphoreHandle_t i2c_mutex = xSemaphoreCreateMutexStatic(&i2c_mutexBuffer);
 #else
-    void* i2cMutex = nullptr;
+    void* i2c_mutex = nullptr;
 #endif
 
-    ImuBase& imuSensor = create_imu(i2cMutex); // NOLINT(misc-const-correctness)
+    ImuBase& imuSensor = create_imu(i2c_mutex); // NOLINT(misc-const-correctness)
     const uint32_t imuSampleRateHz = imuSensor.get_gyro_sample_rate_hz();
     const auto AHRS_taskIntervalMicroseconds = static_cast<uint32_t>(1000000.0F / static_cast<float>(imuSampleRateHz));
-    const float AHRS_taskIntervalSeconds = 1.0F / static_cast<float>(imuSampleRateHz);
+    const float ahrs_task_interval_seconds = 1.0F / static_cast<float>(imuSampleRateHz);
 
     static AhrsMessageQueue ahrs_message_queue; // NOLINT(misc-const-correctness)
-    static MotorPairController motor_pair_controller(AHRS_taskIntervalMicroseconds, OUTPUT_TO_MOTORS_DENOMINATOR, MotorPairController::allocate_motors(), i2cMutex);
+    static MotorPairController motor_pair_controller(AHRS_taskIntervalMicroseconds, OUTPUT_TO_MOTORS_DENOMINATOR, MotorPairController::allocate_motors(), i2c_mutex);
 
     // statically allocate the ImuFilters
     static constexpr float cutoffFrequency = 100.0F;
-    static ImuFilters imuFilters(cutoffFrequency, AHRS_taskIntervalSeconds);
-    Ahrs& ahrs = create_ahrs(imuSensor, AHRS_taskIntervalSeconds);
+    static ImuFilters imuFilters(cutoffFrequency, ahrs_task_interval_seconds);
+    Ahrs& ahrs = create_ahrs(imuSensor, ahrs_task_interval_seconds);
 
     ReceiverBase& receiver = create_receiver();
     static Cockpit cockpit; // NOLINT(misc-const-correctness)
@@ -265,25 +265,25 @@ void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pc_taskName)
 #endif
 
 
-void Main::checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, ImuBase& imuSensor)
+void Main::checkIMU_Calibration(NonVolatileStorage& non_volatile_storage, ImuBase& imuSensor)
 {
     // Set the gyro offsets from non-volatile storage.
 #if defined(USE_IMU_M5_UNIFIED)
     // M5_UNIFIED directly uses NVS (non-volatile storage) to store the gyro offsets.
     if (!M5.Imu.loadOffsetFromNVS()) {
-        calibrateIMUandSave(nonVolatileStorage, imuSensor, ImuBase::CALIBRATE_GYRO_ONLY);
+        calibrateIMUandSave(non_volatile_storage, imuSensor, ImuBase::CALIBRATE_GYRO_ONLY);
     }
 #else
-    if (nonVolatileStorage.load_gyro_calibration_state() == NonVolatileStorage::CALIBRATED) {
-        const xyz_t gyro_offset = nonVolatileStorage.load_gyro_offset();
+    if (non_volatile_storage.load_gyro_calibration_state() == NonVolatileStorage::CALIBRATED) {
+        const xyz_t gyro_offset = non_volatile_storage.load_gyro_offset();
         imuSensor.set_gyro_offset(gyro_offset);
 #if !defined(FRAMEWORK_STM32_CUBE) && !defined(FRAMEWORK_TEST)
         std::array<char, 128> buf;
         sprintf(&buf[0], "**** AHRS gyro_offsets loaded from NVS: gx:%f, gy:%f, gz:%f\r\n", static_cast<double>(gyro_offset.x), static_cast<double>(gyro_offset.y), static_cast<double>(gyro_offset.z));
         Serial.print(&buf[0]);
 #endif
-        if (nonVolatileStorage.load_acc_calibration_state() == NonVolatileStorage::CALIBRATED) {
-            const xyz_t acc_offset = nonVolatileStorage.load_gyro_offset();
+        if (non_volatile_storage.load_acc_calibration_state() == NonVolatileStorage::CALIBRATED) {
+            const xyz_t acc_offset = non_volatile_storage.load_gyro_offset();
             imuSensor.set_acc_offset(acc_offset);
 #if !defined(FRAMEWORK_STM32_CUBE) && !defined(FRAMEWORK_TEST)
             sprintf(&buf[0], "**** AHRS acc_offsets loaded from NVS: ax:%f, ay:%f, az:%f\r\n", static_cast<double>(acc_offset.x), static_cast<double>(acc_offset.y), static_cast<double>(acc_offset.z));
@@ -292,7 +292,7 @@ void Main::checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, ImuBase&
         }
     } else {
         // a calibrate by default only calibrates the gyro, since the SBR may be in an odd orientation when initially switched on
-        calibrateIMUandSave(nonVolatileStorage, imuSensor, ImuBase::CALIBRATE_GYRO_ONLY);
+        calibrateIMUandSave(non_volatile_storage, imuSensor, ImuBase::CALIBRATE_GYRO_ONLY);
     }
 #endif
 }
@@ -300,17 +300,17 @@ void Main::checkIMU_Calibration(NonVolatileStorage& nonVolatileStorage, ImuBase&
 /*!
 Clears the settings stored in nonvolatile storage.
 */
-void Main::clear_settings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motor_pair_controller, Ahrs& ahrs)
+void Main::clear_settings(NonVolatileStorage& non_volatile_storage, MotorPairController& motor_pair_controller, Ahrs& ahrs)
 {
 #if defined(USE_ARDUINO_ESP32_PREFERENCES)
-    nonVolatileStorage.clear();
+    non_volatile_storage.clear();
 #else
     for (size_t ii = MotorPairController::PID_BEGIN; ii < MotorPairController::PID_COUNT; ++ii) {
-        nonVolatileStorage.reset_pid(ii);
+        non_volatile_storage.reset_pid(ii);
     }
-    nonVolatileStorage.store_balance_angle(DEFAULTS::BALANCE_ANGLE);
-    nonVolatileStorage.store_acc_offset(xyz_t {0.0F, 0.0F, 0.0F});
-    nonVolatileStorage.store_gyro_offset(xyz_t {0.0F, 0.0F, 0.0F});
+    non_volatile_storage.store_balance_angle(DEFAULTS::BALANCE_ANGLE);
+    non_volatile_storage.store_acc_offset(xyz_t {0.0F, 0.0F, 0.0F});
+    non_volatile_storage.store_gyro_offset(xyz_t {0.0F, 0.0F, 0.0F});
 #endif
     const xyz_t offset {0, 0, 0};
     ahrs.set_acc_offset(offset);
@@ -324,9 +324,9 @@ void Main::clear_settings(NonVolatileStorage& nonVolatileStorage, MotorPairContr
 /*!
 Loads the PID settings for the MotorPairController. Must be called *after* the MPC is created.
 */
-void Main::load_settings(NonVolatileStorage& nonVolatileStorage, MotorPairController& motor_pair_controller)
+void Main::load_settings(NonVolatileStorage& non_volatile_storage, MotorPairController& motor_pair_controller)
 {
-    const float pitch_balance_angle_degrees =nonVolatileStorage.load_balance_angle();
+    const float pitch_balance_angle_degrees =non_volatile_storage.load_balance_angle();
     motor_pair_controller.setPitch_balance_angle_degrees(pitch_balance_angle_degrees);
 #if defined(FRAMEWORK_ARDUINO)
     Serial.print("**** BALANCE ANGLE loaded from preferences: ");
@@ -335,7 +335,7 @@ void Main::load_settings(NonVolatileStorage& nonVolatileStorage, MotorPairContro
 
     // Load the PID constants from preferences, and if they are non-zero then use them to set the motor_pair_controller PIDs.
     for (size_t ii = MotorPairController::PID_BEGIN; ii < MotorPairController::PID_COUNT; ++ii) {
-        const pid_constants_uint16_t pid = nonVolatileStorage.load_pid(ii);
+        const pid_constants_uint16_t pid = non_volatile_storage.load_pid(ii);
         motor_pair_controller.set_pid_constants(static_cast<MotorPairController::pid_index_e>(ii), pid);
 #if defined(FRAMEWORK_ARDUINO)
         std::string pidName = motor_pair_controller.get_pid_Name(static_cast<MotorPairController::pid_index_e>(ii));
