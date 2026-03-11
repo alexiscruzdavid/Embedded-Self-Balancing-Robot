@@ -110,6 +110,7 @@
         "libc",
         "libdeps",
         "llvmlibc",
+        "Lsmds",
         "Lukas",
         "LWIP",
         "Madgwick",

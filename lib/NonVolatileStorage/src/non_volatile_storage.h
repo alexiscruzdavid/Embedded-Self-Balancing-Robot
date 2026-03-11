@@ -83,7 +83,6 @@ public:
     int32_t store_pid(const pid_constants_uint16_t& pid, uint8_t pid_index);
     void reset_pid(uint8_t pid_index);
 
-
     failsafe_config_t load_failsafe_config();
     int32_t store_failsafe_config(const failsafe_config_t& config);
 
